@@ -1,0 +1,51 @@
+import Foundation
+import SwiftData
+
+/// Persisted form of a note. The body is only ever stored encrypted; use
+/// `NoteStore` to read or write it.
+@Model
+final class Note {
+    @Attribute(.unique) var id: UUID
+    var createdAt: Date
+    var editedAt: Date
+    var deletedAt: Date?
+    var encryptedBody: Data
+
+    init(id: UUID, createdAt: Date, encryptedBody: Data) {
+        self.id = id
+        self.createdAt = createdAt
+        self.editedAt = createdAt
+        self.deletedAt = nil
+        self.encryptedBody = encryptedBody
+    }
+}
+
+/// A decrypted note as the rest of the app sees it.
+struct NoteContent: Identifiable, Equatable, Sendable {
+    let id: UUID
+    var body: String
+    var createdAt: Date
+    var editedAt: Date
+    var deletedAt: Date?
+
+    /// First non-blank line, without Markdown markers.
+    var title: String {
+        guard let line = lines.first else { return "New Note" }
+        return MarkdownLine(line).content.trimmingCharacters(in: .whitespaces).nonEmpty ?? line
+    }
+
+    /// The text after the title, on one line.
+    var snippet: String {
+        lines.dropFirst().joined(separator: " ")
+    }
+
+    private var lines: [String] {
+        body.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+}
+
+private extension String {
+    var nonEmpty: String? { isEmpty ? nil : self }
+}
