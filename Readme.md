@@ -32,7 +32,9 @@ BarNotes is designed for people who value both simplicity and security.
 
 - **Built for Real Work:** Whether you're capturing meeting notes, managing daily tasks, or brainstorming ideas, BarNotes provides instant access without disrupting your workflow. No bloated features—just fast, reliable note-taking exactly when you need it.
 - **Thoughtfully Crafted Experience:** Choose from multiple themes and typography options that suit your needs.
-- **Security-First Architecture:** Your notes are protected with iCloud Keychain encryption, making BarNotes suitable even for sensitive information like passwords. Your data remains private and accessible only to you.
+- **Several Notes, Light Markdown:** Keep as many notes as you like, move between them with `⌘[` and `⌘]`, and search them with `⌘F`. Format with headings, bold, italic, bullet, numbered and task lists, by keyboard or the format bar. Open BarNotes from anywhere with `⌥⌘B` (changeable in Settings), resize it, and pin it with `⌘P`.
+
+- **Security-First Architecture:** Notes stay on your Mac, encrypted with a key held in your Keychain, making BarNotes suitable even for sensitive information like passwords. Your data remains private and accessible only to you.
 
 ![](Stuff/BarNotesAppStoreMockup-1.png)
 ![](Stuff/BarNotesAppStoreMockup-2.png)

@@ -154,6 +154,7 @@ final class NotesModel {
     }
 
     func deleteCurrent() {
+        guard !isSearching else { return }
         flush()
         guard let id = currentID, let index = notes.firstIndex(where: { $0.id == id }) else { return }
         do {
