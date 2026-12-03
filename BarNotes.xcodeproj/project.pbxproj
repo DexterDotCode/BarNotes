@@ -25,6 +25,16 @@
 		BBF17E6B2D9EE0BC00679ECC /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* Settings.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		BB10A0082E40000000A1B2C3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BBCA9E4A2D946F6100B3BE9B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BBCA9E512D946F6100B3BE9B;
+			remoteInfo = BarNotes;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		BB3EAD252E38FCA10009833A /* MenuBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIcon.swift; sourceTree = "<group>"; };
 		BB3EAD282E38FEBC0009833A /* FontDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontDesign.swift; sourceTree = "<group>"; };
@@ -43,7 +53,16 @@
 		BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = BarNotesStoreKitConfiguration.storekit; sourceTree = "<group>"; };
 		BBF17E622D9ECFB200679ECC /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		BBF17E6A2D9EE0BC00679ECC /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BarNotesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BB10A0022E40000000A1B2C3 /* BarNotesTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BarNotesTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		BBCA9E4F2D946F6100B3BE9B /* Frameworks */ = {
@@ -51,6 +70,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB87182C2D970AA000918708 /* KeychainAccess in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB10A0052E40000000A1B2C3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -73,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				BBCA9E6A2D946F6C00B3BE9B /* BarNotes */,
+				BB10A0022E40000000A1B2C3 /* BarNotesTests */,
 				BBCA9E532D946F6100B3BE9B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -81,6 +108,7 @@
 			isa = PBXGroup;
 			children = (
 				BBCA9E522D946F6100B3BE9B /* BarNotes.app */,
+				BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -151,6 +179,29 @@
 			productReference = BBCA9E522D946F6100B3BE9B /* BarNotes.app */;
 			productType = "com.apple.product-type.application";
 		};
+		BB10A0012E40000000A1B2C3 /* BarNotesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB10A0092E40000000A1B2C3 /* Build configuration list for PBXNativeTarget "BarNotesTests" */;
+			buildPhases = (
+				BB10A0042E40000000A1B2C3 /* Sources */,
+				BB10A0052E40000000A1B2C3 /* Frameworks */,
+				BB10A0062E40000000A1B2C3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BB10A0072E40000000A1B2C3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BB10A0022E40000000A1B2C3 /* BarNotesTests */,
+			);
+			name = BarNotesTests;
+			packageProductDependencies = (
+			);
+			productName = BarNotesTests;
+			productReference = BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -163,6 +214,9 @@
 				TargetAttributes = {
 					BBCA9E512D946F6100B3BE9B = {
 						CreatedOnToolsVersion = 16.2;
+					};
+					BB10A0012E40000000A1B2C3 = {
+						TestTargetID = BBCA9E512D946F6100B3BE9B;
 					};
 				};
 			};
@@ -184,6 +238,7 @@
 			projectRoot = "";
 			targets = (
 				BBCA9E512D946F6100B3BE9B /* BarNotes */,
+				BB10A0012E40000000A1B2C3 /* BarNotesTests */,
 			);
 		};
 /* End PBXProject section */
@@ -196,6 +251,13 @@
 				BBCA9E6B2D946F6C00B3BE9B /* Preview Assets.xcassets in Resources */,
 				BBE7D2F62E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit in Resources */,
 				BBCA9E6C2D946F6C00B3BE9B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB10A0062E40000000A1B2C3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -221,7 +283,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB10A0042E40000000A1B2C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BB10A0072E40000000A1B2C3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BBCA9E512D946F6100B3BE9B /* BarNotes */;
+			targetProxy = BB10A0082E40000000A1B2C3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		BBCA9E5F2D946F6200B3BE9B /* Debug */ = {
@@ -424,6 +501,40 @@
 			};
 			name = Release;
 		};
+		BB10A00A2E40000000A1B2C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dextercode.BarNotesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BarNotes.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BarNotes";
+			};
+			name = Debug;
+		};
+		BB10A00B2E40000000A1B2C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dextercode.BarNotesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BarNotes.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BarNotes";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -441,6 +552,15 @@
 			buildConfigurations = (
 				BBCA9E622D946F6200B3BE9B /* Debug */,
 				BBCA9E632D946F6200B3BE9B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB10A0092E40000000A1B2C3 /* Build configuration list for PBXNativeTarget "BarNotesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB10A00A2E40000000A1B2C3 /* Debug */,
+				BB10A00B2E40000000A1B2C3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
