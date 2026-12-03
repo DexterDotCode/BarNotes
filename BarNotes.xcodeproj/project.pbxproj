@@ -23,6 +23,7 @@
 		BBE7D2F62E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */; };
 		BBF17E632D9ECFB200679ECC /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E622D9ECFB200679ECC /* AppState.swift */; };
 		BBF17E6B2D9EE0BC00679ECC /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* Settings.swift */; };
+		BB84DAC661160227F49FA79B /* MarkdownEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCF038F508222BA22FE9E17 /* MarkdownEditing.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,6 +55,7 @@
 		BBF17E622D9ECFB200679ECC /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		BBF17E6A2D9EE0BC00679ECC /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BarNotesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BBCF038F508222BA22FE9E17 /* MarkdownEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditing.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -86,6 +88,7 @@
 		BB3EAD272E38FE7B0009833A /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				BBCF038F508222BA22FE9E17 /* MarkdownEditing.swift */,
 				BBF17E622D9ECFB200679ECC /* AppState.swift */,
 				BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */,
 				BB87181E2D96801600918708 /* ThemeColors.swift */,
@@ -268,6 +271,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB84DAC661160227F49FA79B /* MarkdownEditing.swift in Sources */,
 				BB87181F2D96801600918708 /* ThemeColors.swift in Sources */,
 				BBE7D2F02E30F00A00C87CFB /* TipJarView.swift in Sources */,
 				BBE7D2F22E30F9DC00C87CFB /* TipStore.swift in Sources */,
