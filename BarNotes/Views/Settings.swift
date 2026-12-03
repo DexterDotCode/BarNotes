@@ -5,6 +5,7 @@
 //  Created by Tanish Mittal on 03/04/25.
 //
 
+import KeyboardShortcuts
 import SwiftUI
 import StoreKit
 
@@ -88,8 +89,41 @@ struct Settings: View {
 				}
 			}
 			.fontWeight(.medium)
+			
+			Section("Shortcuts") {
+				KeyboardShortcuts.Recorder("Open BarNotes", name: .toggleBarNotes)
+				
+				ForEach(ShortcutList.items, id: \.keys) { item in
+					HStack {
+						Text(item.action)
+						Spacer()
+						Text(item.keys)
+							.foregroundStyle(.secondary)
+					}
+				}
+			}
 		}
-		.scrollDisabled(true)
-		.frame(width: 370, height: 330, alignment: .topLeading)
+		.frame(width: 370, height: 420, alignment: .topLeading)
 	}
+}
+
+/// The keys the app responds to, for the read-only list in Settings.
+enum ShortcutList {
+	static let items: [(action: String, keys: String)] = [
+		("New note", "⌘N"),
+		("Previous / next note", "⌘[  ⌘]"),
+		("Search notes", "⌘F"),
+		("Delete note", "⌘D"),
+		("Pin window", "⌘P"),
+		("Close window", "⌘W  Esc"),
+		("Bold / italic", "⌘B  ⌘I"),
+		("Heading 1–3 / body", "⌘⌥1 2 3 0"),
+		("Bulleted list", "⌘⇧8"),
+		("Numbered list", "⌘⇧7"),
+		("Task list", "⌘⇧9"),
+		("Indent / outdent", "Tab  ⇧Tab"),
+		("Move line", "⌥↑  ⌥↓"),
+		("Text size", "⌘+  ⌘-"),
+		("Open link", "⌘Return"),
+	]
 }

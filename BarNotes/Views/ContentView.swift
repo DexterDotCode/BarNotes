@@ -5,7 +5,6 @@
 //  Created by Tanish Mittal on 26/03/25.
 //
 
-import KeychainAccess
 import OSLog
 import ServiceManagement
 import SwiftUI
@@ -19,73 +18,30 @@ struct ContentView: View {
 	@AppStorage("fontDesign") var fontDesign: FontDesign = .system
 	@AppStorage("bgColor") var theme: ThemeColors = .blue
 	
-	@State private var notes = ""
-	@State private var savingTask: Task<Void, any Error>? = nil
+	@Bindable var model: NotesModel
+	@State private var editor = EditorController()
 	@State private var showPopover = false
 	@State private var showTipJar = false
 	
-	let keychain = Keychain(service: "com.dextercode.BarNotes")
-	
 	var body: some View {
-		VStack {
-			TextEditor(text: $notes)
-				.animatableFontSize(size: fontSize)
-				.foregroundStyle(theme.fontColor)
-				.fontDesign(fontDesign.design)
-				.lineSpacing(5)
-			
-			HStack {
-				Button {
-					NSPasteboard.general.clearContents()
-					NSPasteboard.general.setString(notes, forType: .string)
-					Logger.dataOperations.info("Text copied")
-				} label: {
-					Image(systemName: "doc.on.doc")
-				}
-				.buttonStyle(.accessoryBar)
-				.accessibilityLabel("Copy note")
-				.help("Copy")
-
-				Spacer()
-				
-				Button {
-					showTipJar.toggle()
-				} label: {
-					Image(systemName: "heart.fill")
-				}
-				.buttonStyle(.accessoryBar)
-				.accessibilityLabel("Tip Jar")
-				.help("Tip Jar")
-				
-				Spacer()
-				
-				Button {
-					showPopover.toggle()
-				} label: {
-					Image(systemName: "ellipsis")
-				}
-				.buttonStyle(.accessoryBar)
-				.accessibilityLabel("Settings")
-				.help("Settings")
-			}
-			.popover(isPresented: $showPopover,
-					 attachmentAnchor: .point(.trailing),
-					 arrowEdge: .bottom) {
-				Settings(fontSize: $fontSize, theme: $theme, fontDesign: $fontDesign)
+		VStack(spacing: 8) {
+			if model.isSearching {
+				SearchPane(model: model)
+			} else {
+				FormatBar(controller: editor)
+				MarkdownEditor(text: Binding(get: { model.currentBody }, set: { model.setBody($0) }),
+							   fontSize: fontSize, fontDesign: fontDesign,
+							   textColor: theme.fontColor,
+							   controller: editor,
+							   onFontSizeStep: { fontSize = min(max(fontSize + Double($0), 9), 32) },
+							   focusRequest: model.focusRequest)
 			}
 			
-			.popover(isPresented: $showTipJar,
-					 attachmentAnchor: .point(.top),
-					 arrowEdge: .bottom) {
-				TipJarView()
-			}
+			footer
 		}
 		.padding()
 		.tint(theme.fontColor)
 		.background(theme.bgColor)
-		.onChange(of: notes) { _, newValue in
-			saveNotes(newValue: newValue)
-		}
 		.onChange(of: appState.launchAtLogin) { _, state in
 			launchAtLoginByToggle(state)
 		}
@@ -93,9 +49,75 @@ struct ContentView: View {
 			launchAtLoginFromSettings(state)
 		}
 		.onAppear(perform: checkLaunchAtLoginStatus)
-		.onAppear(perform: loadNotes)
 	}
 	
+	private var footer: some View {
+		HStack {
+			Menu {
+				Button("Copy") { copy(model.currentBody) }
+				Button("Copy as Plain Text") { copy(MarkdownEditing.plainText(model.currentBody)) }
+			} label: {
+				Image(systemName: "doc.on.doc")
+			}
+			.menuStyle(.borderlessButton)
+			.menuIndicator(.hidden)
+			.fixedSize()
+			.accessibilityLabel("Copy note")
+			.help("Copy")
+			
+			Button {
+				showTipJar.toggle()
+			} label: {
+				Image(systemName: "heart.fill")
+			}
+			.buttonStyle(.accessoryBar)
+			.accessibilityLabel("Tip Jar")
+			.help("Tip Jar")
+			
+			Button {
+				showPopover.toggle()
+			} label: {
+				Image(systemName: "ellipsis")
+			}
+			.buttonStyle(.accessoryBar)
+			.accessibilityLabel("Settings")
+			.help("Settings")
+			
+			Spacer()
+			
+			Text("\(model.wordCount) words")
+				.foregroundStyle(.secondary)
+			Text(model.positionLabel)
+				.foregroundStyle(.secondary)
+				.monospacedDigit()
+			
+			Button {
+				model.isPinned.toggle()
+			} label: {
+				Image(systemName: model.isPinned ? "pin.fill" : "pin")
+			}
+			.buttonStyle(.accessoryBar)
+			.accessibilityLabel(model.isPinned ? "Unpin window" : "Pin window")
+			.help(model.isPinned ? "Unpin (⌘P)" : "Pin (⌘P)")
+		}
+		.font(.caption)
+		.popover(isPresented: $showPopover,
+				 attachmentAnchor: .point(.trailing),
+				 arrowEdge: .bottom) {
+			Settings(fontSize: $fontSize, theme: $theme, fontDesign: $fontDesign)
+		}
+		.popover(isPresented: $showTipJar,
+				 attachmentAnchor: .point(.top),
+				 arrowEdge: .bottom) {
+			TipJarView()
+		}
+	}
+	
+	private func copy(_ text: String) {
+		NSPasteboard.general.clearContents()
+		NSPasteboard.general.setString(text, forType: .string)
+		Logger.dataOperations.info("Text copied")
+	}
 	
 	private func launchAtLoginByToggle(_ state: Bool) {
 		if state == true {
@@ -131,25 +153,6 @@ struct ContentView: View {
 		} else {
 			appState.launchAtLogin = false
 			Logger.dataOperations.info("Launch at login appears to be false")
-		}
-	}
-	
-	/// Load notes from the user's keychain at launch.
-	private func loadNotes() {
-		notes = keychain["notes"] ?? ""
-		Logger.dataOperations.info("Notes loaded from the keychain")
-	}
-	
-	/// Saves the user's latest note using a sleeping task to avoid writing to keychain on every keypress.
-	/// Delay saving by 1 second for efficiency.
-	/// If there is currently a sleeping save task active, cancel it now to avoid multiple writes to the keychain.
-	private func saveNotes(newValue: String) {
-		savingTask?.cancel()
-		
-		savingTask = Task {
-			try await Task.sleep(for: .seconds(1))
-			keychain["notes"] = newValue
-			Logger.dataOperations.info("Notes are saved into the keychain")
 		}
 	}
 }
