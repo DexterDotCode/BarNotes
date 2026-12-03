@@ -32,6 +32,10 @@
 		BB9D83B0751F8E8E0997DAF3 /* MarkdownStyler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */; };
 		BB92C961C6C6E312C6C0FE28 /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */; };
 		BBACBB7DAB47BA170DD2F5C2 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */; };
+		BBD80FC8F00BBAB4B2EFF19F /* EditorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBEA6C540D11D23374A0B547 /* EditorController.swift */; };
+		BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */; };
+		BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB820169DCDA413949DCBA7D /* FormatBar.swift */; };
+		BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +76,10 @@
 		BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownStyler.swift; sourceTree = "<group>"; };
 		BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTextView.swift; sourceTree = "<group>"; };
 		BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditor.swift; sourceTree = "<group>"; };
+		BBEA6C540D11D23374A0B547 /* EditorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorController.swift; sourceTree = "<group>"; };
+		BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesModel.swift; sourceTree = "<group>"; };
+		BB820169DCDA413949DCBA7D /* FormatBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatBar.swift; sourceTree = "<group>"; };
+		BBA5E8303511B119AE8391CF /* SearchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPane.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -150,6 +158,7 @@
 			children = (
 				BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */,
 				BB3EAD272E38FE7B0009833A /* Model */,
+				BB6C26371BEB3E8F5E428860 /* Notes */,
 				BB415F514BB415941C4393F0 /* Editor */,
 				BBE7D2E32E2F2A2800C87CFB /* Views */,
 				BBE7D2E22E2F2A1A00C87CFB /* Support */,
@@ -184,11 +193,22 @@
 		BB415F514BB415941C4393F0 /* Editor */ = {
 			isa = PBXGroup;
 			children = (
+				BBEA6C540D11D23374A0B547 /* EditorController.swift */,
 				BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */,
 				BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */,
 				BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */,
 			);
 			path = Editor;
+			sourceTree = "<group>";
+		};
+		BB6C26371BEB3E8F5E428860 /* Notes */ = {
+			isa = PBXGroup;
+			children = (
+				BBA5E8303511B119AE8391CF /* SearchPane.swift */,
+				BB820169DCDA413949DCBA7D /* FormatBar.swift */,
+				BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */,
+			);
+			path = Notes;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -303,6 +323,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */,
+				BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */,
+				BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */,
+				BBD80FC8F00BBAB4B2EFF19F /* EditorController.swift in Sources */,
 				BBACBB7DAB47BA170DD2F5C2 /* MarkdownEditor.swift in Sources */,
 				BB92C961C6C6E312C6C0FE28 /* MarkdownTextView.swift in Sources */,
 				BB9D83B0751F8E8E0997DAF3 /* MarkdownStyler.swift in Sources */,

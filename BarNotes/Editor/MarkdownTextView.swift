@@ -39,6 +39,13 @@ final class MarkdownTextView: NSTextView {
         setSelectedRange(edit.selection)
     }
 
+    // MARK: Commands
+
+    func toggleBold() { apply(MarkdownEditing.toggleBold(currentEdit)) }
+    func toggleItalic() { apply(MarkdownEditing.toggleItalic(currentEdit)) }
+    func setHeading(_ level: Int) { apply(MarkdownEditing.setHeading(level, currentEdit)) }
+    func toggleList(_ kind: MarkdownEditing.ListKind) { apply(MarkdownEditing.toggleList(kind, currentEdit)) }
+
     // MARK: Keys
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -47,15 +54,15 @@ final class MarkdownTextView: NSTextView {
         let code = event.keyCode
 
         switch (flags, code) {
-        case (.command, Key.b): apply(MarkdownEditing.toggleBold(currentEdit))
-        case (.command, Key.i): apply(MarkdownEditing.toggleItalic(currentEdit))
-        case ([.command, .option], Key.digit0): apply(MarkdownEditing.setHeading(0, currentEdit))
-        case ([.command, .option], Key.digit1): apply(MarkdownEditing.setHeading(1, currentEdit))
-        case ([.command, .option], Key.digit2): apply(MarkdownEditing.setHeading(2, currentEdit))
-        case ([.command, .option], Key.digit3): apply(MarkdownEditing.setHeading(3, currentEdit))
-        case ([.command, .shift], Key.digit8): apply(MarkdownEditing.toggleList(.bullet, currentEdit))
-        case ([.command, .shift], Key.digit7): apply(MarkdownEditing.toggleList(.numbered, currentEdit))
-        case ([.command, .shift], Key.digit9): apply(MarkdownEditing.toggleList(.task, currentEdit))
+        case (.command, Key.b): toggleBold()
+        case (.command, Key.i): toggleItalic()
+        case ([.command, .option], Key.digit0): setHeading(0)
+        case ([.command, .option], Key.digit1): setHeading(1)
+        case ([.command, .option], Key.digit2): setHeading(2)
+        case ([.command, .option], Key.digit3): setHeading(3)
+        case ([.command, .shift], Key.digit8): toggleList(.bullet)
+        case ([.command, .shift], Key.digit7): toggleList(.numbered)
+        case ([.command, .shift], Key.digit9): toggleList(.task)
         case (.command, Key.equal), ([.command, .shift], Key.equal): onFontSizeStep?(1)
         case (.command, Key.minus): onFontSizeStep?(-1)
         case (.command, Key.returnKey): openLinkAtCaret()

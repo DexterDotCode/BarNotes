@@ -34,6 +34,10 @@ struct NoteContent: Identifiable, Equatable, Sendable {
         return MarkdownLine(line).content.trimmingCharacters(in: .whitespaces).nonEmpty ?? line
     }
 
+    var wordCount: Int {
+        body.split(whereSeparator: \.isWhitespace).count
+    }
+
     /// The text after the title, on one line.
     var snippet: String {
         lines.dropFirst().joined(separator: " ")

@@ -6,6 +6,7 @@ struct MarkdownEditor: NSViewRepresentable {
     var fontSize: Double
     var fontDesign: FontDesign
     var textColor: Color
+    var controller: EditorController?
     var onFontSizeStep: (Int) -> Void = { _ in }
     /// Change this value to move keyboard focus into the editor.
     var focusRequest = 0
@@ -26,6 +27,7 @@ struct MarkdownEditor: NSViewRepresentable {
         textView.textContainer?.widthTracksTextView = true
         textView.textContainerInset = .zero
         context.coordinator.textView = textView
+        controller?.textView = textView
 
         let scroll = NSScrollView()
         scroll.drawsBackground = false

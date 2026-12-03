@@ -133,6 +133,36 @@ extension MarkdownEditing {
     }
 }
 
+/// Inline emphasis patterns. They require non-space content next to the markers, so
+/// `* item` stays a bullet and `2 * 3 * 4` stays arithmetic.
+enum MarkdownPattern {
+    static let boldItalic = try! NSRegularExpression(pattern: #"\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*"#)
+    static let bold = try! NSRegularExpression(pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*"#)
+    static let italic = try! NSRegularExpression(pattern: #"(?<!\*)\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?!\*)"#)
+}
+
+extension MarkdownEditing {
+    /// The note without Markdown markers: headings and emphasis lose their markers,
+    /// bullets become `•` and tasks become `☐` or `☑`. Numbers are kept.
+    static func plainText(_ markdown: String) -> String {
+        markdown.components(separatedBy: "\n").map { raw in
+            let line = MarkdownLine(raw)
+            let marker: String
+            switch line.block {
+            case .body, .heading: marker = ""
+            case .bullet: marker = "• "
+            case .numbered: marker = line.marker
+            case .task(let checked): marker = checked ? "☑ " : "☐ "
+            }
+            var content = line.content
+            for pattern in [MarkdownPattern.boldItalic, MarkdownPattern.bold, MarkdownPattern.italic] {
+                content = pattern.stringByReplacingMatches(in: content, range: NSRange(content.startIndex..., in: content), withTemplate: "$1")
+            }
+            return String(repeating: " ", count: line.indent) + marker + content
+        }.joined(separator: "\n")
+    }
+}
+
 extension MarkdownBlock {
     var listKind: MarkdownEditing.ListKind? {
         switch self {

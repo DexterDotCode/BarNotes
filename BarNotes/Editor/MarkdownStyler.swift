@@ -63,9 +63,9 @@ struct MarkdownStyler {
             break
         }
 
-        emphasize(Self.boldItalic, markers: 3, in: contentRange, storage, traits: [.boldFontMask, .italicFontMask])
-        emphasize(Self.bold, markers: 2, in: contentRange, storage, traits: .boldFontMask)
-        emphasize(Self.italic, markers: 1, in: contentRange, storage, traits: .italicFontMask)
+        emphasize(MarkdownPattern.boldItalic, markers: 3, in: contentRange, storage, traits: [.boldFontMask, .italicFontMask])
+        emphasize(MarkdownPattern.bold, markers: 2, in: contentRange, storage, traits: .boldFontMask)
+        emphasize(MarkdownPattern.italic, markers: 1, in: contentRange, storage, traits: .italicFontMask)
     }
 
     private func emphasize(_ regex: NSRegularExpression, markers: Int, in range: NSRange,
@@ -84,9 +84,5 @@ struct MarkdownStyler {
         }
     }
 
-    // Patterns require non-space content next to the markers, so `* item` stays a bullet.
-    private static let boldItalic = try! NSRegularExpression(pattern: #"\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*"#)
-    private static let bold = try! NSRegularExpression(pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*"#)
-    private static let italic = try! NSRegularExpression(pattern: #"(?<!\*)\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?!\*)"#)
     static let linkDetector = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 }
