@@ -28,11 +28,9 @@ struct ContentView: View {
 	
 	var body: some View {
 		VStack {
-			TextEditor(text: $notes)
-				.animatableFontSize(size: fontSize)
-				.foregroundStyle(theme.fontColor)
-				.fontDesign(fontDesign.design)
-				.lineSpacing(5)
+			MarkdownEditor(text: $notes, fontSize: fontSize, fontDesign: fontDesign,
+						   textColor: theme.fontColor,
+						   onFontSizeStep: { fontSize = min(max(fontSize + Double($0), 9), 32) })
 			
 			HStack {
 				Button {
