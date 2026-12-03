@@ -36,6 +36,10 @@
 		BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */; };
 		BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB820169DCDA413949DCBA7D /* FormatBar.swift */; };
 		BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
+		BB20B0032E50000000A1B2C3 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = BB20B0022E50000000A1B2C3 /* KeyboardShortcuts */; };
+		BB97AEB53F48527330ACC310 /* NotesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */; };
+		BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB85BF5F484F36CEE057968D /* PanelContent.swift */; };
+		BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB242F701073F2887D0DC80D /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -80,6 +84,9 @@
 		BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesModel.swift; sourceTree = "<group>"; };
 		BB820169DCDA413949DCBA7D /* FormatBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatBar.swift; sourceTree = "<group>"; };
 		BBA5E8303511B119AE8391CF /* SearchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPane.swift; sourceTree = "<group>"; };
+		BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesPanel.swift; sourceTree = "<group>"; };
+		BB85BF5F484F36CEE057968D /* PanelContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelContent.swift; sourceTree = "<group>"; };
+		BB242F701073F2887D0DC80D /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -96,6 +103,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB87182C2D970AA000918708 /* KeychainAccess in Frameworks */,
+				BB20B0032E50000000A1B2C3 /* KeyboardShortcuts in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +166,7 @@
 			children = (
 				BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */,
 				BB3EAD272E38FE7B0009833A /* Model */,
+				BB536A99A61C293D4B629BE7 /* Window */,
 				BB6C26371BEB3E8F5E428860 /* Notes */,
 				BB415F514BB415941C4393F0 /* Editor */,
 				BBE7D2E32E2F2A2800C87CFB /* Views */,
@@ -211,6 +220,16 @@
 			path = Notes;
 			sourceTree = "<group>";
 		};
+		BB536A99A61C293D4B629BE7 /* Window */ = {
+			isa = PBXGroup;
+			children = (
+				BB242F701073F2887D0DC80D /* AppDelegate.swift */,
+				BB85BF5F484F36CEE057968D /* PanelContent.swift */,
+				BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */,
+			);
+			path = Window;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -229,6 +248,7 @@
 			name = BarNotes;
 			packageProductDependencies = (
 				BB87182B2D970AA000918708 /* KeychainAccess */,
+				BB20B0022E50000000A1B2C3 /* KeyboardShortcuts */,
 			);
 			productName = TopNotes;
 			productReference = BBCA9E522D946F6100B3BE9B /* BarNotes.app */;
@@ -286,6 +306,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				BBCA9EBA2D95C8C800B3BE9B /* XCRemoteSwiftPackageReference "KeychainAccess" */,
+				BB20B0012E50000000A1B2C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BBCA9E532D946F6100B3BE9B /* Products */;
@@ -323,6 +344,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
+				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
+				BB97AEB53F48527330ACC310 /* NotesPanel.swift in Sources */,
 				BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */,
 				BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */,
 				BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */,
@@ -644,6 +668,14 @@
 				kind = branch;
 			};
 		};
+		BB20B0012E50000000A1B2C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -651,6 +683,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BBCA9EBA2D95C8C800B3BE9B /* XCRemoteSwiftPackageReference "KeychainAccess" */;
 			productName = KeychainAccess;
+		};
+		BB20B0022E50000000A1B2C3 /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB20B0012E50000000A1B2C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

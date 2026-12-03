@@ -19,18 +19,21 @@ final class NoteStore {
     /// Keychain item failed) is recognised instead of duplicated.
     private static let legacyNoteID = UUID(uuidString: "00000000-0000-4000-8000-1E6AC7B01E00")!
 
+    /// Held so the container outlives its main context, which does not keep it alive.
+    private let container: ModelContainer
     private let context: ModelContext
     private let key: SymmetricKey
     private let now: () -> Date
 
     init(container: ModelContainer, key: SymmetricKey, now: @escaping () -> Date = Date.init) {
+        self.container = container
         context = container.mainContext
         self.key = key
         self.now = now
     }
 
     static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        try ModelContainer(for: Note.self, configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory))
+        try ModelContainer(for: Note.self, configurations: ModelConfiguration("BarNotes", isStoredInMemoryOnly: inMemory))
     }
 
     // MARK: Reading
@@ -85,9 +88,10 @@ final class NoteStore {
     /// Permanently removes notes deleted more than 30 days ago.
     func purgeExpired() throws {
         let cutoff = now().addingTimeInterval(-Self.trashRetention)
-        try context.delete(model: Note.self, where: #Predicate<Note> {
-            $0.deletedAt != nil && $0.deletedAt! < cutoff
-        })
+        // Filtered in memory so the predicate stays a plain nil check.
+        for note in try context.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.deletedAt != nil })) {
+            if let deletedAt = note.deletedAt, deletedAt < cutoff { context.delete(note) }
+        }
         try context.save()
     }
 

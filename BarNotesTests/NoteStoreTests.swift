@@ -123,3 +123,36 @@ import Testing
         #expect(NoteContent(id: UUID(), body: " \n", createdAt: .now, editedAt: .now, deletedAt: nil).title == "New Note")
     }
 }
+
+@MainActor
+@Suite struct OnDiskNoteStoreTests {
+    /// The real app uses an on-disk SQLite store, which rejects some predicates that an
+    /// in-memory store tolerates.
+    @Test func purgeWorksOnAnOnDiskStore() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "notes-\(UUID().uuidString).store")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let container = try ModelContainer(for: Note.self, configurations: ModelConfiguration(url: url))
+        var now = Date(timeIntervalSince1970: 1_700_000_000)
+        let store = NoteStore(container: container, key: SymmetricKey(size: .bits256), now: { now })
+
+        let note = try store.create(body: "gone soon")
+        try store.delete(id: note.id)
+        now.addTimeInterval(31 * 86_400)
+        try store.purgeExpired()
+        #expect(try store.deletedNotes().isEmpty)
+    }
+}
+
+@MainActor
+@Suite struct NoteStoreLifetimeTests {
+    private func makeStoreAlone() throws -> NoteStore {
+        // The container is a local that goes out of scope, as it does in the app.
+        NoteStore(container: try NoteStore.makeContainer(inMemory: true), key: SymmetricKey(size: .bits256))
+    }
+
+    @Test func storeKeepsItsContainerAlive() throws {
+        let store = try makeStoreAlone()
+        try store.create(body: "still here")
+        #expect(try store.activeNotes().count == 1)
+    }
+}

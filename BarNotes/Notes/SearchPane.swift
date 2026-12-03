@@ -13,7 +13,6 @@ struct SearchPane: View {
                 .onSubmit { model.openHighlighted() }
                 .onKeyPress(.downArrow) { model.moveHighlight(1); return .handled }
                 .onKeyPress(.upArrow) { model.moveHighlight(-1); return .handled }
-                .onKeyPress(.escape) { model.leaveSearch(); return .handled }
 
             Picker("Show", selection: $model.filter) {
                 Text("Notes").tag(NotesModel.Filter.notes)

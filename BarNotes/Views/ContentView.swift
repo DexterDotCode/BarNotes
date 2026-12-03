@@ -42,7 +42,6 @@ struct ContentView: View {
 		.padding()
 		.tint(theme.fontColor)
 		.background(theme.bgColor)
-		.background(shortcuts)
 		.onChange(of: appState.launchAtLogin) { _, state in
 			launchAtLoginByToggle(state)
 		}
@@ -112,20 +111,6 @@ struct ContentView: View {
 				 arrowEdge: .bottom) {
 			TipJarView()
 		}
-	}
-	
-	/// Invisible buttons that carry the app's keyboard shortcuts.
-	private var shortcuts: some View {
-		Group {
-			Button("New Note") { model.newNote() }.keyboardShortcut("n")
-			Button("Previous Note") { model.previousNote() }.keyboardShortcut("[")
-			Button("Next Note") { model.nextNote() }.keyboardShortcut("]")
-			Button("Search") { model.startSearch() }.keyboardShortcut("f")
-			Button("Delete Note") { model.deleteCurrent() }.keyboardShortcut("d")
-			Button("Pin") { model.isPinned.toggle() }.keyboardShortcut("p")
-		}
-		.opacity(0)
-		.allowsHitTesting(false)
 	}
 	
 	private func copy(_ text: String) {

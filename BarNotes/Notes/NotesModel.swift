@@ -80,6 +80,13 @@ final class NotesModel {
         }
     }
 
+    /// The window opened: back to the editor, unpinned, with the cursor in the note.
+    func panelDidOpen() {
+        isPinned = false
+        isSearching = false
+        focusRequest += 1
+    }
+
     // MARK: Editing
 
     func setBody(_ text: String) {

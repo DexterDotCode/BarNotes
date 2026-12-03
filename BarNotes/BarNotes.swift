@@ -10,31 +10,10 @@ import SwiftUI
 
 @main
 struct BarNotes: App {
-	@AppStorage("menubarIcon") private var menubarIcon: MenuBarIcon = .pencil
-	@State private var model: NotesModel?
-	@State private var startupError: String?
+	@NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 	
-    var body: some Scene {
-		MenuBarExtra("BarNotes", systemImage: menubarIcon.icon) {
-            Group {
-				if let model {
-					ContentView(model: model)
-						.environment(AppState())
-						.environment(TipsStore())
-				} else {
-					Text(startupError ?? "Opening notes…")
-						.padding()
-				}
-			}
-			.frame(width: 400, height: 350)
-			.task {
-				guard model == nil else { return }
-				do { model = try NotesModel.live() } catch { startupError = "Couldn't open your notes: \(error.localizedDescription)" }
-			}
-        }
-		.menuBarExtraStyle(.window)
-    }
+	/// The menu bar icon and window live in `AppDelegate`. A SwiftUI app still needs one scene.
+	var body: some Scene {
+		SwiftUI.Settings { EmptyView() }
+	}
 }
-
-
-
