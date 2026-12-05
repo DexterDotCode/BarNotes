@@ -133,8 +133,9 @@ final class NotesModel {
         }
     }
 
-    func previousNote() { step(-1) }
-    func nextNote() { step(1) }
+    // `notes` is newest edit first, so the previous (older) note is further down the list.
+    func previousNote() { step(1) }
+    func nextNote() { step(-1) }
 
     private func step(_ offset: Int) {
         guard let index = notes.firstIndex(where: { $0.id == currentID }) else { return }
