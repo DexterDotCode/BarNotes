@@ -23,6 +23,8 @@ struct ContentView: View {
 	@State private var savingTask: Task<Void, any Error>? = nil
 	@State private var showPopover = false
 	@State private var showTipJar = false
+	@State private var toolbarVisible = true
+	@State private var hideTask: Task<Void, any Error>? = nil
 	
 	let keychain = Keychain(service: "com.dextercode.BarNotes")
 	
@@ -68,6 +70,9 @@ struct ContentView: View {
 				.accessibilityLabel("Settings")
 				.help("Settings")
 			}
+			.opacity(toolbarVisible || popoverOpen ? 1 : 0)
+			.allowsHitTesting(toolbarVisible || popoverOpen)
+			.animation(.easeInOut(duration: 0.25), value: toolbarVisible)
 			.popover(isPresented: $showPopover,
 					 attachmentAnchor: .point(.trailing),
 					 arrowEdge: .bottom) {
@@ -83,6 +88,9 @@ struct ContentView: View {
 		.padding()
 		.tint(theme.fontColor)
 		.background(theme.bgColor)
+		.onContinuousHover { phase in
+			if case .active = phase { revealToolbar() }
+		}
 		.onChange(of: notes) { _, newValue in
 			saveNotes(newValue: newValue)
 		}
@@ -94,6 +102,20 @@ struct ContentView: View {
 		}
 		.onAppear(perform: checkLaunchAtLoginStatus)
 		.onAppear(perform: loadNotes)
+		.onAppear(perform: revealToolbar)
+	}
+	
+	private var popoverOpen: Bool { showPopover || showTipJar }
+	
+	/// Shows the bottom toolbar and schedules it to hide after a few idle seconds.
+	/// Every mouse movement restarts the countdown. Open popovers keep the toolbar visible.
+	private func revealToolbar() {
+		toolbarVisible = true
+		hideTask?.cancel()
+		hideTask = Task {
+			try await Task.sleep(for: .seconds(2.5))
+			toolbarVisible = false
+		}
 	}
 	
 	
