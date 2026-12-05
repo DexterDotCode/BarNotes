@@ -33,7 +33,7 @@ struct TipJarView: View {
 			.multilineTextAlignment(.center)
 		}
 		.scrollDisabled(true)
-		.frame(width: 370, height: 350, alignment: .topLeading)
+		
 		.onChange(of: store.action) { _, action in
 			tippingSuccessful(action)
 		}

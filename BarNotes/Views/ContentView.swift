@@ -6,22 +6,17 @@
 //
 
 import OSLog
-import ServiceManagement
 import SwiftUI
 
 
 struct ContentView: View {
-	@Environment(AppState.self) var appState
-	@Environment(\.appearsActive) var appearsActive
-	
 	@AppStorage("fontSize") var fontSize = 13.0
 	@AppStorage("fontDesign") var fontDesign: FontDesign = .system
 	@AppStorage("bgColor") var theme: ThemeColors = .blue
 	
 	@Bindable var model: NotesModel
 	@State private var editor = EditorController()
-	@State private var showPopover = false
-	@State private var showTipJar = false
+	@AppStorage("settingsTab") private var settingsTab: SettingsTab = .basic
 	
 	var body: some View {
 		VStack(spacing: 8) {
@@ -42,13 +37,6 @@ struct ContentView: View {
 		.padding()
 		.tint(theme.fontColor)
 		.background(theme.bgColor)
-		.onChange(of: appState.launchAtLogin) { _, state in
-			launchAtLoginByToggle(state)
-		}
-		.onChange(of: appearsActive) { _, state in
-			launchAtLoginFromSettings(state)
-		}
-		.onAppear(perform: checkLaunchAtLoginStatus)
 	}
 	
 	private var footer: some View {
@@ -66,7 +54,7 @@ struct ContentView: View {
 			.help("Copy")
 			
 			Button {
-				showTipJar.toggle()
+				showSettings(.tipJar)
 			} label: {
 				Image(systemName: "heart.fill")
 			}
@@ -75,7 +63,7 @@ struct ContentView: View {
 			.help("Tip Jar")
 			
 			Button {
-				showPopover.toggle()
+				showSettings(.basic)
 			} label: {
 				Image(systemName: "ellipsis")
 			}
@@ -101,16 +89,6 @@ struct ContentView: View {
 			.help(model.isPinned ? "Unpin (⌘P)" : "Pin (⌘P)")
 		}
 		.font(.caption)
-		.popover(isPresented: $showPopover,
-				 attachmentAnchor: .point(.trailing),
-				 arrowEdge: .bottom) {
-			Settings(fontSize: $fontSize, theme: $theme, fontDesign: $fontDesign)
-		}
-		.popover(isPresented: $showTipJar,
-				 attachmentAnchor: .point(.top),
-				 arrowEdge: .bottom) {
-			TipJarView()
-		}
 	}
 	
 	private func copy(_ text: String) {
@@ -119,40 +97,10 @@ struct ContentView: View {
 		Logger.dataOperations.info("Text copied")
 	}
 	
-	private func launchAtLoginByToggle(_ state: Bool) {
-		if state == true {
-			try? SMAppService.mainApp.register()
-			Logger.dataOperations.info("Launch at login in set to true")
-		} else {
-			try? SMAppService.mainApp.unregister()
-			Logger.dataOperations.info("Launch at login in set to false")
-		}
-	}
-	
-	/// If user remove the app from Login Items in Settings directly,
-	/// and the app window is also opened, which is not possible in this app
-	/// but just to be safe and ensure reliability,
-	/// the `onChanged` method updates the UI state
-	/// when the app window regains focus by using the `appearsActive` environment value.
-	private func launchAtLoginFromSettings(_ state: Bool) {
-		guard state else { return }
-		if SMAppService.mainApp.status == .enabled {
-			appState.launchAtLogin = true
-			Logger.dataOperations.info("Launch at login in set to true from the settings")
-		} else {
-			appState.launchAtLogin = false
-			Logger.dataOperations.info("Launch at login in set to false from the settings")
-		}
-	}
-	
-	/// Checking the current login status at launch
-	private func checkLaunchAtLoginStatus() {
-		if SMAppService.mainApp.status == .enabled {
-			appState.launchAtLogin = true
-			Logger.dataOperations.info("Launch at login appears to be true")
-		} else {
-			appState.launchAtLogin = false
-			Logger.dataOperations.info("Launch at login appears to be false")
-		}
+	/// Opens the Settings window on the given tab and brings the app forward.
+	private func showSettings(_ tab: SettingsTab) {
+		settingsTab = tab
+		NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+		NSApp.activate()
 	}
 }
