@@ -17,6 +17,7 @@ struct ContentView: View {
 	@Bindable var model: NotesModel
 	@State private var editor = EditorController()
 	@AppStorage("settingsTab") private var settingsTab: SettingsTab = .basic
+	@Environment(\.openSettings) private var openSettings
 	@State private var toolbarsVisible = true
 	@State private var hideTask: Task<Void, any Error>?
 	
@@ -119,11 +120,17 @@ struct ContentView: View {
 		Logger.dataOperations.info("Text copied")
 	}
 	
-	/// Opens the Settings window on the given tab and brings the app forward.
+	/// Opens the Settings window on the given tab and brings it in front of the panel.
 	private func showSettings(_ tab: SettingsTab) {
 		settingsTab = tab
-		NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+		openSettings()
 		NSApp.activate()
+		// The panel floats above normal windows, so a pinned panel would hide Settings.
+		DispatchQueue.main.async {
+			guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.contains("Settings") == true }) else { return }
+			window.level = .floating
+			window.makeKeyAndOrderFront(nil)
+		}
 	}
 }
 
