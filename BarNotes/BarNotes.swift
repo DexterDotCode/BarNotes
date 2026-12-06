@@ -12,8 +12,12 @@ import SwiftUI
 struct BarNotes: App {
 	@NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 	
-	/// The menu bar icon and window live in `AppDelegate`. A SwiftUI app still needs one scene.
+	/// The menu bar icon and notes panel live in `AppDelegate`; the only SwiftUI scene is Settings.
 	var body: some Scene {
-		SwiftUI.Settings { EmptyView() }
+		SwiftUI.Settings {
+			SettingsView()
+				.environment(appDelegate.appState)
+				.environment(appDelegate.tipsStore)
+		}
 	}
 }

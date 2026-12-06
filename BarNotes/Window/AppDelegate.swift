@@ -11,8 +11,8 @@ extension KeyboardShortcuts.Name {
 /// Owns the menu bar icon, the panel and the global hotkey.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let appState = AppState()
-    private let tipsStore = TipsStore()
+    let appState = AppState()
+    let tipsStore = TipsStore()
     private var model: NotesModel?
     private var startupError: String?
 
@@ -125,12 +125,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.set(size.height, forKey: Self.heightKey)
     }
 
-    /// Close on focus loss unless pinned. Popovers (settings, tip jar) take key status
-    /// from the panel while it is still in use, so they must not close it.
+    /// Close on focus loss unless pinned.
     private func panelResignedKey() {
         DispatchQueue.main.async { [weak self] in
             guard let self, let panel, panel.isVisible, model?.isPinned != true else { return }
-            if let key = NSApp.keyWindow, key !== panel, key.className.contains("Popover") { return }
             if NSApp.keyWindow === panel { return }
             lastFocusLossClose = Date()
             hide()
