@@ -7,7 +7,6 @@
 
 import KeyboardShortcuts
 import OSLog
-import ServiceManagement
 import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
@@ -104,29 +103,13 @@ struct BasicSettingsView: View {
 			Toggle("Launch at login", isOn: $appState.launchAtLogin)
 		}
 		.formStyle(.grouped)
-		.onChange(of: appState.launchAtLogin) { _, state in
-			launchAtLoginByToggle(state)
+		.onChange(of: appState.launchAtLogin) {
+			appState.applyLaunchAtLogin()
 		}
 		.onChange(of: appearsActive) { _, active in
-			if active { syncLaunchAtLoginStatus() }
+			if active { appState.refreshLaunchAtLogin() }
 		}
-		.onAppear(perform: syncLaunchAtLoginStatus)
-	}
-	
-	private func launchAtLoginByToggle(_ state: Bool) {
-		if state {
-			try? SMAppService.mainApp.register()
-			Logger.dataOperations.info("Launch at login in set to true")
-		} else {
-			try? SMAppService.mainApp.unregister()
-			Logger.dataOperations.info("Launch at login in set to false")
-		}
-	}
-	
-	/// The user can remove the app from Login Items in System Settings directly,
-	/// so the toggle is re-synced with the real status whenever the window appears or regains focus.
-	private func syncLaunchAtLoginStatus() {
-		appState.launchAtLogin = SMAppService.mainApp.status == .enabled
+		.onAppear(perform: appState.refreshLaunchAtLogin)
 	}
 }
 
