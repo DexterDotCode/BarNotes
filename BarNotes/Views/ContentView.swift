@@ -17,6 +17,11 @@ struct ContentView: View {
 	@Bindable var model: NotesModel
 	@State private var editor = EditorController()
 	@AppStorage("settingsTab") private var settingsTab: SettingsTab = .basic
+	@State private var toolbarsVisible = true
+	@State private var hideTask: Task<Void, any Error>?
+	
+	/// The format bar and footer stay visible while searching.
+	private var showToolbars: Bool { toolbarsVisible || model.isSearching }
 	
 	var body: some View {
 		VStack(spacing: 8) {
@@ -24,6 +29,7 @@ struct ContentView: View {
 				SearchPane(model: model)
 			} else {
 				FormatBar(controller: editor)
+					.toolbarFade(visible: showToolbars)
 				MarkdownEditor(text: Binding(get: { model.currentBody }, set: { model.setBody($0) }),
 							   fontSize: fontSize, fontDesign: fontDesign,
 							   textColor: theme.fontColor,
@@ -33,10 +39,26 @@ struct ContentView: View {
 			}
 			
 			footer
+				.toolbarFade(visible: showToolbars)
 		}
 		.padding()
 		.tint(theme.fontColor)
 		.background(theme.bgColor)
+		.onContinuousHover { phase in
+			if case .active = phase { revealToolbars() }
+		}
+		.onAppear(perform: revealToolbars)
+	}
+	
+	/// Shows both toolbars and hides them again after 2.5 idle seconds.
+	/// Every mouse movement restarts the countdown.
+	private func revealToolbars() {
+		toolbarsVisible = true
+		hideTask?.cancel()
+		hideTask = Task {
+			try await Task.sleep(for: .seconds(2.5))
+			toolbarsVisible = false
+		}
 	}
 	
 	private var footer: some View {
@@ -102,5 +124,14 @@ struct ContentView: View {
 		settingsTab = tab
 		NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
 		NSApp.activate()
+	}
+}
+
+private extension View {
+	/// Fades the view without changing layout. A hidden view ignores clicks.
+	func toolbarFade(visible: Bool) -> some View {
+		opacity(visible ? 1 : 0)
+			.allowsHitTesting(visible)
+			.animation(.easeInOut(duration: 0.25), value: visible)
 	}
 }
