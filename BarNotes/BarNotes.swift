@@ -10,18 +10,14 @@ import SwiftUI
 
 @main
 struct BarNotes: App {
-	@AppStorage("menubarIcon") private var menubarIcon: MenuBarIcon = .pencil
+	@NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 	
-    var body: some Scene {
-		MenuBarExtra("BarNotes", systemImage: menubarIcon.icon) {
-            ContentView()
-				.environment(AppState())
-				.environment(TipsStore())
-				.frame(width: 400, height: 350)
-        }
-		.menuBarExtraStyle(.window)
-    }
+	/// The menu bar icon and notes panel live in `AppDelegate`; the only SwiftUI scene is Settings.
+	var body: some Scene {
+		SwiftUI.Settings {
+			SettingsView()
+				.environment(appDelegate.appState)
+				.environment(appDelegate.tipsStore)
+		}
+	}
 }
-
-
-

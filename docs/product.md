@@ -48,12 +48,9 @@ Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Re
 
 ## Status
 
-Main contains only the original single-note app. The rest is in open pull requests:
+The multi-note app, the `⌘[`/`⌘]` direction fix and the Settings window are merged into `main`. They have not been verified by hand in the running app.
 
-- #3 `multi-note-markdown`: the multi-note app above (implements issue #2). Merge first.
-- #4 `caveman/fix-note-nav-shortcuts-5ed0d4`: fixes reversed `⌘[` and `⌘]`. Based on #3.
-- #6 `caveman/separate-settings-screen-with-tabs-dd37af`: Settings window. Based on #3. Panel and Settings window layering with a pinned panel is unchecked.
-- #5 `caveman/auto-hide-toolbars-in-note-window-807d6d`: fades the bottom toolbar after 2.5 s without mouse movement and shows it again on movement. It targets `main`, was written before the multi-note rework and will need porting. It keeps the bar visible while the old popovers are open, which #6 removes. It has no setting toggle yet.
-- #1 (external): fixes Settings window layering and focus stealing.
+Open work:
 
-None of #3 to #6 has been verified by hand in the running app.
+- Auto-hide bottom toolbar: fade the bar after 2.5 s without mouse movement and show it on movement (PR #5). It was written against the old single-note view and needs porting to the current `ContentView`. It needs a setting toggle, and the bar should stay visible while a menu or the search pane is open.
+- Settings window layering: PR #1 (external) fixes the old popover layering. The Settings window replaced those popovers, so it is obsolete. Check whether a pinned panel can cover the Settings window.
