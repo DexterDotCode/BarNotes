@@ -48,9 +48,8 @@ Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Re
 
 ## Status
 
-The multi-note app, the `⌘[`/`⌘]` direction fix and the Settings window are merged into `main`. They have not been verified by hand in the running app.
+The multi-note app, the `⌘[`/`⌘]` direction fix, the Settings window and toolbar auto-hide are on `main`. Nothing here has been verified by hand in the running app.
 
-Open work:
+The format bar and footer fade out after 2.5 seconds without mouse movement and return on movement. They stay visible while the search pane is open, and a hidden bar ignores clicks. Menus opened from the footer do not keep it visible, and there is no setting to turn auto-hide off.
 
-- Auto-hide bottom toolbar: fade the bar after 2.5 s without mouse movement and show it on movement (PR #5). It was written against the old single-note view and needs porting to the current `ContentView`. It needs a setting toggle, and the bar should stay visible while a menu or the search pane is open.
-- Settings window layering: PR #1 (external) fixes the old popover layering. The Settings window replaced those popovers, so it is obsolete. Check whether a pinned panel can cover the Settings window.
+Open question: check whether a pinned panel can cover the Settings window.
