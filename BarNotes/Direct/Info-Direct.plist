@@ -5,7 +5,7 @@
 	<key>SUFeedURL</key>
 	<string>https://raw.githubusercontent.com/DexterDotCode/BarNotes/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>REPLACE_WITH_OUTPUT_OF_generate_keys</string>
+	<string>YlX2tDwnWWOahXs/Q02xwJx9jpmMep/bIZySjA0H4X0=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUEnableInstallerLauncherService</key>
