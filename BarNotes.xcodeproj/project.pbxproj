@@ -40,6 +40,42 @@
 		BB97AEB53F48527330ACC310 /* NotesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */; };
 		BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB85BF5F484F36CEE057968D /* PanelContent.swift */; };
 		BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB242F701073F2887D0DC80D /* AppDelegate.swift */; };
+		BD0000000000000000000002 /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000001 /* AppUpdater.swift */; };
+		BD0000000000000000000003 /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000001 /* AppUpdater.swift */; };
+		BD0000000000000000000007 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB242F701073F2887D0DC80D /* AppDelegate.swift */; };
+		BD0000000000000000000008 /* PanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB85BF5F484F36CEE057968D /* PanelContent.swift */; };
+		BD0000000000000000000009 /* NotesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */; };
+		BD000000000000000000000A /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
+		BD000000000000000000000B /* FormatBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB820169DCDA413949DCBA7D /* FormatBar.swift */; };
+		BD000000000000000000000C /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */; };
+		BD000000000000000000000D /* EditorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBEA6C540D11D23374A0B547 /* EditorController.swift */; };
+		BD000000000000000000000E /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */; };
+		BD000000000000000000000F /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */; };
+		BD0000000000000000000010 /* MarkdownStyler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */; };
+		BD0000000000000000000011 /* NoteStore+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */; };
+		BD0000000000000000000012 /* NoteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDAB6E2222AAF9D09A96A03 /* NoteStore.swift */; };
+		BD0000000000000000000013 /* Note.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3ADA187411C5270E209306 /* Note.swift */; };
+		BD0000000000000000000014 /* MarkdownEditing+Lists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD3DE2CDC763C8E040B4AE0 /* MarkdownEditing+Lists.swift */; };
+		BD0000000000000000000015 /* MarkdownEditing+Blocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3C213800D6E12BA4AF94CF /* MarkdownEditing+Blocks.swift */; };
+		BD0000000000000000000016 /* MarkdownEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCF038F508222BA22FE9E17 /* MarkdownEditing.swift */; };
+		BD0000000000000000000017 /* ThemeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB87181E2D96801600918708 /* ThemeColors.swift */; };
+		BD0000000000000000000018 /* TipJarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */; };
+		BD0000000000000000000019 /* TipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */; };
+		BD000000000000000000001A /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E622D9ECFB200679ECC /* AppState.swift */; };
+		BD000000000000000000001B /* FontDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3EAD282E38FEBC0009833A /* FontDesign.swift */; };
+		BD000000000000000000001C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E672D946F6C00B3BE9B /* ContentView.swift */; };
+		BD000000000000000000001D /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB7F70792E341063008DC84E /* Constants.swift */; };
+		BD000000000000000000001E /* MenuBarIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3EAD252E38FCA10009833A /* MenuBarIcon.swift */; };
+		BD000000000000000000001F /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* Settings.swift */; };
+		BD0000000000000000000020 /* BarNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */; };
+		BD0000000000000000000021 /* AnimatableFontModifier+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2E02E2F2A0600C87CFB /* AnimatableFontModifier+Ext.swift */; };
+		BD0000000000000000000022 /* Logger+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5E3A9D2E2C2AB900F53E8B /* Logger+Ext.swift */; };
+		BD0000000000000000000023 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBCA9E642D946F6C00B3BE9B /* Preview Assets.xcassets */; };
+		BD0000000000000000000024 /* BarNotesStoreKitConfiguration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */; };
+		BD0000000000000000000025 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBCA9E662D946F6C00B3BE9B /* Assets.xcassets */; };
+		BD000000000000000000002A /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000026 /* KeychainAccess */; };
+		BD000000000000000000002B /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000027 /* KeyboardShortcuts */; };
+		BD000000000000000000002C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000028 /* Sparkle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +123,10 @@
 		BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesPanel.swift; sourceTree = "<group>"; };
 		BB85BF5F484F36CEE057968D /* PanelContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelContent.swift; sourceTree = "<group>"; };
 		BB242F701073F2887D0DC80D /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		BD0000000000000000000001 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
+		BD0000000000000000000004 /* Info-Direct.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Direct.plist"; sourceTree = "<group>"; };
+		BD0000000000000000000005 /* BarNotesDirect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BarNotesDirect.entitlements; sourceTree = "<group>"; };
+		BD000000000000000000002E /* BarNotes Direct.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BarNotes Direct.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -114,9 +154,28 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BD0000000000000000000030 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD000000000000000000002A /* KeychainAccess in Frameworks */,
+				BD000000000000000000002B /* KeyboardShortcuts in Frameworks */,
+				BD000000000000000000002C /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		BD0000000000000000000006 /* Direct */ = {
+			isa = PBXGroup;
+			children = (
+				BD0000000000000000000004 /* Info-Direct.plist */,
+				BD0000000000000000000005 /* BarNotesDirect.entitlements */,
+			);
+			path = Direct;
+			sourceTree = "<group>";
+		};
 		BB3EAD272E38FE7B0009833A /* Model */ = {
 			isa = PBXGroup;
 			children = (
@@ -149,6 +208,7 @@
 			children = (
 				BBCA9E522D946F6100B3BE9B /* BarNotes.app */,
 				BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */,
+				BD000000000000000000002E /* BarNotes Direct.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -175,6 +235,7 @@
 				BBCA9E662D946F6C00B3BE9B /* Assets.xcassets */,
 				BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */,
 				BBCA9E682D946F6C00B3BE9B /* BarNotes.entitlements */,
+				BD0000000000000000000006 /* Direct */,
 			);
 			path = BarNotes;
 			sourceTree = "<group>";
@@ -185,6 +246,7 @@
 				BBE7D2E02E2F2A0600C87CFB /* AnimatableFontModifier+Ext.swift */,
 				BB5E3A9D2E2C2AB900F53E8B /* Logger+Ext.swift */,
 				BB7F70792E341063008DC84E /* Constants.swift */,
+				BD0000000000000000000001 /* AppUpdater.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -277,6 +339,28 @@
 			productReference = BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		BD000000000000000000002D /* BarNotes Direct */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD0000000000000000000032 /* Build configuration list for PBXNativeTarget "BarNotes Direct" */;
+			buildPhases = (
+				BD000000000000000000002F /* Sources */,
+				BD0000000000000000000030 /* Frameworks */,
+				BD0000000000000000000031 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "BarNotes Direct";
+			packageProductDependencies = (
+				BD0000000000000000000026 /* KeychainAccess */,
+				BD0000000000000000000027 /* KeyboardShortcuts */,
+				BD0000000000000000000028 /* Sparkle */,
+			);
+			productName = "BarNotes Direct";
+			productReference = BD000000000000000000002E /* BarNotes Direct.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -307,6 +391,7 @@
 			packageReferences = (
 				BBCA9EBA2D95C8C800B3BE9B /* XCRemoteSwiftPackageReference "KeychainAccess" */,
 				BB20B0012E50000000A1B2C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				BD0000000000000000000029 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BBCA9E532D946F6100B3BE9B /* Products */;
@@ -315,6 +400,7 @@
 			targets = (
 				BBCA9E512D946F6100B3BE9B /* BarNotes */,
 				BB10A0012E40000000A1B2C3 /* BarNotesTests */,
+				BD000000000000000000002D /* BarNotes Direct */,
 			);
 		};
 /* End PBXProject section */
@@ -334,6 +420,16 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD0000000000000000000031 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD0000000000000000000023 /* Preview Assets.xcassets in Resources */,
+				BD0000000000000000000024 /* BarNotesStoreKitConfiguration.storekit in Resources */,
+				BD0000000000000000000025 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -372,6 +468,7 @@
 				BBCA9E6E2D946F6C00B3BE9B /* BarNotes.swift in Sources */,
 				BBE7D2E12E2F2A0600C87CFB /* AnimatableFontModifier+Ext.swift in Sources */,
 				BB5E3A9E2E2C2AB900F53E8B /* Logger+Ext.swift in Sources */,
+				BD0000000000000000000002 /* AppUpdater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -379,6 +476,42 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD000000000000000000002F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
+				BD0000000000000000000008 /* PanelContent.swift in Sources */,
+				BD0000000000000000000009 /* NotesPanel.swift in Sources */,
+				BD000000000000000000000A /* SearchPane.swift in Sources */,
+				BD000000000000000000000B /* FormatBar.swift in Sources */,
+				BD000000000000000000000C /* NotesModel.swift in Sources */,
+				BD000000000000000000000D /* EditorController.swift in Sources */,
+				BD000000000000000000000E /* MarkdownEditor.swift in Sources */,
+				BD000000000000000000000F /* MarkdownTextView.swift in Sources */,
+				BD0000000000000000000010 /* MarkdownStyler.swift in Sources */,
+				BD0000000000000000000011 /* NoteStore+Keychain.swift in Sources */,
+				BD0000000000000000000012 /* NoteStore.swift in Sources */,
+				BD0000000000000000000013 /* Note.swift in Sources */,
+				BD0000000000000000000014 /* MarkdownEditing+Lists.swift in Sources */,
+				BD0000000000000000000015 /* MarkdownEditing+Blocks.swift in Sources */,
+				BD0000000000000000000016 /* MarkdownEditing.swift in Sources */,
+				BD0000000000000000000017 /* ThemeColors.swift in Sources */,
+				BD0000000000000000000018 /* TipJarView.swift in Sources */,
+				BD0000000000000000000019 /* TipStore.swift in Sources */,
+				BD000000000000000000001A /* AppState.swift in Sources */,
+				BD000000000000000000001B /* FontDesign.swift in Sources */,
+				BD000000000000000000001C /* ContentView.swift in Sources */,
+				BD000000000000000000001D /* Constants.swift in Sources */,
+				BD000000000000000000001E /* MenuBarIcon.swift in Sources */,
+				BD000000000000000000001F /* Settings.swift in Sources */,
+				BD0000000000000000000020 /* BarNotes.swift in Sources */,
+				BD0000000000000000000021 /* AnimatableFontModifier+Ext.swift in Sources */,
+				BD0000000000000000000022 /* Logger+Ext.swift in Sources */,
+				BD0000000000000000000003 /* AppUpdater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -627,6 +760,82 @@
 			};
 			name = Release;
 		};
+		BD0000000000000000000033 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = BarNotes/Direct/BarNotesDirect.entitlements;
+				INFOPLIST_FILE = BarNotes/Direct/Info-Direct.plist;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_ASSET_PATHS = "\"BarNotes/Preview Content\"";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = BarNotes;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dextercode.BarNotes;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DIRECT_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		BD0000000000000000000034 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = BarNotes/Direct/BarNotesDirect.entitlements;
+				INFOPLIST_FILE = BarNotes/Direct/Info-Direct.plist;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_ASSET_PATHS = "\"BarNotes/Preview Content\"";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = BarNotes;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dextercode.BarNotes;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DIRECT_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -657,6 +866,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		BD0000000000000000000032 /* Build configuration list for PBXNativeTarget "BarNotes Direct" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD0000000000000000000033 /* Debug */,
+				BD0000000000000000000034 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -676,6 +894,14 @@
 				minimumVersion = 3.1.0;
 			};
 		};
+		BD0000000000000000000029 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.6.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -688,6 +914,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BB20B0012E50000000A1B2C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
+		};
+		BD0000000000000000000026 /* KeychainAccess */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBCA9EBA2D95C8C800B3BE9B /* XCRemoteSwiftPackageReference "KeychainAccess" */;
+			productName = KeychainAccess;
+		};
+		BD0000000000000000000027 /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB20B0012E50000000A1B2C3 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
+		BD0000000000000000000028 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BD0000000000000000000029 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -56,7 +56,7 @@ final class NotesModel {
     var current: NoteContent? { notes.first { $0.id == currentID } }
     var wordCount: Int { current?.wordCount ?? 0 }
 
-    /// "3 / 12", counting from the newest note.
+    /// "3 / 12", counting from the oldest note. Editing never changes a note's number.
     var positionLabel: String {
         guard let index = notes.firstIndex(where: { $0.id == currentID }) else { return "" }
         return "\(index + 1) / \(notes.count)"
@@ -73,7 +73,7 @@ final class NotesModel {
         }
         reload()
         let last = defaults.string(forKey: Self.lastViewedKey).flatMap(UUID.init(uuidString:))
-        if let id = notes.first(where: { $0.id == last })?.id ?? notes.first?.id {
+        if let id = notes.first(where: { $0.id == last })?.id ?? notes.last?.id {
             show(id)
         } else {
             newNote()
@@ -133,9 +133,9 @@ final class NotesModel {
         }
     }
 
-    // `notes` is newest edit first, so the previous (older) note is further down the list.
-    func previousNote() { step(1) }
-    func nextNote() { step(-1) }
+    // `notes` is oldest first, so the previous (older) note is earlier in the list.
+    func previousNote() { step(-1) }
+    func nextNote() { step(1) }
 
     private func step(_ offset: Int) {
         guard let index = notes.firstIndex(where: { $0.id == currentID }) else { return }
@@ -216,7 +216,11 @@ final class NotesModel {
     }
 
     private func reload() {
-        notes = (try? store.activeNotes()) ?? notes
+        // Oldest first by creation, so a note keeps its number when edited or when new notes are added.
+        // The search pane keeps the store's newest-edit-first order.
+        notes = ((try? store.activeNotes()) ?? notes).sorted {
+            ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString)
+        }
     }
 
     private func refreshResults() {

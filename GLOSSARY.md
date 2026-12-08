@@ -2,9 +2,11 @@
 
 **Note**: One piece of user text. Stored as Markdown source, encrypted at rest. Has created, edited and deleted dates.
 
-**Note list order**: Newest edited first. Editing a note moves it to the front. There is no manual ordering.
+**Note list order**: Newest edited first, in the search pane only. Editing a note moves it to the front there. There is no manual ordering.
 
-**Previous / next note**: Movement through the note list by age. Previous (`⌘[`) goes to an older note and next (`⌘]`) to a newer one, like back and forward in history.
+**Note number**: A note's place in creation order, oldest = 1, shown as "3 / 12" in the footer. Editing or adding newer notes never changes it. Deleting a note renumbers the ones after it.
+
+**Previous / next note**: Movement by note number. Previous (`⌘[`) goes to an older note and next (`⌘]`) to a newer one, like back and forward in history.
 
 **Recently Deleted**: Filter in the search pane showing soft-deleted notes. They can be restored and are purged after 30 days.
 

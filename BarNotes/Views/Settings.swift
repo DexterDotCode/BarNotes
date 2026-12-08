@@ -101,6 +101,10 @@ struct BasicSettingsView: View {
 			}
 			
 			Toggle("Launch at login", isOn: $appState.launchAtLogin)
+			
+			#if DIRECT_DISTRIBUTION
+			Button("Check for Updates…") { AppUpdater.shared.checkForUpdates() }
+			#endif
 		}
 		.formStyle(.grouped)
 		.onChange(of: appState.launchAtLogin) {
