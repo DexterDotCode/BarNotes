@@ -27,6 +27,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The test bundle runs inside the app. Keep tests away from the user's real
         // notes, Keychain and menu bar.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        #if DIRECT_DISTRIBUTION
+        _ = AppUpdater.shared
+        #endif
         do { model = try NotesModel.live() } catch {
             startupError = "Couldn't open your notes: \(error.localizedDescription)"
         }
