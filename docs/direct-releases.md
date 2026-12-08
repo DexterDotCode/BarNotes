@@ -8,7 +8,7 @@ The Direct build is sandboxed. Its entitlements (`BarNotes/Direct/BarNotesDirect
 
 1. Generate the signing key pair. The private key goes to your Keychain.
    The tools (`generate_keys`, `generate_appcast`) sit in the resolved Sparkle package under DerivedData: `SourcePackages/artifacts/sparkle/Sparkle/bin`. Run `generate_keys` from there.
-2. Put the printed public key in `SUPublicEDKey` in `BarNotes/Direct/Info-Direct.plist`. Until then updates are refused.
+2. (Done: the key is set.) Put the printed public key in `SUPublicEDKey` in `BarNotes/Direct/Info-Direct.plist`. Until then updates are refused.
 3. Check `SUFeedURL` in the same file. It points at `appcast.xml` on `main` of this repo.
 
 ## Each release
