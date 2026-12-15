@@ -42,7 +42,7 @@ final class MarkdownTextView: NSTextView {
         case .openLink: openLinkAtCaret()
         case .moveLineUp: apply(MarkdownEditing.moveLinesUp(currentEdit))
         case .moveLineDown: apply(MarkdownEditing.moveLinesDown(currentEdit))
-        case .newNote, .previousNote, .nextNote, .search, .delete, .pin, .close, .dismiss: break
+        case .newNote, .previousNote, .nextNote, .search, .delete, .pin, .close: break
         }
     }
 

@@ -16,6 +16,8 @@ final class Preferences {
     private enum Key {
         static let fontSize = "fontSize"
         static let fontDesign = "fontDesign"
+        // "bgColor" and "menubarIcon" are the keys earlier versions stored. They keep
+        // those names on purpose so existing users' choices still load.
         static let theme = "bgColor"
         static let menuBarIcon = "menubarIcon"
         static let settingsTab = "settingsTab"
@@ -82,8 +84,10 @@ final class Preferences {
 
     /// Changes the font size by whole points, stopping at the range's limits.
     /// The Settings buttons and ⌘+ / ⌘- both use this.
+    /// A fractional stored size steps to the next whole point in that direction.
     func stepFontSize(by points: Int) {
-        fontSize += Double(points)
+        let whole = points > 0 ? fontSize.rounded(.down) : fontSize.rounded(.up)
+        fontSize = whole + Double(points)
     }
 
     /// The stored raw value for `key`, or nil when it is missing or unknown.

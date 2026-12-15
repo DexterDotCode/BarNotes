@@ -15,11 +15,14 @@ struct KeyEquivalent: Sendable {
 /// A user-invokable action with its shortcut, label and scope. The single table of
 /// shortcuts: key handling, the Format bar, tooltips and the Settings list all read from it.
 ///
+/// Esc, Tab, Shift-Tab and plain Return are not commands: they are not user-assignable
+/// shortcuts, so the Panel and text view handle them directly.
+///
 /// Shortcuts match the character a key types, not its physical position, so they
 /// follow the user's layout (Dvorak, AZERTY, …).
 enum Command: CaseIterable, Sendable {
     // Panel
-    case newNote, previousNote, nextNote, search, delete, pin, close, dismiss
+    case newNote, previousNote, nextNote, search, delete, pin, close
     // Editor
     case bold, italic, heading1, heading2, heading3, body
     case bulletedList, numberedList, taskList
@@ -38,7 +41,6 @@ enum Command: CaseIterable, Sendable {
         case .delete: [.init(key: "d", modifiers: .command)]
         case .pin: [.init(key: "p", modifiers: .command)]
         case .close: [.init(key: "w", modifiers: .command)]
-        case .dismiss: [.init(key: "\u{1b}", modifiers: [])]
         case .bold: [.init(key: "b", modifiers: .command)]
         case .italic: [.init(key: "i", modifiers: .command)]
         case .heading1: [.init(key: "1", modifiers: [.command, .option])]
@@ -73,7 +75,6 @@ enum Command: CaseIterable, Sendable {
         case .delete: "Delete note"
         case .pin: "Pin window"
         case .close: "Close window"
-        case .dismiss: "Leave search / close window"
         case .bold: "Bold"
         case .italic: "Italic"
         case .heading1: "Heading 1"
@@ -93,7 +94,7 @@ enum Command: CaseIterable, Sendable {
 
     var scope: CommandScope {
         switch self {
-        case .newNote, .previousNote, .nextNote, .search, .delete, .pin, .close, .dismiss: .panel
+        case .newNote, .previousNote, .nextNote, .search, .delete, .pin, .close: .panel
         case .bold, .italic, .heading1, .heading2, .heading3, .body, .bulletedList, .numberedList, .taskList,
              .textSizeUp, .textSizeDown, .openLink, .moveLineUp, .moveLineDown: .editor
         }
@@ -108,7 +109,6 @@ enum Command: CaseIterable, Sendable {
         if modifiers.contains(.command) { symbols += "⌘" }
         let name = switch key {
         case "\r": "Return"
-        case "\u{1b}": "Esc"
         case Self.upArrow: "↑"
         case Self.downArrow: "↓"
         default: String(key).uppercased()

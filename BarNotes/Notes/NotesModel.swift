@@ -188,7 +188,10 @@ final class NotesModel {
     func startSearch() {
         flush()
         isSearching = true
-        searchSession = try? store.searchSession()
+        do { searchSession = try store.searchSession() } catch {
+            searchSession = nil
+            Logger.dataOperations.error("Search failed: \(error.localizedDescription)")
+        }
         filter = .notes
         query = ""
         refreshResults()

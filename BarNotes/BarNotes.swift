@@ -19,6 +19,7 @@ struct BarNotes: App {
 				.environment(appDelegate.appState)
 				.environment(appDelegate.tipsStore)
 				.environment(appDelegate.preferences)
+				.background(WindowReader { [appDelegate] in appDelegate.settingsWindow = $0 })
 		}
 	}
 }
