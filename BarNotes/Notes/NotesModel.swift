@@ -8,7 +8,7 @@ import OSLog
 @MainActor
 @Observable
 final class NotesModel {
-    enum Filter: Hashable { case notes, deleted }
+    typealias Filter = NoteStore.SearchFilter
 
     private(set) var notes: [NoteContent] = []
     private(set) var currentID: UUID?
@@ -30,6 +30,8 @@ final class NotesModel {
     @ObservationIgnored private let saveDelay: Duration
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     @ObservationIgnored private var dirty = false
+    /// Notes decrypted when the search pane opened, so typing does not decrypt them again.
+    @ObservationIgnored private var searchSession: NoteStore.SearchSession?
     @ObservationIgnored private var observers: [any NSObjectProtocol] = []
 
     private static let lastViewedKey = "lastViewedNoteID"
@@ -135,7 +137,7 @@ final class NotesModel {
 
     func newNote() {
         flush()
-        if let current, current.body.allSatisfy(\.isWhitespace) {
+        if let current, current.isBlank {
             leaveSearch()
             return
         }
@@ -188,6 +190,7 @@ final class NotesModel {
     func startSearch() {
         flush()
         isSearching = true
+        searchSession = try? store.searchSession()
         filter = .notes
         query = ""
         refreshResults()
@@ -195,6 +198,7 @@ final class NotesModel {
 
     func leaveSearch() {
         isSearching = false
+        searchSession = nil
         focusRequest += 1
     }
 
@@ -215,6 +219,7 @@ final class NotesModel {
         do {
             try store.restore(id: id)
             reload()
+            if searchSession != nil { searchSession = try? store.searchSession() }
             refreshResults()
         } catch {
             Logger.dataOperations.error("Restore failed: \(error.localizedDescription)")
@@ -232,24 +237,11 @@ final class NotesModel {
     }
 
     private func reload() {
-        // Oldest first by creation, so a note keeps its number when edited or when new notes are added.
-        // The search pane keeps the store's newest-edit-first order.
-        notes = ((try? store.activeNotes()) ?? notes).sorted {
-            ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString)
-        }
+        notes = (try? store.notesByNumber()) ?? notes
     }
 
     private func refreshResults() {
-        do {
-            switch filter {
-            case .notes: results = try store.search(query)
-            case .deleted:
-                let deleted = try store.deletedNotes()
-                results = query.isEmpty ? deleted : deleted.filter { $0.body.localizedStandardContains(query) }
-            }
-        } catch {
-            results = []
-        }
+        results = searchSession?.search(query, in: filter) ?? []
         highlighted = 0
     }
 }

@@ -38,9 +38,15 @@ final class NoteStore {
 
     // MARK: Reading
 
-    /// Notes that are not deleted, newest edit first.
+    /// Notes that are not deleted, in note list order: newest edit first.
     func activeNotes() throws -> [NoteContent] {
         try fetch(#Predicate<Note> { $0.deletedAt == nil })
+    }
+
+    /// Notes that are not deleted, in note number order: oldest created first, tie-broken
+    /// by id. Editing a note or adding newer notes never changes a note's place.
+    func notesByNumber() throws -> [NoteContent] {
+        try activeNotes().sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
     /// Notes in "Recently Deleted", most recently deleted first.
@@ -49,11 +55,34 @@ final class NoteStore {
             .sorted { ($0.deletedAt ?? .distantPast) > ($1.deletedAt ?? .distantPast) }
     }
 
-    /// Active notes containing `query`, ignoring case. Bodies are decrypted in memory.
-    func search(_ query: String) throws -> [NoteContent] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return try activeNotes() }
-        return try activeNotes().filter { $0.body.localizedStandardContains(trimmed) }
+    /// Which notes the search pane looks through.
+    enum SearchFilter: Hashable, Sendable { case notes, deleted }
+
+    /// Notes in `filter` containing `query`, ignoring case and surrounding whitespace.
+    /// `.notes` come in note list order, `.deleted` most recently deleted first.
+    /// Bodies are decrypted in memory.
+    func search(_ query: String, in filter: SearchFilter) throws -> [NoteContent] {
+        try searchSession().search(query, in: filter)
+    }
+
+    /// Decrypts every note once, so a search pane can search on each keystroke without
+    /// decrypting again. It does not see changes made after it was opened.
+    func searchSession() throws -> SearchSession {
+        SearchSession(notes: try activeNotes(), deleted: try deletedNotes())
+    }
+
+    /// Decrypted notes held in memory for the life of one search pane (ADR-0001).
+    struct SearchSession: Sendable {
+        fileprivate let notes: [NoteContent]
+        fileprivate let deleted: [NoteContent]
+
+        /// Same rules as `NoteStore.search(_:in:)`, over the notes read when the session opened.
+        func search(_ query: String, in filter: SearchFilter) -> [NoteContent] {
+            let candidates = filter == .notes ? notes : deleted
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return candidates }
+            return candidates.filter { $0.body.localizedStandardContains(trimmed) }
+        }
     }
 
     // MARK: Writing
@@ -73,9 +102,14 @@ final class NoteStore {
         try context.save()
     }
 
+    /// Moves the note to Recently Deleted, or discards it for good if it is a Blank note.
     func delete(id: UUID) throws {
         guard let note = try find(id) else { return }
-        note.deletedAt = now()
+        if try content(of: note).isBlank {
+            context.delete(note)
+        } else {
+            note.deletedAt = now()
+        }
         try context.save()
     }
 
@@ -95,10 +129,10 @@ final class NoteStore {
         try context.save()
     }
 
-    /// Removes the note for good if it has no visible text. Returns whether it did.
+    /// Removes the note for good if it is a Blank note. Returns whether it did.
     @discardableResult
     func discardIfBlank(id: UUID) throws -> Bool {
-        guard let note = try find(id), try content(of: note).body.allSatisfy(\.isWhitespace) else { return false }
+        guard let note = try find(id), try content(of: note).isBlank else { return false }
         context.delete(note)
         try context.save()
         return true
@@ -109,7 +143,7 @@ final class NoteStore {
     /// Imports the single note of earlier versions, then clears it. The legacy copy is
     /// only cleared after the import is saved and reads back, so a failure keeps it.
     func migrateLegacyNote(from legacy: some LegacyNoteSource) throws {
-        guard let text = legacy.read(), !text.allSatisfy(\.isWhitespace) else { return }
+        guard let text = legacy.read(), !NoteContent.isBlank(text) else { return }
         if try find(Self.legacyNoteID) == nil {
             let note = Note(id: Self.legacyNoteID, createdAt: now(), encryptedBody: try encrypt(text))
             context.insert(note)

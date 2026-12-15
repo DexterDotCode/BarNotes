@@ -185,7 +185,37 @@ extension MarkdownEditing {
         return renumbered(TextEdit(text: doc.text, selection: NSRange(location: start, length: end - start)))
     }
 
+    // MARK: Task auto-convert
+
+    /// Run after a space is typed: `[] ` at the start of a line, after any indent,
+    /// becomes a task item. `nil` when the line before the caret is anything else.
+    static func autoConvertTask(_ edit: TextEdit) -> TextEdit? {
+        guard edit.selection.length == 0 else { return nil }
+        var doc = LineDoc(edit.text)
+        let caret = doc.point(at: edit.selection.location)
+        let line = doc.lines[caret.line]
+        let typed = String(line.utf16.prefix(caret.column))!
+        let indent = typed.prefix(while: { $0 == " " }).count
+        guard typed.dropFirst(indent) == "[] " else { return nil }
+
+        let marker = "- [ ] "
+        let start = String.Index(utf16Offset: indent, in: line)
+        let end = String.Index(utf16Offset: caret.column, in: line)
+        doc.lines[caret.line].replaceSubrange(start..<end, with: marker)
+        let newCaret = LineDoc.Point(line: caret.line, column: indent + marker.utf16.count)
+        return TextEdit(text: doc.text, selection: NSRange(location: doc.offset(of: newCaret), length: 0))
+    }
+
     // MARK: Task toggle
+
+    /// The `[ ]` or `[x]` of the task on the line holding the selection start, as a
+    /// range in the whole text; `nil` if the line is not a task.
+    static func checkboxRange(_ edit: TextEdit) -> NSRange? {
+        let doc = LineDoc(edit.text)
+        let p = doc.point(at: edit.selection.location)
+        guard let columns = MarkdownLine(doc.lines[p.line]).checkboxColumns else { return nil }
+        return NSRange(location: doc.offset(of: .init(line: p.line, column: columns.location)), length: columns.length)
+    }
 
     /// Check or uncheck the task on the line holding the selection start; `nil` if the
     /// line is not a task.
@@ -193,9 +223,18 @@ extension MarkdownEditing {
         var doc = LineDoc(edit.text)
         let p = doc.point(at: edit.selection.location)
         let line = MarkdownLine(doc.lines[p.line])
-        guard case .task(let checked) = line.block else { return nil }
-        let box = String.Index(utf16Offset: line.indent + 3, in: doc.lines[p.line])
-        doc.lines[p.line].replaceSubrange(box...box, with: checked ? " " : "x")
+        guard case .task(let checked) = line.block, let columns = line.checkboxColumns else { return nil }
+        let mark = String.Index(utf16Offset: columns.location + 1, in: doc.lines[p.line])
+        doc.lines[p.line].replaceSubrange(mark...mark, with: checked ? " " : "x")
         return TextEdit(text: doc.text, selection: edit.selection)
+    }
+}
+
+extension MarkdownLine {
+    /// The UTF-16 columns of the `[ ]` or `[x]` in a task line's `- [ ] ` marker; `nil`
+    /// for any other line. The only place that knows where a task's checkbox sits.
+    var checkboxColumns: NSRange? {
+        guard case .task = block else { return nil }
+        return NSRange(location: indent + 2, length: 3)
     }
 }

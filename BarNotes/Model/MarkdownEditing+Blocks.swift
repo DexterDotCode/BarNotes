@@ -139,6 +139,7 @@ enum MarkdownPattern {
     static let boldItalic = try! NSRegularExpression(pattern: #"\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*"#)
     static let bold = try! NSRegularExpression(pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*"#)
     static let italic = try! NSRegularExpression(pattern: #"(?<!\*)\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?!\*)"#)
+    static let link = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 }
 
 extension MarkdownEditing {
