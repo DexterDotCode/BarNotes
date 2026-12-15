@@ -20,4 +20,9 @@ import Testing
         let note = NoteContent(id: .init(), body: "one two\n\nthree", createdAt: .now, editedAt: .now, deletedAt: nil)
         #expect(note.wordCount == 3)
     }
+
+    @Test(arguments: [(0, "0 words"), (1, "1 word"), (2, "2 words"), (21, "21 words")])
+    func wordCountLabelInflects(count: Int, expected: String) {
+        #expect(NoteContent.wordCountLabel(count) == expected)
+    }
 }
