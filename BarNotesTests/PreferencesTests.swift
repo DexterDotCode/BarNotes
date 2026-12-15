@@ -36,6 +36,23 @@ extension PreferencesTests {
         #expect(preferences.fontSize == expected)
     }
 
+    /// A size stored by an older build may be fractional. Stepping lands on the next
+    /// whole point in that direction.
+    @Test(arguments: [
+        (start: 12.5, step: 1, expected: 13.0),
+        (start: 12.5, step: -1, expected: 12.0),
+        (start: 12.5, step: 2, expected: 14.0),
+        (start: 31.5, step: 1, expected: 32.0),
+        (start: 9.5, step: -1, expected: 9.0),
+    ])
+    func stepFontSizeLandsOnWholePoints(start: Double, step: Int, expected: Double) {
+        defer { cleanUp() }
+        let preferences = Preferences(defaults: defaults)
+        preferences.fontSize = start
+        preferences.stepFontSize(by: step)
+        #expect(preferences.fontSize == expected)
+    }
+
     @Test(arguments: [(set: 0.0, expected: 9.0), (set: 100.0, expected: 32.0), (set: 20.0, expected: 20.0)])
     func settingFontSizeDirectlyIsClamped(set: Double, expected: Double) {
         defer { cleanUp() }
