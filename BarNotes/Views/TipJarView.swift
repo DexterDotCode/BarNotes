@@ -11,8 +11,6 @@ import SwiftUI
 
 struct TipJarView: View {
 	@Environment(TipsStore.self) var store
-	@State private var showTips = false
-	@State private var showThanks = false
 	
 	var body: some View {
 		List {
@@ -34,25 +32,18 @@ struct TipJarView: View {
 		}
 		.scrollDisabled(true)
 		
-		.onChange(of: store.action) { _, action in
-			tippingSuccessful(action)
+		.alert("Thank you!", isPresented: Binding(
+			get: { store.state == .thanked },
+			set: { if !$0 { store.reset() } }
+		)) {
+			Button("OK") { }
+		} message: {
+			Text("Your tip went through. It means a lot!")
 		}
 		.alert(isPresented: Binding(
-			get: { store.hasError },
-			set: { store.hasError = $0 }
+			get: { store.error != nil },
+			set: { if !$0 { store.reset() } }
 		), error: store.error) { }
-	}
-	
-	/// Reseting the tip store if the purchase was successful so that user can buy tips multiple times
-	private func tippingSuccessful(_ action: TipsAction?) {
-		if action == .successful {
-			showTips = false
-			DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-				showThanks.toggle()
-			}
-			
-			store.reset()
-		}
 	}
 }
 
@@ -81,6 +72,7 @@ private extension TipJarView {
 				Task { await store.purchase(item) }
 			}
 			.buttonStyle(.bordered)
+			.disabled(store.state == .purchasing)
 			.font(.callout.bold())
 		}
 	}

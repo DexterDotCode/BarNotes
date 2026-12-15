@@ -6,13 +6,10 @@
 //
 
 import Foundation
+import OSLog
 import StoreKit
 
-typealias PurchaseResult = Product.PurchaseResult
-typealias TransactionLister = Task<Void, any Error>
-
-
-enum TipsError: LocalizedError {
+enum TipsError: LocalizedError, Equatable {
 	case failedVerification
 	case system(any Error)
 	
@@ -24,35 +21,13 @@ enum TipsError: LocalizedError {
 				return err.localizedDescription
 		}
 	}
-}
-
-
-enum StoreError: LocalizedError {
-	case failedVerification
-	case system(any Error)
 	
-	var errorDescription: String? {
-		switch self {
-			case .failedVerification:
-				return "User transaction verification failed"
-			case .system(let err):
-				return err.localizedDescription
-		}
-	}
-}
-
-
-enum TipsAction: Equatable {
-	case successful
-	case failed(TipsError)
-	
-	static func == (lhs: TipsAction, rhs: TipsAction) -> Bool {
-		
+	static func == (lhs: TipsError, rhs: TipsError) -> Bool {
 		switch (lhs, rhs) {
-			case (.successful, .successful):
+			case (.failedVerification, .failedVerification):
 				return true
-			case (let .failed(lhsErr), let .failed(rhsErr)):
-				return lhsErr.localizedDescription == rhsErr.localizedDescription
+			case (.system, .system):
+				return lhs.localizedDescription == rhs.localizedDescription
 			default:
 				return false
 		}
@@ -60,30 +35,25 @@ enum TipsAction: Equatable {
 }
 
 
-@MainActor @Observable class TipsStore {
+/// Where the Tip Jar is in a purchase. One value, so an error and a thank-you
+/// can never be shown together.
+enum TipJarState: Equatable {
+	case idle
+	case purchasing
+	case thanked
+	case failed(TipsError)
+}
+
+
+@MainActor @Observable final class TipsStore {
 	private(set) var items = [Product]()
-	private(set) var action: TipsAction? {
-		didSet {
-			switch action {
-				case .failed:
-					hasError = true
-				default:
-					hasError = false
-			}
-		}
-	}
+	private(set) var state = TipJarState.idle
 	
-	var hasError = false
-	
-	private var transactionListener: TransactionLister?
+	private var transactionListener: Task<Void, Never>?
 	
 	var error: TipsError? {
-		switch action {
-			case .failed(let err):
-				return err
-			default:
-				return nil
-		}
+		if case .failed(let err) = state { return err }
+		return nil
 	}
 	
 	init() {
@@ -92,35 +62,32 @@ enum TipsAction: Equatable {
 	}
 	
 	func purchase(_ item: Product) async {
+		state = .purchasing
 		do {
 			let result = try await item.purchase()
-			try await handlePurchase(from: result)
+			await handlePurchase(from: result)
 		} catch {
-			action = .failed(.system(error))
-			print(error)
+			Logger.storeKit.error("Purchase failed: \(error.localizedDescription, privacy: .public)")
+			state = .failed(.system(error))
 		}
 	}
 	
-	/// Call to reset the action state within the store
+	/// Returns to idle once the user has seen the thank-you or the error, so they can tip again.
 	func reset() {
-		action = nil
+		state = .idle
 	}
 }
 
 
 private extension TipsStore {
 	
-	/// Create a listener for transactions that don't come directly via the purchase function
-	func configureTransactionListener() -> TransactionLister {
+	/// Listens for transactions that don't come directly via the purchase function.
+	/// A transaction that fails verification is reported and skipped; the listener keeps running.
+	func configureTransactionListener() -> Task<Void, Never> {
 		Task { [weak self] in
-			do {
-				for await result in Transaction.updates {
-					let transaction = try self?.checkVerified(result)
-					self?.action = .successful
-					await transaction?.finish()
-				}
-			} catch {
-				self?.action = .failed(.system(error))
+			for await result in Transaction.updates {
+				guard let self else { return }
+				await self.handleVerified(result)
 			}
 		}
 	}
@@ -131,42 +98,40 @@ private extension TipsStore {
 			let products = try await Product.products(for: myTipProducts)
 			items = products.sorted(by: { $0.price < $1.price })
 		} catch {
-			action = .failed(.system(error))
-			print(error)
+			Logger.storeKit.error("Loading tip products failed: \(error.localizedDescription, privacy: .public)")
+			state = .failed(.system(error))
 		}
 	}
 	
 	/// Handle the result when purchasing a product
-	func handlePurchase(from result: PurchaseResult) async throws {
+	func handlePurchase(from result: Product.PurchaseResult) async {
 		switch result {
-				
 			case .success(let verification):
-				print("Purchase was a success, now it's time to verify their purchase")
-				let transaction = try checkVerified(verification)
-				action = .successful
-				await transaction.finish()
+				await handleVerified(verification)
 				
 			case .pending:
-				print("The user needs to complete some action on their account before they can complete purchase")
+				Logger.storeKit.info("Purchase pending: the user must act on their account first")
+				state = .idle
 				
 			case .userCancelled:
-				print("The user hit cancel before their transaction started")
+				Logger.storeKit.info("Purchase cancelled by the user")
+				state = .idle
 				
-			default:
-				print("Unknown error")
-				
+			@unknown default:
+				Logger.storeKit.error("Purchase returned an unknown result")
+				state = .idle
 		}
 	}
 	
-	/// Check if the user is verified with their purchase
-	func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
+	/// Thanks the user for a verified transaction and finishes it, or reports a verification failure.
+	func handleVerified(_ result: VerificationResult<Transaction>) async {
 		switch result {
-			case .unverified:
-				print("The verification of the user failed")
-				throw TipsError.failedVerification
-			case .verified(let safe):
-				return safe
+			case .verified(let transaction):
+				state = .thanked
+				await transaction.finish()
+			case .unverified(_, let error):
+				Logger.storeKit.error("Transaction verification failed: \(error.localizedDescription, privacy: .public)")
+				state = .failed(.failedVerification)
 		}
 	}
 }
-

@@ -11,6 +11,15 @@ struct MarkdownEditor: NSViewRepresentable {
     /// Change this value to move keyboard focus into the editor.
     var focusRequest = 0
 
+    /// The inputs that decide how the note is styled.
+    struct Style: Equatable {
+        var fontSize: Double
+        var fontDesign: FontDesign
+        var textColor: Color
+    }
+
+    var style: Style { Style(fontSize: fontSize, fontDesign: fontDesign, textColor: textColor) }
+
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -43,11 +52,16 @@ struct MarkdownEditor: NSViewRepresentable {
         guard let textView = coordinator.textView else { return }
         textView.onFontSizeStep = onFontSizeStep
 
+        // Restyle only when the note text was replaced or the look changed.
+        // Typing restyles in `textDidChange`, and unrelated view updates
+        // (toolbar fade, hover) must not restyle long notes again.
         if textView.string != text {
             textView.string = text
             textView.undoManager?.removeAllActions()
+            coordinator.restyle()
+        } else if coordinator.lastStyle != style {
+            coordinator.restyle()
         }
-        coordinator.restyle()
 
         if coordinator.lastFocusRequest != focusRequest {
             coordinator.lastFocusRequest = focusRequest
@@ -60,6 +74,8 @@ struct MarkdownEditor: NSViewRepresentable {
         var parent: MarkdownEditor
         weak var textView: MarkdownTextView?
         var lastFocusRequest = 0
+        /// The style last applied to the text, so updates can skip restyling.
+        private(set) var lastStyle: Style?
 
         init(_ parent: MarkdownEditor) { self.parent = parent }
 
@@ -77,6 +93,7 @@ struct MarkdownEditor: NSViewRepresentable {
             styler.apply(to: storage)
             textView.typingAttributes = styler.baseAttributes
             textView.setSelectedRange(selection)
+            lastStyle = parent.style
         }
     }
 }

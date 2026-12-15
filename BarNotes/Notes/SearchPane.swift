@@ -31,9 +31,16 @@ struct SearchPane: View {
                     ScrollView {
                         LazyVStack(spacing: 2) {
                             ForEach(Array(model.results.enumerated()), id: \.element.id) { index, note in
-                                row(note, highlighted: index == model.highlighted)
-                                    .id(note.id)
-                                    .onTapGesture { model.highlighted = index; model.openHighlighted() }
+                                Button {
+                                    model.highlighted = index
+                                    model.openHighlighted()
+                                } label: {
+                                    row(note, highlighted: index == model.highlighted)
+                                }
+                                .buttonStyle(.plain)
+                                .focusable(false)
+                                .accessibilityAddTraits(index == model.highlighted ? .isSelected : [])
+                                .id(note.id)
                             }
                         }
                     }
