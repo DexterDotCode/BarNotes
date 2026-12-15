@@ -38,9 +38,15 @@ final class NoteStore {
 
     // MARK: Reading
 
-    /// Notes that are not deleted, newest edit first.
+    /// Notes that are not deleted, in note list order: newest edit first.
     func activeNotes() throws -> [NoteContent] {
         try fetch(#Predicate<Note> { $0.deletedAt == nil })
+    }
+
+    /// Notes that are not deleted, in note number order: oldest created first, tie-broken
+    /// by id. Editing a note or adding newer notes never changes a note's place.
+    func notesByNumber() throws -> [NoteContent] {
+        try activeNotes().sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
     /// Notes in "Recently Deleted", most recently deleted first.
@@ -49,11 +55,34 @@ final class NoteStore {
             .sorted { ($0.deletedAt ?? .distantPast) > ($1.deletedAt ?? .distantPast) }
     }
 
-    /// Active notes containing `query`, ignoring case. Bodies are decrypted in memory.
-    func search(_ query: String) throws -> [NoteContent] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return try activeNotes() }
-        return try activeNotes().filter { $0.body.localizedStandardContains(trimmed) }
+    /// Which notes the search pane looks through.
+    enum SearchFilter: Hashable, Sendable { case notes, deleted }
+
+    /// Notes in `filter` containing `query`, ignoring case and surrounding whitespace.
+    /// `.notes` come in note list order, `.deleted` most recently deleted first.
+    /// Bodies are decrypted in memory.
+    func search(_ query: String, in filter: SearchFilter) throws -> [NoteContent] {
+        try searchSession().search(query, in: filter)
+    }
+
+    /// Decrypts every note once, so a search pane can search on each keystroke without
+    /// decrypting again. It does not see changes made after it was opened.
+    func searchSession() throws -> SearchSession {
+        SearchSession(notes: try activeNotes(), deleted: try deletedNotes())
+    }
+
+    /// Decrypted notes held in memory for the life of one search pane (ADR-0001).
+    struct SearchSession: Sendable {
+        fileprivate let notes: [NoteContent]
+        fileprivate let deleted: [NoteContent]
+
+        /// Same rules as `NoteStore.search(_:in:)`, over the notes read when the session opened.
+        func search(_ query: String, in filter: SearchFilter) -> [NoteContent] {
+            let candidates = filter == .notes ? notes : deleted
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return candidates }
+            return candidates.filter { $0.body.localizedStandardContains(trimmed) }
+        }
     }
 
     // MARK: Writing
