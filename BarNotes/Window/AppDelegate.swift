@@ -141,7 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Keys
 
     /// App-wide shortcuts. They are handled here, at the window, so they work whichever
-    /// view has focus.
+    /// view has focus. Commands match by character; Esc is not a command and stays here.
     private func handle(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, let model else { return false }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
@@ -151,16 +151,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if model.isSearching { model.leaveSearch() } else { hide() }
             return true
         }
-        guard flags == .command else { return false }
-        switch event.keyCode {
-        case 45: model.newNote()          // N
-        case 33: model.previousNote()     // [
-        case 30: model.nextNote()         // ]
-        case 3: model.startSearch()       // F
-        case 2: model.deleteCurrent()     // D
-        case 35: model.isPinned.toggle()  // P
-        case 13: hide()                   // W
-        default: return false
+        guard let command = Command.matching(event, in: .panel) else { return false }
+        switch command {
+        case .newNote: model.newNote()
+        case .previousNote: model.previousNote()
+        case .nextNote: model.nextNote()
+        case .search: model.startSearch()
+        case .delete: model.deleteCurrent()
+        case .pin: model.isPinned.toggle()
+        case .close: hide()
         }
         return true
     }

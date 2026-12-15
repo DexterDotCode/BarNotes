@@ -18,6 +18,8 @@
 
 **Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note.
 
+**Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
+
 **Format bar**: The slim bar above the editor with heading, bold, italic and list buttons.
 
 **Settings window**: A separate window with four tabs: Tip Jar, Basic Settings, Keyboard Shortcuts, Credits.
