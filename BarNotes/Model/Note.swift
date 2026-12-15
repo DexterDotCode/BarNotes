@@ -28,6 +28,14 @@ struct NoteContent: Identifiable, Equatable, Sendable {
     var editedAt: Date
     var deletedAt: Date?
 
+    /// A Blank note: no visible text. It is discarded instead of kept or deleted.
+    var isBlank: Bool { Self.isBlank(body) }
+
+    /// The Blank note rule for any note text, such as the legacy note before import.
+    static func isBlank(_ body: String) -> Bool {
+        body.allSatisfy(\.isWhitespace)
+    }
+
     /// First non-blank line, without Markdown markers.
     var title: String {
         guard let line = lines.first else { return "New Note" }

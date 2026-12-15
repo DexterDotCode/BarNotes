@@ -10,7 +10,7 @@
 
 **Recently Deleted**: Filter in the search pane showing soft-deleted notes. They can be restored and are purged after 30 days.
 
-**Blank note**: A note with no text. It is discarded when the user moves away from it.
+**Blank note**: A note with no visible text (empty or only whitespace). It is discarded, never kept in Recently Deleted: when the user moves away from it, and when the user deletes it.
 
 **Panel**: The resizable window shown under the menu bar icon (`NSPanel` opened from an `NSStatusItem`). It remembers its size.
 
