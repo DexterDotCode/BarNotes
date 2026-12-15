@@ -1,6 +1,6 @@
 //
-//  TopNotesApp.swift
-//  TopNotes
+//  BarNotes.swift
+//  BarNotes
 //
 //  Created by Tanish Mittal on 26/03/25.
 //

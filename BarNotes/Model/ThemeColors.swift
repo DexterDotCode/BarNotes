@@ -1,6 +1,6 @@
 //
-//  Customization+Extensions.swift
-//  TopNotes
+//  ThemeColors.swift
+//  BarNotes
 //
 //  Created by Tanish Mittal on 28/03/25.
 //

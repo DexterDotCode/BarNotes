@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  TopNotes
+//  BarNotes
 //
 //  Created by Tanish Mittal on 26/03/25.
 //
