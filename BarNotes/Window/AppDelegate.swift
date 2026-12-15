@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var panel: NotesPanel?
     private var session: PanelSession?
+    /// The Settings scene's window, reported by `WindowReader` once Settings opens.
+    weak var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test bundle runs inside the app. Keep tests away from the user's real
@@ -69,7 +71,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let panel = NotesPanel()
         let session = PanelSession(model: model,
                                    showWindow: { [weak self] in self?.showPanel() },
-                                   hideWindow: { [weak self] in self?.panel?.orderOut(nil) })
+                                   hideWindow: { [weak self] in self?.panel?.orderOut(nil) },
+                                   setSettingsFloating: { [weak self] in self?.setSettingsFloating($0) })
         self.session = session
         let root = PanelContent(model: model, errorMessage: startupError, session: session,
                                 appState: appState, tipsStore: tipsStore, preferences: preferences)
@@ -127,12 +130,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// The pinned Panel floats above normal windows, so a window that opens over it,
-    /// such as Settings, is raised to float too.
+    /// Settings becoming key is reported to the session, which raises it over a pinned
+    /// Panel. Other windows are left alone.
     private func windowBecameKey(_ window: NSWindow?) {
-        guard let window, window !== panel, session?.floatsOtherWindows == true else { return }
-        window.level = .floating
-        window.orderFrontRegardless()
+        guard let window, window === settingsWindow else { return }
+        session?.settingsBecameKey()
+    }
+
+    private func setSettingsFloating(_ floating: Bool) {
+        guard let settingsWindow else { return }
+        settingsWindow.level = floating ? .floating : .normal
+        if floating { settingsWindow.orderFrontRegardless() }
     }
 
     // MARK: Keys
@@ -141,6 +149,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// view has focus. Commands match by character.
     private func handle(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, let model, let session else { return false }
+        if isEscape(event) {
+            // Esc while composing with an input method belongs to the input method.
+            if (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
+            if model.isSearching { model.leaveSearch() } else { session.close() }
+            return true
+        }
         guard let command = Command.matching(event, in: .panel) else { return false }
         switch command {
         case .newNote: model.newNote()
@@ -150,12 +164,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .delete: model.deleteCurrent()
         case .pin: session.isPinned.toggle()
         case .close: session.close()
-        case .dismiss:
-            // Esc while composing with an input method belongs to the input method.
-            if (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
-            if model.isSearching { model.leaveSearch() } else { session.close() }
         default: return false
         }
         return true
+    }
+
+    /// Esc with no modifiers. It is not a Command because it is not a user-assignable
+    /// shortcut.
+    private func isEscape(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        return flags.isEmpty && event.charactersIgnoringModifiers == "\u{1b}"
+    }
+}
+
+/// Reports the window a SwiftUI view is in, once it is placed in one. Used to find the
+/// Settings scene's window without relying on its identifier.
+struct WindowReader: NSViewRepresentable {
+    let onWindow: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> NSView { ReportingView(onWindow: onWindow) }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class ReportingView: NSView {
+        let onWindow: (NSWindow) -> Void
+
+        init(onWindow: @escaping (NSWindow) -> Void) {
+            self.onWindow = onWindow
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let window { onWindow(window) }
+        }
     }
 }

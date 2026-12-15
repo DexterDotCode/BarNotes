@@ -9,6 +9,8 @@ import Testing
     final class FakeWindow {
         var isVisible = false
         var shows = 0
+        /// Whether the Settings window floats above normal windows.
+        var settingsFloats = false
     }
 
     final class Clock {
@@ -31,6 +33,7 @@ import Testing
         session = PanelSession(model: model,
                                showWindow: { window.isVisible = true; window.shows += 1 },
                                hideWindow: { window.isVisible = false },
+                               setSettingsFloating: { window.settingsFloats = $0 },
                                now: { clock.now })
     }
 
@@ -105,5 +108,40 @@ import Testing
         #expect(session.floatsOtherWindows)
         session.close()
         #expect(!session.floatsOtherWindows)
+    }
+
+    @Test func settingsFloatsWhenItBecomesKeyOverAPinnedPanel() {
+        session.open()
+        session.isPinned = true
+        session.settingsBecameKey()
+        #expect(window.settingsFloats)
+    }
+
+    @Test func settingsStaysNormalOverAnUnpinnedPanel() {
+        session.open()
+        session.settingsBecameKey()
+        #expect(!window.settingsFloats)
+    }
+
+    @Test func settingsStaysNormalWhileThePanelIsClosed() {
+        session.isPinned = true
+        session.settingsBecameKey()
+        #expect(!window.settingsFloats)
+    }
+
+    @Test func unpinningReturnsSettingsToNormal() {
+        session.open()
+        session.isPinned = true
+        session.settingsBecameKey()
+        session.isPinned = false
+        #expect(!window.settingsFloats)
+    }
+
+    @Test func closingThePinnedPanelReturnsSettingsToNormal() {
+        session.open()
+        session.isPinned = true
+        session.settingsBecameKey()
+        session.close()
+        #expect(!window.settingsFloats)
     }
 }
