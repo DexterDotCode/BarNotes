@@ -18,9 +18,13 @@
 
 **Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note.
 
+**Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
+
 **Format bar**: The slim bar above the editor with heading, bold, italic and list buttons.
 
 **Settings window**: A separate window with four tabs: Tip Jar, Basic Settings, Keyboard Shortcuts, Credits.
+
+**Preferences**: The owner of all stored user settings, their defaults and ranges. Font size, for example, defaults to 13 points and stays within 9 to 32.
 
 **NoteStore**: Test seam owning the note lifecycle: create, edit, soft delete, restore, purge, ordering, search, encryption and legacy migration.
 
