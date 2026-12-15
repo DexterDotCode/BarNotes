@@ -102,9 +102,14 @@ final class NoteStore {
         try context.save()
     }
 
+    /// Moves the note to Recently Deleted, or discards it for good if it is a Blank note.
     func delete(id: UUID) throws {
         guard let note = try find(id) else { return }
-        note.deletedAt = now()
+        if try content(of: note).isBlank {
+            context.delete(note)
+        } else {
+            note.deletedAt = now()
+        }
         try context.save()
     }
 
@@ -124,10 +129,10 @@ final class NoteStore {
         try context.save()
     }
 
-    /// Removes the note for good if it has no visible text. Returns whether it did.
+    /// Removes the note for good if it is a Blank note. Returns whether it did.
     @discardableResult
     func discardIfBlank(id: UUID) throws -> Bool {
-        guard let note = try find(id), try content(of: note).body.allSatisfy(\.isWhitespace) else { return false }
+        guard let note = try find(id), try content(of: note).isBlank else { return false }
         context.delete(note)
         try context.save()
         return true
@@ -138,7 +143,7 @@ final class NoteStore {
     /// Imports the single note of earlier versions, then clears it. The legacy copy is
     /// only cleared after the import is saved and reads back, so a failure keeps it.
     func migrateLegacyNote(from legacy: some LegacyNoteSource) throws {
-        guard let text = legacy.read(), !text.allSatisfy(\.isWhitespace) else { return }
+        guard let text = legacy.read(), !NoteContent.isBlank(text) else { return }
         if try find(Self.legacyNoteID) == nil {
             let note = Note(id: Self.legacyNoteID, createdAt: now(), encryptedBody: try encrypt(text))
             context.insert(note)

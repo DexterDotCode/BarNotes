@@ -171,6 +171,20 @@ import Testing
         #expect(try store.deletedNotes().isEmpty)
     }
 
+    @Test(arguments: [("", true), ("  \n\t ", true), ("hi", false), ("  - ", false)])
+    func blankRule(body: String, isBlank: Bool) {
+        #expect(NoteContent.isBlank(body) == isBlank)
+    }
+
+    @Test func deletingABlankNoteDiscardsItInsteadOfKeepingIt() throws {
+        let blank = try store.create(body: " \n")
+        let real = try store.create(body: "hi")
+        try store.delete(id: blank.id)
+        try store.delete(id: real.id)
+        #expect(try store.activeNotes().isEmpty)
+        #expect(try store.deletedNotes().map(\.id) == [real.id])
+    }
+
     @Test func migrationImportsLegacyNoteOnce() throws {
         let legacy = FakeLegacy("my old note")
         try store.migrateLegacyNote(from: legacy)

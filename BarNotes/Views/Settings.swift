@@ -60,7 +60,7 @@ struct BasicSettingsView: View {
 	@Environment(AppState.self) var appState
 	@Environment(\.appearsActive) private var appearsActive
 	
-	@AppStorage("fontSize") private var fontSize = 13.0
+	@Environment(Preferences.self) private var preferences
 	@AppStorage("fontDesign") private var fontDesign: FontDesign = .system
 	@AppStorage("bgColor") private var theme: ThemeColors = .blue
 	@AppStorage("menubarIcon") private var menubarIcon: MenuBarIcon = .pencil
@@ -72,11 +72,11 @@ struct BasicSettingsView: View {
 			LabeledContent("Font Size") {
 				ControlGroup {
 					Button("Decrease font size", systemImage: "minus") {
-						withAnimation(.spring) { fontSize -= 1 }
+						preferences.stepFontSize(by: -1)
 					}
 					
 					Button("Increase font size", systemImage: "plus") {
-						withAnimation(.spring) { fontSize += 1 }
+						preferences.stepFontSize(by: 1)
 					}
 				}
 				.fixedSize()
@@ -170,15 +170,13 @@ struct CreditsView: View {
 	}
 }
 
-/// The keys the app responds to, for the read-only list in Settings.
+/// The keys the app responds to, for the read-only list in Settings. Panel commands
+/// come from the Command table; editor rows stay hand-written until they move there.
 enum ShortcutList {
-	static let items: [(action: String, keys: String)] = [
-		("New note", "⌘N"),
-		("Previous / next note", "⌘[  ⌘]"),
-		("Search notes", "⌘F"),
-		("Delete note", "⌘D"),
-		("Pin window", "⌘P"),
-		("Close window", "⌘W  Esc"),
+	static let items: [(action: String, keys: String)] =
+		Command.allCases.filter { $0.scope == .panel }.map { ($0.label, $0.displayString) }
+		+ [
+		("Leave search / close window", "Esc"),
 		("Bold / italic", "⌘B  ⌘I"),
 		("Heading 1–3 / body", "⌘⌥1 2 3 0"),
 		("Bulleted list", "⌘⇧8"),

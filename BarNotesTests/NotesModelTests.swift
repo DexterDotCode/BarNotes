@@ -211,4 +211,53 @@ import Testing
         #expect(fresh.positionLabel == "1 / 1")
         #expect(legacy.text == nil)
     }
+
+    // MARK: Blank notes
+
+    @Test func deletingABlankNoteDiscardsItAndShowsTheNearestNote() throws {
+        write("first")
+        model.newNote()
+        write("second")
+        model.newNote()
+        write("  \n ")
+        model.deleteCurrent()
+        #expect(model.current?.body == "second")
+        #expect(model.positionLabel == "2 / 2")
+        #expect(try store.deletedNotes().isEmpty)
+    }
+
+    @Test func deletingTheOnlyNoteWhenBlankShowsANewNote() throws {
+        let blank = try #require(model.currentID)
+        model.deleteCurrent()
+        #expect(model.currentID != nil)
+        #expect(model.currentID != blank)
+        #expect(model.current?.body == "")
+        #expect(model.positionLabel == "1 / 1")
+        #expect(try store.deletedNotes().isEmpty)
+    }
+
+    @Test func deletingANonBlankNoteMovesItToRecentlyDeleted() throws {
+        write("keep me")
+        model.deleteCurrent()
+        #expect(try store.deletedNotes().map(\.body) == ["keep me"])
+        #expect(model.current?.body == "")
+    }
+
+    @Test func newNoteOnABlankNoteStaysOnIt() {
+        write("first")
+        model.newNote()
+        let blank = model.currentID
+        model.newNote()
+        #expect(model.currentID == blank)
+        #expect(model.positionLabel == "2 / 2")
+    }
+
+    @Test func movingAwayFromABlankNoteDiscardsIt() throws {
+        write("first")
+        model.newNote()
+        model.previousNote()
+        #expect(model.current?.body == "first")
+        #expect(model.positionLabel == "1 / 1")
+        #expect(try store.deletedNotes().isEmpty)
+    }
 }

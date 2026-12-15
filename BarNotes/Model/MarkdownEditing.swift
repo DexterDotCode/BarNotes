@@ -7,10 +7,48 @@ struct TextEdit: Equatable {
     var selection: NSRange
 }
 
+/// Replace `range` of a text (UTF-16 units) with `text`.
+struct TextReplacement: Equatable {
+    var range: NSRange
+    var text: String
+}
+
 /// Pure Markdown editing operations: `(text, selection) -> (text, selection)`.
 enum MarkdownEditing {
     static func toggleBold(_ edit: TextEdit) -> TextEdit { toggleEmphasis(edit, markers: 2) }
     static func toggleItalic(_ edit: TextEdit) -> TextEdit { toggleEmphasis(edit, markers: 1) }
+
+    // MARK: Minimal replacement
+
+    /// The smallest single replacement that turns `old` into `new`, so undo steps stay
+    /// small and the scroll position holds; `nil` when the texts are equal. It never
+    /// splits a surrogate pair.
+    static func minimalReplacement(from old: String, to new: String) -> TextReplacement? {
+        let a = Array(old.utf16), b = Array(new.utf16)
+        let limit = min(a.count, b.count)
+        var prefix = 0
+        while prefix < limit, a[prefix] == b[prefix] { prefix += 1 }
+        if prefix > 0, UTF16.isLeadSurrogate(a[prefix - 1]) { prefix -= 1 }
+        var suffix = 0
+        while suffix < limit - prefix, a[a.count - 1 - suffix] == b[b.count - 1 - suffix] { suffix += 1 }
+        if suffix > 0, UTF16.isTrailSurrogate(a[a.count - suffix]) { suffix -= 1 }
+
+        let range = NSRange(location: prefix, length: a.count - prefix - suffix)
+        let text = String(decoding: b[prefix..<(b.count - suffix)], as: UTF16.self)
+        if range.length == 0 && text.isEmpty { return nil }
+        return TextReplacement(range: range, text: text)
+    }
+
+    // MARK: Links
+
+    /// The link under the caret, or ending right before it, on the caret's line.
+    static func link(at edit: TextEdit) -> URL? {
+        let ns = edit.text as NSString
+        let caret = edit.selection.location
+        let line = ns.lineRange(for: NSRange(location: caret, length: 0))
+        return MarkdownPattern.link.matches(in: edit.text, range: line)
+            .first { NSLocationInRange(caret, $0.range) || caret == NSMaxRange($0.range) }?.url
+    }
 
     // MARK: Emphasis
 

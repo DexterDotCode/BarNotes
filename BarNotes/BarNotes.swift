@@ -18,6 +18,7 @@ struct BarNotes: App {
 			SettingsView()
 				.environment(appDelegate.appState)
 				.environment(appDelegate.tipsStore)
+				.environment(appDelegate.preferences)
 		}
 	}
 }

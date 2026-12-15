@@ -35,7 +35,7 @@ struct MarkdownStyler {
         ns.enumerateSubstrings(in: full, options: [.byLines, .substringNotRequired]) { _, lineRange, _, _ in
             style(line: MarkdownLine(ns.substring(with: lineRange)), at: lineRange, in: storage)
         }
-        for link in Self.linkDetector.matches(in: storage.string, range: full) where link.url != nil {
+        for link in MarkdownPattern.link.matches(in: storage.string, range: full) where link.url != nil {
             storage.addAttributes([.foregroundColor: NSColor.controlAccentColor,
                                    .underlineStyle: NSUnderlineStyle.single.rawValue], range: link.range)
         }
@@ -83,6 +83,4 @@ struct MarkdownStyler {
             }
         }
     }
-
-    static let linkDetector = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 }
