@@ -10,8 +10,9 @@ import OSLog
 import ServiceManagement
 
 /// Tracks the launch at login setting and keeps it in step with the system.
+@MainActor
 @Observable
-class AppState {
+final class AppState {
 	
 	/// What the toggle shows. By default the app shouldn't launch at login without the user's permission ~ Apple.
 	var launchAtLogin = false
