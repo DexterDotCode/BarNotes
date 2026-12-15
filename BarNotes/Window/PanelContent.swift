@@ -7,6 +7,7 @@ struct PanelContent: View {
     let errorMessage: String?
     let appState: AppState
     let tipsStore: TipsStore
+    let preferences: Preferences
 
     var body: some View {
         Group {
@@ -14,6 +15,7 @@ struct PanelContent: View {
                 ContentView(model: model)
                     .environment(appState)
                     .environment(tipsStore)
+                    .environment(preferences)
             } else {
                 Text(errorMessage ?? "Opening notes…")
                     .padding()

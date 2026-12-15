@@ -10,7 +10,7 @@ import SwiftUI
 
 
 struct ContentView: View {
-	@AppStorage("fontSize") var fontSize = 13.0
+	@Environment(Preferences.self) private var preferences
 	@AppStorage("fontDesign") var fontDesign: FontDesign = .system
 	@AppStorage("bgColor") var theme: ThemeColors = .blue
 	
@@ -32,10 +32,10 @@ struct ContentView: View {
 				FormatBar(controller: editor)
 					.toolbarFade(visible: showToolbars)
 				MarkdownEditor(text: Binding(get: { model.currentBody }, set: { model.setBody($0) }),
-							   fontSize: fontSize, fontDesign: fontDesign,
+							   fontSize: preferences.fontSize, fontDesign: fontDesign,
 							   textColor: theme.fontColor,
 							   controller: editor,
-							   onFontSizeStep: { fontSize = min(max(fontSize + Double($0), 9), 32) },
+							   onFontSizeStep: preferences.stepFontSize(by:),
 							   focusRequest: model.focusRequest)
 			}
 			

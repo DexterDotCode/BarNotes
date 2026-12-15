@@ -13,6 +13,7 @@ extension KeyboardShortcuts.Name {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let appState = AppState()
     let tipsStore = TipsStore()
+    let preferences = Preferences()
     private var model: NotesModel?
     private var startupError: String?
 
@@ -69,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func makePanel() {
         let panel = NotesPanel()
-        let root = PanelContent(model: model, errorMessage: startupError, appState: appState, tipsStore: tipsStore)
+        let root = PanelContent(model: model, errorMessage: startupError, appState: appState, tipsStore: tipsStore, preferences: preferences)
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         panel.contentView = NSView.panelBackground(hosting: hosting)

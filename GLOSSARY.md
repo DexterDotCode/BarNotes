@@ -22,6 +22,8 @@
 
 **Settings window**: A separate window with four tabs: Tip Jar, Basic Settings, Keyboard Shortcuts, Credits.
 
+**Preferences**: The owner of all stored user settings, their defaults and ranges. Font size, for example, defaults to 13 points and stays within 9 to 32.
+
 **NoteStore**: Test seam owning the note lifecycle: create, edit, soft delete, restore, purge, ordering, search, encryption and legacy migration.
 
 **MarkdownEditing**: Test seam of pure `(text, selection) -> (text, selection)` functions for formatting, list continuation, indent and line move.
