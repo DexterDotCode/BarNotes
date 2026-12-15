@@ -135,7 +135,7 @@ final class NotesModel {
 
     func newNote() {
         flush()
-        if let current, current.body.allSatisfy(\.isWhitespace) {
+        if let current, current.isBlank {
             leaveSearch()
             return
         }
