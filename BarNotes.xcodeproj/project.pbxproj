@@ -12,6 +12,8 @@
 		BB5E3A9E2E2C2AB900F53E8B /* Logger+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5E3A9D2E2C2AB900F53E8B /* Logger+Ext.swift */; };
 		BB7F707A2E341063008DC84E /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB7F70792E341063008DC84E /* Constants.swift */; };
 		BB87181F2D96801600918708 /* ThemeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB87181E2D96801600918708 /* ThemeColors.swift */; };
+		15F15E000000000000000002 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15F15E000000000000000001 /* Preferences.swift */; };
+		15F15E000000000000000003 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15F15E000000000000000001 /* Preferences.swift */; };
 		BB87182C2D970AA000918708 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = BB87182B2D970AA000918708 /* KeychainAccess */; };
 		BBCA9E6B2D946F6C00B3BE9B /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBCA9E642D946F6C00B3BE9B /* Preview Assets.xcassets */; };
 		BBCA9E6C2D946F6C00B3BE9B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBCA9E662D946F6C00B3BE9B /* Assets.xcassets */; };
@@ -96,6 +98,7 @@
 		BB5E3A9D2E2C2AB900F53E8B /* Logger+Ext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Logger+Ext.swift"; sourceTree = "<group>"; };
 		BB7F70792E341063008DC84E /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		BB87181E2D96801600918708 /* ThemeColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeColors.swift; sourceTree = "<group>"; };
+		15F15E000000000000000001 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		BBCA9E522D946F6100B3BE9B /* BarNotes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BarNotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBCA9E642D946F6C00B3BE9B /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		BBCA9E662D946F6C00B3BE9B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -192,6 +195,7 @@
 				BBF17E622D9ECFB200679ECC /* AppState.swift */,
 				BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */,
 				BB87181E2D96801600918708 /* ThemeColors.swift */,
+				15F15E000000000000000001 /* Preferences.swift */,
 				BB3EAD282E38FEBC0009833A /* FontDesign.swift */,
 				BB3EAD252E38FCA10009833A /* MenuBarIcon.swift */,
 			);
@@ -462,6 +466,7 @@
 				BB5402ECAEBB885239337675 /* MarkdownEditing+Blocks.swift in Sources */,
 				BB84DAC661160227F49FA79B /* MarkdownEditing.swift in Sources */,
 				BB87181F2D96801600918708 /* ThemeColors.swift in Sources */,
+				15F15E000000000000000002 /* Preferences.swift in Sources */,
 				BBE7D2F02E30F00A00C87CFB /* TipJarView.swift in Sources */,
 				BBE7D2F22E30F9DC00C87CFB /* TipStore.swift in Sources */,
 				BBF17E632D9ECFB200679ECC /* AppState.swift in Sources */,
@@ -506,6 +511,7 @@
 				BD0000000000000000000015 /* MarkdownEditing+Blocks.swift in Sources */,
 				BD0000000000000000000016 /* MarkdownEditing.swift in Sources */,
 				BD0000000000000000000017 /* ThemeColors.swift in Sources */,
+				15F15E000000000000000003 /* Preferences.swift in Sources */,
 				BD0000000000000000000018 /* TipJarView.swift in Sources */,
 				BD0000000000000000000019 /* TipStore.swift in Sources */,
 				BD000000000000000000001A /* AppState.swift in Sources */,

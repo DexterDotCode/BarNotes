@@ -60,7 +60,7 @@ struct BasicSettingsView: View {
 	@Environment(AppState.self) var appState
 	@Environment(\.appearsActive) private var appearsActive
 	
-	@AppStorage("fontSize") private var fontSize = 13.0
+	@Environment(Preferences.self) private var preferences
 	@AppStorage("fontDesign") private var fontDesign: FontDesign = .system
 	@AppStorage("bgColor") private var theme: ThemeColors = .blue
 	@AppStorage("menubarIcon") private var menubarIcon: MenuBarIcon = .pencil
@@ -72,11 +72,11 @@ struct BasicSettingsView: View {
 			LabeledContent("Font Size") {
 				ControlGroup {
 					Button("Decrease font size", systemImage: "minus") {
-						withAnimation(.spring) { fontSize -= 1 }
+						preferences.stepFontSize(by: -1)
 					}
 					
 					Button("Increase font size", systemImage: "plus") {
-						withAnimation(.spring) { fontSize += 1 }
+						preferences.stepFontSize(by: 1)
 					}
 				}
 				.fixedSize()
