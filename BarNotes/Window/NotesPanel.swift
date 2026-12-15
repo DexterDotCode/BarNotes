@@ -10,7 +10,7 @@ final class NotesPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 
     init() {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 350),
+        super.init(contentRect: NSRect(origin: .zero, size: Preferences.defaultPanelSize),
                    styleMask: [.borderless, .resizable],
                    backing: .buffered, defer: false)
         isOpaque = false
@@ -20,11 +20,28 @@ final class NotesPanel: NSPanel {
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        contentMinSize = NSSize(width: 320, height: 240)
+        contentMinSize = Preferences.minimumPanelSize
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if onKeyEvent?(event) == true { return true }
         return super.performKeyEquivalent(with: event)
+    }
+}
+
+/// Where the Panel opens: under the menu bar icon and fully inside the screen's visible frame.
+enum PanelPlacement {
+    /// The gap kept between the Panel and the icon and the visible frame's edges.
+    static let margin: CGFloat = 4
+
+    /// Centres `size` under `icon`, keeping `margin` from the icon and from the edges of
+    /// `visibleFrame`. A size that cannot fit shrinks to the room there is.
+    static func frame(icon: CGRect, visibleFrame: CGRect, size: CGSize) -> CGRect {
+        let top = min(icon.minY, visibleFrame.maxY) - margin
+        let width = min(size.width, visibleFrame.width - 2 * margin)
+        let height = min(size.height, top - visibleFrame.minY - margin)
+        let x = min(max(icon.midX - width / 2, visibleFrame.minX + margin),
+                    visibleFrame.maxX - width - margin)
+        return CGRect(x: x, y: top - height, width: width, height: height)
     }
 }
