@@ -5,8 +5,6 @@ import Foundation
 final class EditorController {
     weak var textView: MarkdownTextView?
 
-    func toggleBold() { textView?.toggleBold() }
-    func toggleItalic() { textView?.toggleItalic() }
-    func setHeading(_ level: Int) { textView?.setHeading(level) }
-    func toggleList(_ kind: MarkdownEditing.ListKind) { textView?.toggleList(kind) }
+    /// Performs an editor command exactly as its keyboard shortcut does.
+    func perform(_ command: Command) { textView?.perform(command) }
 }

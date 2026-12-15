@@ -50,8 +50,65 @@ import Testing
 
     @Test(arguments: [CommandScope.panel, .editor])
     func noTwoCommandsInAScopeShareAKeyEquivalent(scope: CommandScope) {
-        let equivalents = Command.allCases.filter { $0.scope == scope }.map { "\($0.modifiers.rawValue)-\($0.key)" }
+        let equivalents = Command.allCases.filter { $0.scope == scope }
+            .flatMap(\.keyEquivalents).map { "\($0.modifiers.rawValue)-\($0.key)" }
         #expect(Set(equivalents).count == equivalents.count)
+    }
+
+    @Test(arguments: Command.allCases)
+    func everyKeyEquivalentResolvesToItsCommand(command: Command) {
+        for equivalent in command.keyEquivalents {
+            let found = Command.matching(characters: String(equivalent.key), modifiers: equivalent.modifiers, in: command.scope)
+            #expect(found == command)
+        }
+    }
+
+    nonisolated private static let editorKeys: [(String, NSEvent.ModifierFlags, Command)] = [
+        ("b", .command, Command.bold),
+        ("i", .command, .italic),
+        ("0", [.command, .option], .body),
+        ("1", [.command, .option], .heading1),
+        ("2", [.command, .option], .heading2),
+        ("3", [.command, .option], .heading3),
+        ("8", [.command, .shift], .bulletedList),
+        ("7", [.command, .shift], .numberedList),
+        ("9", [.command, .shift], .taskList),
+        ("+", .command, .textSizeUp),
+        ("=", .command, .textSizeUp),
+        ("+", [.command, .shift], .textSizeUp),
+        ("-", .command, .textSizeDown),
+        ("\r", .command, .openLink),
+        ("\u{F700}", .option, .moveLineUp),
+        ("\u{F701}", .option, .moveLineDown),
+    ]
+
+    @Test(arguments: editorKeys)
+    func editorCommandResolvesFromItsCharacter(character: String, modifiers: NSEvent.ModifierFlags, expected: Command) {
+        #expect(Command.matching(characters: character, modifiers: modifiers, in: .editor) == expected)
+    }
+
+    /// Arrow keys carry the numeric pad and function flags; they must not stop ⌥↑ matching.
+    @Test func arrowKeyFlagsAreIgnored() {
+        let up = keyDown("\u{F700}", keyCode: 126, modifiers: [.option, .numericPad, .function])
+        #expect(Command.matching(up, in: .editor) == .moveLineUp)
+    }
+
+    /// ⌘⇧7 types "&" on US and Dvorak, but "7" on AZERTY. The unshifted character
+    /// counts too, so the digit matches on either.
+    @Test func shiftedDigitMatchesByEitherCharacter() {
+        #expect(Command.matching(characters: ["&", "7"], modifiers: [.command, .shift], in: .editor) == .numberedList)
+        #expect(Command.matching(characters: ["7", "è"], modifiers: [.command, .shift], in: .editor) == .numberedList)
+        #expect(Command.matching(characters: ["(", "8"], modifiers: [.command, .shift], in: .editor) == .bulletedList)
+    }
+
+    @Test func dvorakBoldIsNotNewNote() {
+        let dvorakB = keyDown("b", keyCode: 45, modifiers: .command)   // QWERTY N position
+        #expect(Command.matching(dvorakB, in: .editor) == .bold)
+        #expect(Command.matching(dvorakB, in: .panel) == nil)
+    }
+
+    @Test func escapeLeavesSearchOrClosesFromThePanel() {
+        #expect(Command.matching(characters: "\u{1b}", modifiers: [], in: .panel) == .dismiss)
     }
 
     @Test(arguments: [
@@ -62,14 +119,28 @@ import Testing
         (.delete, "⌘D"),
         (.pin, "⌘P"),
         (.close, "⌘W"),
+        (.dismiss, "Esc"),
+        (.bold, "⌘B"),
+        (.heading1, "⌥⌘1"),
+        (.numberedList, "⇧⌘7"),
+        (.textSizeUp, "⌘+"),
+        (.textSizeDown, "⌘-"),
+        (.openLink, "⌘Return"),
+        (.moveLineUp, "⌥↑"),
+        (.moveLineDown, "⌥↓"),
     ])
     func displayString(command: Command, expected: String) {
         #expect(command.displayString == expected)
     }
 
-    @Test func settingsListShowsEveryPanelCommand() {
-        for command in Command.allCases where command.scope == .panel {
-            #expect(ShortcutList.items.contains { $0.action == command.label && $0.keys == command.displayString })
-        }
+    @Test(arguments: Command.allCases)
+    func settingsListShowsEveryCommand(command: Command) {
+        #expect(ShortcutList.items.contains { $0.action == command.label && $0.keys == command.displayString })
+    }
+
+    /// Only indent and outdent are written by hand: Tab is a text view binding, not a command.
+    @Test func settingsListHasNoOtherHandWrittenRows() {
+        #expect(ShortcutList.items.count == Command.allCases.count + 1)
+        #expect(ShortcutList.items.contains { $0.keys == "Tab  ⇧Tab" })
     }
 }

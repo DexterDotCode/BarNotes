@@ -170,21 +170,10 @@ struct CreditsView: View {
 	}
 }
 
-/// The keys the app responds to, for the read-only list in Settings. Panel commands
-/// come from the Command table; editor rows stay hand-written until they move there.
+/// The keys the app responds to, for the read-only list in Settings. Every row comes
+/// from the Command table except indent and outdent, which are text view bindings.
 enum ShortcutList {
 	static let items: [(action: String, keys: String)] =
-		Command.allCases.filter { $0.scope == .panel }.map { ($0.label, $0.displayString) }
-		+ [
-		("Leave search / close window", "Esc"),
-		("Bold / italic", "⌘B  ⌘I"),
-		("Heading 1–3 / body", "⌘⌥1 2 3 0"),
-		("Bulleted list", "⌘⇧8"),
-		("Numbered list", "⌘⇧7"),
-		("Task list", "⌘⇧9"),
-		("Indent / outdent", "Tab  ⇧Tab"),
-		("Move line", "⌥↑  ⌥↓"),
-		("Text size", "⌘+  ⌘-"),
-		("Open link", "⌘Return"),
-	]
+		Command.allCases.map { ($0.label, $0.displayString) }
+		+ [("Indent / outdent", "Tab  ⇧Tab")]
 }

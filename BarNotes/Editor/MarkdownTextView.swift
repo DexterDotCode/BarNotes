@@ -7,14 +7,6 @@ final class MarkdownTextView: NSTextView {
     /// Called with +1 or -1 for ⌘+ and ⌘-.
     var onFontSizeStep: ((Int) -> Void)?
 
-    private enum Key {
-        static let b: UInt16 = 11, i: UInt16 = 34
-        static let digit0: UInt16 = 29, digit1: UInt16 = 18, digit2: UInt16 = 19, digit3: UInt16 = 20
-        static let digit7: UInt16 = 26, digit8: UInt16 = 28, digit9: UInt16 = 25
-        static let equal: UInt16 = 24, minus: UInt16 = 27
-        static let returnKey: UInt16 = 36, up: UInt16 = 126, down: UInt16 = 125
-    }
-
     private var currentEdit: TextEdit { TextEdit(text: string, selection: selectedRange()) }
 
     // MARK: Applying edits
@@ -32,44 +24,41 @@ final class MarkdownTextView: NSTextView {
 
     // MARK: Commands
 
-    func toggleBold() { apply(MarkdownEditing.toggleBold(currentEdit)) }
-    func toggleItalic() { apply(MarkdownEditing.toggleItalic(currentEdit)) }
-    func setHeading(_ level: Int) { apply(MarkdownEditing.setHeading(level, currentEdit)) }
-    func toggleList(_ kind: MarkdownEditing.ListKind) { apply(MarkdownEditing.toggleList(kind, currentEdit)) }
+    /// Performs an editor command. Shortcuts and the Format bar both come here, so an
+    /// edit is the same however the user triggers it. Panel commands are ignored.
+    func perform(_ command: Command) {
+        switch command {
+        case .bold: apply(MarkdownEditing.toggleBold(currentEdit))
+        case .italic: apply(MarkdownEditing.toggleItalic(currentEdit))
+        case .heading1: apply(MarkdownEditing.setHeading(1, currentEdit))
+        case .heading2: apply(MarkdownEditing.setHeading(2, currentEdit))
+        case .heading3: apply(MarkdownEditing.setHeading(3, currentEdit))
+        case .body: apply(MarkdownEditing.setHeading(0, currentEdit))
+        case .bulletedList: apply(MarkdownEditing.toggleList(.bullet, currentEdit))
+        case .numberedList: apply(MarkdownEditing.toggleList(.numbered, currentEdit))
+        case .taskList: apply(MarkdownEditing.toggleList(.task, currentEdit))
+        case .textSizeUp: onFontSizeStep?(1)
+        case .textSizeDown: onFontSizeStep?(-1)
+        case .openLink: openLinkAtCaret()
+        case .moveLineUp: apply(MarkdownEditing.moveLinesUp(currentEdit))
+        case .moveLineDown: apply(MarkdownEditing.moveLinesDown(currentEdit))
+        case .newNote, .previousNote, .nextNote, .search, .delete, .pin, .close, .dismiss: break
+        }
+    }
 
     // MARK: Keys
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard window?.firstResponder === self else { return super.performKeyEquivalent(with: event) }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
-        let code = event.keyCode
-
-        switch (flags, code) {
-        case (.command, Key.b): toggleBold()
-        case (.command, Key.i): toggleItalic()
-        case ([.command, .option], Key.digit0): setHeading(0)
-        case ([.command, .option], Key.digit1): setHeading(1)
-        case ([.command, .option], Key.digit2): setHeading(2)
-        case ([.command, .option], Key.digit3): setHeading(3)
-        case ([.command, .shift], Key.digit8): toggleList(.bullet)
-        case ([.command, .shift], Key.digit7): toggleList(.numbered)
-        case ([.command, .shift], Key.digit9): toggleList(.task)
-        case (.command, Key.equal), ([.command, .shift], Key.equal): onFontSizeStep?(1)
-        case (.command, Key.minus): onFontSizeStep?(-1)
-        case (.command, Key.returnKey): openLinkAtCaret()
-        default: return super.performKeyEquivalent(with: event)
+        guard window?.firstResponder === self, let command = Command.matching(event, in: .editor) else {
+            return super.performKeyEquivalent(with: event)
         }
+        perform(command)
         return true
     }
 
+    /// Keys without ⌘, such as ⌥↑, never reach `performKeyEquivalent`.
     override func keyDown(with event: NSEvent) {
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
-        if flags == .option, event.keyCode == Key.up || event.keyCode == Key.down {
-            let edit = event.keyCode == Key.up ? MarkdownEditing.moveLinesUp(currentEdit) : MarkdownEditing.moveLinesDown(currentEdit)
-            apply(edit)
-            return
-        }
-        super.keyDown(with: event)
+        if let command = Command.matching(event, in: .editor) { perform(command) } else { super.keyDown(with: event) }
     }
 
     override func insertNewline(_ sender: Any?) {
