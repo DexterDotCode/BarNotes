@@ -35,10 +35,12 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
 /// Content of the app's Settings window.
 struct SettingsView: View {
-	@AppStorage("settingsTab") private var selection: SettingsTab = .basic
+	@Environment(Preferences.self) private var preferences
 	
 	var body: some View {
-		TabView(selection: $selection) {
+		@Bindable var preferences = preferences
+		
+		TabView(selection: $preferences.settingsTab) {
 			ForEach(SettingsTab.allCases) { tab in
 				Group {
 					switch tab {
@@ -61,12 +63,10 @@ struct BasicSettingsView: View {
 	@Environment(\.appearsActive) private var appearsActive
 	
 	@Environment(Preferences.self) private var preferences
-	@AppStorage("fontDesign") private var fontDesign: FontDesign = .system
-	@AppStorage("bgColor") private var theme: ThemeColors = .blue
-	@AppStorage("menubarIcon") private var menubarIcon: MenuBarIcon = .pencil
 	
 	var body: some View {
 		@Bindable var appState = appState
+		@Bindable var preferences = preferences
 		
 		Form {
 			LabeledContent("Font Size") {
@@ -82,19 +82,19 @@ struct BasicSettingsView: View {
 				.fixedSize()
 			}
 			
-			Picker("Note Font", selection: $fontDesign) {
+			Picker("Note Font", selection: $preferences.fontDesign) {
 				ForEach(FontDesign.allCases) { font in
 					Text(font.description)
 				}
 			}
 			
-			Picker("Background Color", selection: $theme) {
+			Picker("Background Color", selection: $preferences.theme) {
 				ForEach(ThemeColors.allCases) { bgColor in
 					Text(bgColor.bgColorLabel)
 				}
 			}
 			
-			Picker("Menu Bar Icon", selection: $menubarIcon) {
+			Picker("Menu Bar Icon", selection: $preferences.menuBarIcon) {
 				ForEach(MenuBarIcon.allCases) { menubarIcon in
 					Image(systemName: menubarIcon.icon)
 				}

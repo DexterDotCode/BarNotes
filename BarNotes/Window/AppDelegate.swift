@@ -21,9 +21,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: NotesPanel?
     private var lastFocusLossClose = Date.distantPast
 
-    private static let widthKey = "panelWidth"
-    private static let heightKey = "panelHeight"
-
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test bundle runs inside the app. Keep tests away from the user's real
         // notes, Keychain and menu bar.
@@ -49,13 +46,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.action = #selector(statusItemClicked)
         statusItem = item
         updateStatusIcon()
-        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateStatusIcon() }
-        }
     }
 
+    /// Shows the chosen menu bar icon, then updates again only when that preference changes.
     private func updateStatusIcon() {
-        let icon = UserDefaults.standard.string(forKey: "menubarIcon").flatMap(MenuBarIcon.init(rawValue:)) ?? .pencil
+        let icon = withObservationTracking {
+            preferences.menuBarIcon
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.updateStatusIcon() }
+        }
         statusItem?.button?.image = NSImage(systemSymbolName: icon.icon, accessibilityDescription: "BarNotes")
     }
 
@@ -107,11 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The saved size, placed under the menu bar icon and kept on screen.
     private func frameBelowStatusItem() -> NSRect {
-        let defaults = UserDefaults.standard
-        let width = max(defaults.double(forKey: Self.widthKey), 320)
-        let height = max(defaults.double(forKey: Self.heightKey), 240)
-        let size = NSSize(width: defaults.object(forKey: Self.widthKey) == nil ? 400 : width,
-                          height: defaults.object(forKey: Self.heightKey) == nil ? 350 : height)
+        let size = preferences.panelSize
 
         guard let button = statusItem?.button, let window = button.window else {
             return NSRect(origin: .zero, size: size)
@@ -125,8 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func saveSize() {
         guard let size = panel?.frame.size else { return }
-        UserDefaults.standard.set(size.width, forKey: Self.widthKey)
-        UserDefaults.standard.set(size.height, forKey: Self.heightKey)
+        preferences.panelSize = size
     }
 
     /// Close on focus loss unless pinned.

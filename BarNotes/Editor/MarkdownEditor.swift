@@ -97,14 +97,3 @@ struct MarkdownEditor: NSViewRepresentable {
         }
     }
 }
-
-extension FontDesign {
-    var systemDesign: NSFontDescriptor.SystemDesign? {
-        switch self {
-        case .system: nil
-        case .monospace: .monospaced
-        case .rounded: .rounded
-        case .serif: .serif
-        }
-    }
-}
