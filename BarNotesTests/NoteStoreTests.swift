@@ -130,7 +130,11 @@ import Testing
     /// in-memory store tolerates.
     @Test func purgeWorksOnAnOnDiskStore() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "notes-\(UUID().uuidString).store")
-        defer { try? FileManager.default.removeItem(at: url) }
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(filePath: url.path + suffix))
+            }
+        }
         let container = try ModelContainer(for: Note.self, configurations: ModelConfiguration(url: url))
         var now = Date(timeIntervalSince1970: 1_700_000_000)
         let store = NoteStore(container: container, key: SymmetricKey(size: .bits256), now: { now })
