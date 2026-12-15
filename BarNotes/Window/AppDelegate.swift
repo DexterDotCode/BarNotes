@@ -5,7 +5,7 @@ import SwiftUI
 
 extension KeyboardShortcuts.Name {
     /// ⌥⌘B by default. Not ⌥A: that types a character in many apps.
-    static let toggleBarNotes = Self("toggleBarNotes", default: .init(.b, modifiers: [.option, .command]))
+    static let toggleBarNotes = Self("toggleBarNotes", initial: .init(.b, modifiers: [.option, .command]))
 }
 
 /// Owns the menu bar icon, the panel and the global hotkey.
@@ -142,16 +142,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Keys
 
     /// App-wide shortcuts. They are handled here, at the window, so they work whichever
-    /// view has focus. Commands match by character; Esc is not a command and stays here.
+    /// view has focus. Commands match by character.
     private func handle(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, let model else { return false }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
-
-        if flags.isEmpty, event.keyCode == 53 {   // Esc
-            if (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
-            if model.isSearching { model.leaveSearch() } else { hide() }
-            return true
-        }
         guard let command = Command.matching(event, in: .panel) else { return false }
         switch command {
         case .newNote: model.newNote()
@@ -161,6 +154,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .delete: model.deleteCurrent()
         case .pin: model.isPinned.toggle()
         case .close: hide()
+        case .dismiss:
+            // Esc while composing with an input method belongs to the input method.
+            if (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
+            if model.isSearching { model.leaveSearch() } else { hide() }
+        default: return false
         }
         return true
     }
