@@ -11,6 +11,7 @@ import SwiftUI
 
 struct ContentView: View {
 	@Environment(Preferences.self) private var preferences
+	@Environment(PanelSession.self) private var session
 	
 	let model: NotesModel
 	@State private var editor = EditorController()
@@ -96,13 +97,13 @@ struct ContentView: View {
 				.monospacedDigit()
 			
 			Button {
-				model.isPinned.toggle()
+				session.isPinned.toggle()
 			} label: {
-				Image(systemName: model.isPinned ? "pin.fill" : "pin")
+				Image(systemName: session.isPinned ? "pin.fill" : "pin")
 			}
 			.buttonStyle(.accessoryBar)
-			.accessibilityLabel(model.isPinned ? "Unpin window" : "Pin window")
-			.help(model.isPinned ? "Unpin (\(Command.pin.displayString))" : "Pin (\(Command.pin.displayString))")
+			.accessibilityLabel(session.isPinned ? "Unpin window" : "Pin window")
+			.help(session.isPinned ? "Unpin (\(Command.pin.displayString))" : "Pin (\(Command.pin.displayString))")
 		}
 		.font(.caption)
 	}
@@ -113,17 +114,12 @@ struct ContentView: View {
 		Logger.dataOperations.info("Text copied")
 	}
 	
-	/// Opens the Settings window on the given tab and brings it in front of the panel.
+	/// Opens the Settings window on the given tab. The Panel session raises it in front
+	/// of a pinned Panel.
 	private func showSettings(_ tab: SettingsTab) {
 		preferences.settingsTab = tab
 		openSettings()
 		NSApp.activate()
-		// The panel floats above normal windows, so a pinned panel would hide Settings.
-		DispatchQueue.main.async {
-			guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.contains("Settings") == true }) else { return }
-			window.level = .floating
-			window.makeKeyAndOrderFront(nil)
-		}
 	}
 }
 

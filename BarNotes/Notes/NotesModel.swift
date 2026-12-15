@@ -20,7 +20,6 @@ final class NotesModel {
     private(set) var results: [NoteContent] = []
     var highlighted = 0
 
-    var isPinned = false
     /// Bumped to ask the editor to take keyboard focus.
     private(set) var focusRequest = 0
 
@@ -98,9 +97,8 @@ final class NotesModel {
         }
     }
 
-    /// The window opened: back to the editor, unpinned, with the cursor in the note.
+    /// The window opened: back to the editor, with the cursor in the note.
     func panelDidOpen() {
-        isPinned = false
         isSearching = false
         focusRequest += 1
     }

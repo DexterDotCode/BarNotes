@@ -16,6 +16,8 @@
 
 **Pin**: Keeps the panel open when it loses focus. Not restored on the next open.
 
+**Panel session**: The open, close and pin policy for the Panel. Opening starts unpinned, out of search, with the cursor in the note. Closing saves pending edits. Losing focus closes the Panel unless it is pinned, and a click on the menu bar icon right after that close is ignored. While pinned, other windows such as Settings float in front of it.
+
 **Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note.
 
 **Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.

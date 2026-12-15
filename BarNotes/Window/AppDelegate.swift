@@ -8,7 +8,8 @@ extension KeyboardShortcuts.Name {
     static let toggleBarNotes = Self("toggleBarNotes", initial: .init(.b, modifiers: [.option, .command]))
 }
 
-/// Owns the menu bar icon, the panel and the global hotkey.
+/// Owns the menu bar icon and the global hotkey, and wires the Panel window to its
+/// `PanelSession`, which decides when it opens and closes.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let appState = AppState()
@@ -19,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem?
     private var panel: NotesPanel?
-    private var lastFocusLossClose = Date.distantPast
+    private var session: PanelSession?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test bundle runs inside the app. Keep tests away from the user's real
@@ -34,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         makeStatusItem()
         makePanel()
         KeyboardShortcuts.onKeyUp(for: .toggleBarNotes) { [weak self] in
-            MainActor.assumeIsolated { self?.toggle() }
+            MainActor.assumeIsolated { self?.session?.toggle() }
         }
     }
 
@@ -59,17 +60,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func statusItemClicked() {
-        // Clicking the icon first takes key status from the panel, which closes it.
-        // Without this guard the same click would open it again.
-        guard Date().timeIntervalSince(lastFocusLossClose) > 0.25 else { return }
-        toggle()
+        session?.iconClicked()
     }
 
     // MARK: Panel
 
     private func makePanel() {
         let panel = NotesPanel()
-        let root = PanelContent(model: model, errorMessage: startupError, appState: appState, tipsStore: tipsStore, preferences: preferences)
+        let session = PanelSession(model: model,
+                                   showWindow: { [weak self] in self?.showPanel() },
+                                   hideWindow: { [weak self] in self?.panel?.orderOut(nil) })
+        self.session = session
+        let root = PanelContent(model: model, errorMessage: startupError, session: session,
+                                appState: appState, tipsStore: tipsStore, preferences: preferences)
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         panel.contentView = NSView.panelBackground(hosting: hosting)
@@ -85,23 +88,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         center.addObserver(forName: NSWindow.didEndLiveResizeNotification, object: panel, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.saveSize() }
         }
+        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] note in
+            let window = note.object as? NSWindow
+            MainActor.assumeIsolated { self?.windowBecameKey(window) }
+        }
     }
 
-    func toggle() {
-        if panel?.isVisible == true { hide() } else { show() }
-    }
-
-    private func show() {
+    private func showPanel() {
         guard let panel else { return }
-        model?.panelDidOpen()
         panel.setFrame(frameBelowStatusItem(), display: false)
         NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
-    }
-
-    private func hide() {
-        model?.flush()
-        panel?.orderOut(nil)
     }
 
     /// The saved size, placed under the menu bar icon and kept on screen. The saved size
@@ -121,14 +118,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences.panelSize = size
     }
 
-    /// Close on focus loss unless pinned.
+    /// Reports focus loss once the key change has settled, so a Panel that only
+    /// passed key status around and got it back does not count as losing focus.
     private func panelResignedKey() {
         DispatchQueue.main.async { [weak self] in
-            guard let self, let panel, panel.isVisible, model?.isPinned != true else { return }
-            if NSApp.keyWindow === panel { return }
-            lastFocusLossClose = Date()
-            hide()
+            guard let self, NSApp.keyWindow !== panel else { return }
+            session?.focusLost()
         }
+    }
+
+    /// The pinned Panel floats above normal windows, so a window that opens over it,
+    /// such as Settings, is raised to float too.
+    private func windowBecameKey(_ window: NSWindow?) {
+        guard let window, window !== panel, session?.floatsOtherWindows == true else { return }
+        window.level = .floating
+        window.orderFrontRegardless()
     }
 
     // MARK: Keys
@@ -136,7 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// App-wide shortcuts. They are handled here, at the window, so they work whichever
     /// view has focus. Commands match by character.
     private func handle(_ event: NSEvent) -> Bool {
-        guard event.type == .keyDown, let model else { return false }
+        guard event.type == .keyDown, let model, let session else { return false }
         guard let command = Command.matching(event, in: .panel) else { return false }
         switch command {
         case .newNote: model.newNote()
@@ -144,12 +148,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .nextNote: model.nextNote()
         case .search: model.startSearch()
         case .delete: model.deleteCurrent()
-        case .pin: model.isPinned.toggle()
-        case .close: hide()
+        case .pin: session.isPinned.toggle()
+        case .close: session.close()
         case .dismiss:
             // Esc while composing with an input method belongs to the input method.
             if (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
-            if model.isSearching { model.leaveSearch() } else { hide() }
+            if model.isSearching { model.leaveSearch() } else { session.close() }
         default: return false
         }
         return true
