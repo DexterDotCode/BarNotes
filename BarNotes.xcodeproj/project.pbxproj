@@ -28,6 +28,7 @@
 		BB51D67D22D7BABBA9150743 /* MarkdownEditing+Lists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD3DE2CDC763C8E040B4AE0 /* MarkdownEditing+Lists.swift */; };
 		BBFAD31EB106901CB6548A94 /* Note.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3ADA187411C5270E209306 /* Note.swift */; };
 		BB1EB8579A9D1F1EC1806CD1 /* NoteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDAB6E2222AAF9D09A96A03 /* NoteStore.swift */; };
+		C16000000000000000000002 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16000000000000000000001 /* Command.swift */; };
 		BBB123FF881D2C2CA4A301BD /* NoteStore+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */; };
 		BB9D83B0751F8E8E0997DAF3 /* MarkdownStyler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */; };
 		BB92C961C6C6E312C6C0FE28 /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */; };
@@ -54,6 +55,7 @@
 		BD0000000000000000000010 /* MarkdownStyler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */; };
 		BD0000000000000000000011 /* NoteStore+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */; };
 		BD0000000000000000000012 /* NoteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDAB6E2222AAF9D09A96A03 /* NoteStore.swift */; };
+		C16000000000000000000003 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16000000000000000000001 /* Command.swift */; };
 		BD0000000000000000000013 /* Note.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3ADA187411C5270E209306 /* Note.swift */; };
 		BD0000000000000000000014 /* MarkdownEditing+Lists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD3DE2CDC763C8E040B4AE0 /* MarkdownEditing+Lists.swift */; };
 		BD0000000000000000000015 /* MarkdownEditing+Blocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3C213800D6E12BA4AF94CF /* MarkdownEditing+Blocks.swift */; };
@@ -112,6 +114,7 @@
 		BBD3DE2CDC763C8E040B4AE0 /* MarkdownEditing+Lists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownEditing+Lists.swift"; sourceTree = "<group>"; };
 		BB3ADA187411C5270E209306 /* Note.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Note.swift; sourceTree = "<group>"; };
 		BBDAB6E2222AAF9D09A96A03 /* NoteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteStore.swift; sourceTree = "<group>"; };
+		C16000000000000000000001 /* Command.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Command.swift; sourceTree = "<group>"; };
 		BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NoteStore+Keychain.swift"; sourceTree = "<group>"; };
 		BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownStyler.swift; sourceTree = "<group>"; };
 		BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTextView.swift; sourceTree = "<group>"; };
@@ -181,6 +184,7 @@
 			children = (
 				BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */,
 				BBDAB6E2222AAF9D09A96A03 /* NoteStore.swift */,
+				C16000000000000000000001 /* Command.swift */,
 				BB3ADA187411C5270E209306 /* Note.swift */,
 				BBD3DE2CDC763C8E040B4AE0 /* MarkdownEditing+Lists.swift */,
 				BB3C213800D6E12BA4AF94CF /* MarkdownEditing+Blocks.swift */,
@@ -452,6 +456,7 @@
 				BB9D83B0751F8E8E0997DAF3 /* MarkdownStyler.swift in Sources */,
 				BBB123FF881D2C2CA4A301BD /* NoteStore+Keychain.swift in Sources */,
 				BB1EB8579A9D1F1EC1806CD1 /* NoteStore.swift in Sources */,
+				C16000000000000000000002 /* Command.swift in Sources */,
 				BBFAD31EB106901CB6548A94 /* Note.swift in Sources */,
 				BB51D67D22D7BABBA9150743 /* MarkdownEditing+Lists.swift in Sources */,
 				BB5402ECAEBB885239337675 /* MarkdownEditing+Blocks.swift in Sources */,
@@ -495,6 +500,7 @@
 				BD0000000000000000000010 /* MarkdownStyler.swift in Sources */,
 				BD0000000000000000000011 /* NoteStore+Keychain.swift in Sources */,
 				BD0000000000000000000012 /* NoteStore.swift in Sources */,
+				C16000000000000000000003 /* Command.swift in Sources */,
 				BD0000000000000000000013 /* Note.swift in Sources */,
 				BD0000000000000000000014 /* MarkdownEditing+Lists.swift in Sources */,
 				BD0000000000000000000015 /* MarkdownEditing+Blocks.swift in Sources */,

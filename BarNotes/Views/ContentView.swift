@@ -105,7 +105,7 @@ struct ContentView: View {
 			}
 			.buttonStyle(.accessoryBar)
 			.accessibilityLabel(model.isPinned ? "Unpin window" : "Pin window")
-			.help(model.isPinned ? "Unpin (⌘P)" : "Pin (⌘P)")
+			.help(model.isPinned ? "Unpin (\(Command.pin.displayString))" : "Pin (\(Command.pin.displayString))")
 		}
 		.font(.caption)
 	}
