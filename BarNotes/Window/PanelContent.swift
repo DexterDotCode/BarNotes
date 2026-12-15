@@ -5,6 +5,7 @@ import SwiftUI
 struct PanelContent: View {
     let model: NotesModel?
     let errorMessage: String?
+    let session: PanelSession
     let appState: AppState
     let tipsStore: TipsStore
     let preferences: Preferences
@@ -13,6 +14,7 @@ struct PanelContent: View {
         Group {
             if let model {
                 ContentView(model: model)
+                    .environment(session)
                     .environment(appState)
                     .environment(tipsStore)
                     .environment(preferences)

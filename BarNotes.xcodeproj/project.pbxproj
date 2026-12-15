@@ -40,6 +40,7 @@
 		BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
 		BB20B0032E50000000A1B2C3 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = BB20B0022E50000000A1B2C3 /* KeyboardShortcuts */; };
 		BB97AEB53F48527330ACC310 /* NotesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */; };
+		C27000000000000000000002 /* PanelSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27000000000000000000001 /* PanelSession.swift */; };
 		BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB85BF5F484F36CEE057968D /* PanelContent.swift */; };
 		BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB242F701073F2887D0DC80D /* AppDelegate.swift */; };
 		BD0000000000000000000002 /* AppUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0000000000000000000001 /* AppUpdater.swift */; };
@@ -47,6 +48,7 @@
 		BD0000000000000000000007 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB242F701073F2887D0DC80D /* AppDelegate.swift */; };
 		BD0000000000000000000008 /* PanelContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB85BF5F484F36CEE057968D /* PanelContent.swift */; };
 		BD0000000000000000000009 /* NotesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */; };
+		C27000000000000000000003 /* PanelSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27000000000000000000001 /* PanelSession.swift */; };
 		BD000000000000000000000A /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
 		BD000000000000000000000B /* FormatBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB820169DCDA413949DCBA7D /* FormatBar.swift */; };
 		BD000000000000000000000C /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */; };
@@ -124,6 +126,7 @@
 		BB820169DCDA413949DCBA7D /* FormatBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatBar.swift; sourceTree = "<group>"; };
 		BBA5E8303511B119AE8391CF /* SearchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPane.swift; sourceTree = "<group>"; };
 		BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesPanel.swift; sourceTree = "<group>"; };
+		C27000000000000000000001 /* PanelSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelSession.swift; sourceTree = "<group>"; };
 		BB85BF5F484F36CEE057968D /* PanelContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelContent.swift; sourceTree = "<group>"; };
 		BB242F701073F2887D0DC80D /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		BD0000000000000000000001 /* AppUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdater.swift; sourceTree = "<group>"; };
@@ -292,6 +295,7 @@
 				BB242F701073F2887D0DC80D /* AppDelegate.swift */,
 				BB85BF5F484F36CEE057968D /* PanelContent.swift */,
 				BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */,
+				C27000000000000000000001 /* PanelSession.swift */,
 			);
 			path = Window;
 			sourceTree = "<group>";
@@ -447,6 +451,7 @@
 				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
 				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
 				BB97AEB53F48527330ACC310 /* NotesPanel.swift in Sources */,
+				C27000000000000000000002 /* PanelSession.swift in Sources */,
 				BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */,
 				BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */,
 				BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */,
@@ -491,6 +496,7 @@
 				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
 				BD0000000000000000000008 /* PanelContent.swift in Sources */,
 				BD0000000000000000000009 /* NotesPanel.swift in Sources */,
+				C27000000000000000000003 /* PanelSession.swift in Sources */,
 				BD000000000000000000000A /* SearchPane.swift in Sources */,
 				BD000000000000000000000B /* FormatBar.swift in Sources */,
 				BD000000000000000000000C /* NotesModel.swift in Sources */,
