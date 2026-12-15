@@ -88,6 +88,72 @@ import Testing
         #expect(try store.activeNotes().map(\.body) == ["now"])
     }
 
+    @Test func searchShowsEditsTypedBeforeItOpened() {
+        model.setBody("unsaved apple")
+        model.startSearch()
+        model.query = "apple"
+        #expect(model.results.map(\.body) == ["unsaved apple"])
+    }
+
+    @Test func typingASearchQueryReusesTheNotesReadWhenSearchOpened() throws {
+        write("apple pie")
+        model.startSearch()
+        _ = try store.create(body: "apple tart")
+        model.query = "apple"
+        #expect(model.results.map(\.body) == ["apple pie"])
+    }
+
+    @Test func openingARecentlyDeletedResultRestoresAndShowsIt() throws {
+        write("keep")
+        model.newNote()
+        write("bring back")
+        let deleted = try #require(model.currentID)
+        model.deleteCurrent()
+
+        model.startSearch()
+        model.filter = .deleted
+        model.query = " back "
+        #expect(model.results.map(\.id) == [deleted])
+        model.openHighlighted()
+
+        #expect(model.currentID == deleted)
+        #expect(model.current?.body == "bring back")
+        #expect(!model.isSearching)
+        #expect(try store.deletedNotes().isEmpty)
+        #expect(model.positionLabel == "2 / 2")
+    }
+
+    @Test func deletingTheCurrentNoteShowsTheNextNewerNote() {
+        write("one")
+        model.newNote()
+        write("two")
+        model.newNote()
+        write("three")
+        model.previousNote()
+
+        model.deleteCurrent()
+        #expect(model.current?.body == "three")
+        #expect(model.positionLabel == "2 / 2")
+    }
+
+    @Test func deletingTheNewestNoteShowsTheOneBeforeIt() {
+        write("one")
+        model.newNote()
+        write("two")
+
+        model.deleteCurrent()
+        #expect(model.current?.body == "one")
+        #expect(model.positionLabel == "1 / 1")
+    }
+
+    @Test func deletingTheOnlyNoteShowsANewNote() throws {
+        write("only")
+        model.deleteCurrent()
+        #expect(model.current?.body == "")
+        #expect(model.positionLabel == "1 / 1")
+        #expect(try store.deletedNotes().map(\.body) == ["only"])
+    }
+
     @Test func loadShowsTheLastViewedNote() throws {
         let store = try emptyStore()
         let older = try store.create(body: "older")
@@ -144,5 +210,54 @@ import Testing
         #expect(fresh.current?.body == "my old note")
         #expect(fresh.positionLabel == "1 / 1")
         #expect(legacy.text == nil)
+    }
+
+    // MARK: Blank notes
+
+    @Test func deletingABlankNoteDiscardsItAndShowsTheNearestNote() throws {
+        write("first")
+        model.newNote()
+        write("second")
+        model.newNote()
+        write("  \n ")
+        model.deleteCurrent()
+        #expect(model.current?.body == "second")
+        #expect(model.positionLabel == "2 / 2")
+        #expect(try store.deletedNotes().isEmpty)
+    }
+
+    @Test func deletingTheOnlyNoteWhenBlankShowsANewNote() throws {
+        let blank = try #require(model.currentID)
+        model.deleteCurrent()
+        #expect(model.currentID != nil)
+        #expect(model.currentID != blank)
+        #expect(model.current?.body == "")
+        #expect(model.positionLabel == "1 / 1")
+        #expect(try store.deletedNotes().isEmpty)
+    }
+
+    @Test func deletingANonBlankNoteMovesItToRecentlyDeleted() throws {
+        write("keep me")
+        model.deleteCurrent()
+        #expect(try store.deletedNotes().map(\.body) == ["keep me"])
+        #expect(model.current?.body == "")
+    }
+
+    @Test func newNoteOnABlankNoteStaysOnIt() {
+        write("first")
+        model.newNote()
+        let blank = model.currentID
+        model.newNote()
+        #expect(model.currentID == blank)
+        #expect(model.positionLabel == "2 / 2")
+    }
+
+    @Test func movingAwayFromABlankNoteDiscardsIt() throws {
+        write("first")
+        model.newNote()
+        model.previousNote()
+        #expect(model.current?.body == "first")
+        #expect(model.positionLabel == "1 / 1")
+        #expect(try store.deletedNotes().isEmpty)
     }
 }

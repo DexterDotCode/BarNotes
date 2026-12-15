@@ -14,18 +14,9 @@ final class MarkdownTextView: NSTextView {
     /// Replaces only the part of the text that changed, so undo steps stay small and the
     /// scroll position holds.
     func apply(_ edit: TextEdit) {
-        let old = string as NSString
-        let new = edit.text as NSString
-        var prefix = 0
-        let limit = min(old.length, new.length)
-        while prefix < limit, old.character(at: prefix) == new.character(at: prefix) { prefix += 1 }
-        var suffix = 0
-        while suffix < limit - prefix, old.character(at: old.length - 1 - suffix) == new.character(at: new.length - 1 - suffix) { suffix += 1 }
-
-        let oldRange = NSRange(location: prefix, length: old.length - prefix - suffix)
-        let replacement = new.substring(with: NSRange(location: prefix, length: new.length - prefix - suffix))
-        if oldRange.length > 0 || !replacement.isEmpty, shouldChangeText(in: oldRange, replacementString: replacement) {
-            textStorage?.replaceCharacters(in: oldRange, with: replacement)
+        if let change = MarkdownEditing.minimalReplacement(from: string, to: edit.text),
+           shouldChangeText(in: change.range, replacementString: change.text) {
+            textStorage?.replaceCharacters(in: change.range, with: change.text)
             didChangeText()
         }
         setSelectedRange(edit.selection)
@@ -85,19 +76,7 @@ final class MarkdownTextView: NSTextView {
     /// Typing `[] ` at the start of a line becomes a task item.
     override func insertText(_ string: Any, replacementRange: NSRange) {
         super.insertText(string, replacementRange: replacementRange)
-        guard (string as? String) == " " else { return }
-        let ns = self.string as NSString
-        let caret = selectedRange().location
-        let line = ns.lineRange(for: NSRange(location: caret, length: 0))
-        let text = ns.substring(with: NSRange(location: line.location, length: caret - line.location))
-        if text.trimmingCharacters(in: .whitespaces) == "[]" {
-            let indent = text.prefix(while: { $0 == " " }).count
-            let range = NSRange(location: line.location + indent, length: caret - line.location - indent)
-            if shouldChangeText(in: range, replacementString: "- [ ] ") {
-                textStorage?.replaceCharacters(in: range, with: "- [ ] ")
-                didChangeText()
-            }
-        }
+        if (string as? String) == " ", let edit = MarkdownEditing.autoConvertTask(currentEdit) { apply(edit) }
     }
 
     override func paste(_ sender: Any?) {
@@ -109,12 +88,9 @@ final class MarkdownTextView: NSTextView {
     /// A click on a task's `[ ]` or `[x]` toggles it instead of placing the caret.
     override func mouseDown(with event: NSEvent) {
         let index = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
-        let ns = string as NSString
-        let lineRange = ns.lineRange(for: NSRange(location: min(index, ns.length), length: 0))
-        let line = MarkdownLine(ns.substring(with: lineRange).trimmingCharacters(in: .newlines))
-        let box = lineRange.location + line.indent + 2   // the `[` of `- [ ]`
-        if case .task = line.block, (box...box + 3).contains(index),
-           let toggled = MarkdownEditing.toggleTask(TextEdit(text: string, selection: NSRange(location: lineRange.location, length: 0))) {
+        let click = TextEdit(text: string, selection: NSRange(location: min(index, (string as NSString).length), length: 0))
+        if let box = MarkdownEditing.checkboxRange(click), (box.location...NSMaxRange(box)).contains(index),
+           let toggled = MarkdownEditing.toggleTask(click) {
             apply(TextEdit(text: toggled.text, selection: selectedRange()))
             return
         }
@@ -122,12 +98,6 @@ final class MarkdownTextView: NSTextView {
     }
 
     private func openLinkAtCaret() {
-        let caret = selectedRange().location
-        let ns = string as NSString
-        let line = ns.lineRange(for: NSRange(location: caret, length: 0))
-        let matches = MarkdownStyler.linkDetector.matches(in: string, range: line)
-        if let url = matches.first(where: { NSLocationInRange(caret, $0.range) || caret == NSMaxRange($0.range) })?.url {
-            NSWorkspace.shared.open(url)
-        }
+        if let url = MarkdownEditing.link(at: currentEdit) { NSWorkspace.shared.open(url) }
     }
 }
