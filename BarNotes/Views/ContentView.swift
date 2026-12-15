@@ -130,6 +130,8 @@ private final class IdleTimer {
 	private let timeout: Duration
 	private var deadline = ContinuousClock.now
 	private var waiting: Task<Void, Never>?
+	/// The closure from the latest poke. It runs once the timer goes idle.
+	private var onIdle: (@MainActor () -> Void)?
 	
 	init(timeout: Duration) {
 		self.timeout = timeout
@@ -137,13 +139,14 @@ private final class IdleTimer {
 	
 	func poke(onIdle: @escaping @MainActor () -> Void) {
 		deadline = .now + timeout
+		self.onIdle = onIdle
 		guard waiting == nil else { return }
 		waiting = Task {
 			while ContinuousClock.now < deadline {
 				try? await Task.sleep(until: deadline, clock: .continuous)
 			}
 			waiting = nil
-			onIdle()
+			self.onIdle?()
 		}
 	}
 }
