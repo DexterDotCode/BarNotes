@@ -104,18 +104,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel?.orderOut(nil)
     }
 
-    /// The saved size, placed under the menu bar icon and kept on screen.
+    /// The saved size, placed under the menu bar icon and kept on screen. The saved size
+    /// is left as it is when the Panel has to shrink to fit.
     private func frameBelowStatusItem() -> NSRect {
         let size = preferences.panelSize
-
         guard let button = statusItem?.button, let window = button.window else {
             return NSRect(origin: .zero, size: size)
         }
         let icon = window.convertToScreen(button.convert(button.bounds, to: nil))
         let visible = (window.screen ?? NSScreen.main)?.visibleFrame ?? icon
-        let x = min(max(icon.midX - size.width / 2, visible.minX + 4), visible.maxX - size.width - 4)
-        let y = max(icon.minY - size.height - 4, visible.minY + 4)
-        return NSRect(x: x, y: y, width: size.width, height: size.height)
+        return PanelPlacement.frame(icon: icon, visibleFrame: visible, size: size)
     }
 
     private func saveSize() {
