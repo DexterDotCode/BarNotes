@@ -11,12 +11,9 @@ import SwiftUI
 
 struct ContentView: View {
 	@Environment(Preferences.self) private var preferences
-	@AppStorage("fontDesign") var fontDesign: FontDesign = .system
-	@AppStorage("bgColor") var theme: ThemeColors = .blue
 	
-	@Bindable var model: NotesModel
+	let model: NotesModel
 	@State private var editor = EditorController()
-	@AppStorage("settingsTab") private var settingsTab: SettingsTab = .basic
 	@Environment(\.openSettings) private var openSettings
 	@State private var toolbarsVisible = true
 	@State private var idleTimer = IdleTimer(timeout: .seconds(2.5))
@@ -32,8 +29,8 @@ struct ContentView: View {
 				FormatBar(controller: editor)
 					.toolbarFade(visible: showToolbars)
 				MarkdownEditor(text: Binding(get: { model.currentBody }, set: { model.setBody($0) }),
-							   fontSize: preferences.fontSize, fontDesign: fontDesign,
-							   textColor: theme.fontColor,
+							   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
+							   textColor: preferences.theme.fontColor,
 							   controller: editor,
 							   onFontSizeStep: preferences.stepFontSize(by:),
 							   focusRequest: model.focusRequest)
@@ -43,8 +40,8 @@ struct ContentView: View {
 				.toolbarFade(visible: showToolbars)
 		}
 		.padding()
-		.tint(theme.fontColor)
-		.background(theme.bgColor)
+		.tint(preferences.theme.fontColor)
+		.background(preferences.theme.bgColor)
 		.onContinuousHover { phase in
 			if case .active = phase { revealToolbars() }
 		}
@@ -118,7 +115,7 @@ struct ContentView: View {
 	
 	/// Opens the Settings window on the given tab and brings it in front of the panel.
 	private func showSettings(_ tab: SettingsTab) {
-		settingsTab = tab
+		preferences.settingsTab = tab
 		openSettings()
 		NSApp.activate()
 		// The panel floats above normal windows, so a pinned panel would hide Settings.

@@ -22,6 +22,16 @@ enum FontDesign: String, CaseIterable, Identifiable {
 		}
 	}
 	
+	/// The matching system font design for the editor, or nil for the default design.
+	var systemDesign: NSFontDescriptor.SystemDesign? {
+		switch self {
+			case .system: nil
+			case .monospace: .monospaced
+			case .rounded: .rounded
+			case .serif: .serif
+		}
+	}
+	
 	var description: String {
 		switch self {
 			case .system: "San Francisco"
