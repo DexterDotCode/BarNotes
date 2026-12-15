@@ -38,6 +38,11 @@ struct NoteContent: Identifiable, Equatable, Sendable {
         body.split(whereSeparator: \.isWhitespace).count
     }
 
+    /// "1 word", "2 words": the footer's word count, inflected for the number.
+    static func wordCountLabel(_ count: Int) -> String {
+        String(AttributedString(localized: "^[\(count) word](inflect: true)").characters)
+    }
+
     /// The text after the title, on one line.
     var snippet: String {
         lines.dropFirst().joined(separator: " ")
