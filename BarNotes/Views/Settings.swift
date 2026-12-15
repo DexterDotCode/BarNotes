@@ -171,9 +171,10 @@ struct CreditsView: View {
 }
 
 /// The keys the app responds to, for the read-only list in Settings. Every row comes
-/// from the Command table except indent and outdent, which are text view bindings.
+/// from the Command table except Esc, which the Panel handles, and indent and outdent,
+/// which are text view bindings.
 enum ShortcutList {
 	static let items: [(action: String, keys: String)] =
 		Command.allCases.map { ($0.label, $0.displayString) }
-		+ [("Indent / outdent", "Tab  ⇧Tab")]
+		+ [("Leave search / close window", "Esc"), ("Indent / outdent", "Tab  ⇧Tab")]
 }

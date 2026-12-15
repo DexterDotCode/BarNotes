@@ -107,8 +107,11 @@ import Testing
         #expect(Command.matching(dvorakB, in: .panel) == nil)
     }
 
-    @Test func escapeLeavesSearchOrClosesFromThePanel() {
-        #expect(Command.matching(characters: "\u{1b}", modifiers: [], in: .panel) == .dismiss)
+    /// Esc is not a user-assignable shortcut. The Panel adapter handles it, so it can
+    /// leave the key to an input method that is composing.
+    @Test func escapeIsNotACommand() {
+        #expect(Command.matching(characters: "\u{1b}", modifiers: [], in: .panel) == nil)
+        #expect(Command.matching(characters: "\u{1b}", modifiers: [], in: .editor) == nil)
     }
 
     @Test(arguments: [
@@ -119,7 +122,6 @@ import Testing
         (.delete, "⌘D"),
         (.pin, "⌘P"),
         (.close, "⌘W"),
-        (.dismiss, "Esc"),
         (.bold, "⌘B"),
         (.heading1, "⌥⌘1"),
         (.numberedList, "⇧⌘7"),
@@ -138,9 +140,11 @@ import Testing
         #expect(ShortcutList.items.contains { $0.action == command.label && $0.keys == command.displayString })
     }
 
-    /// Only indent and outdent are written by hand: Tab is a text view binding, not a command.
+    /// Only Esc and indent / outdent are written by hand: they are handled by the Panel
+    /// and the text view, not by commands.
     @Test func settingsListHasNoOtherHandWrittenRows() {
-        #expect(ShortcutList.items.count == Command.allCases.count + 1)
+        #expect(ShortcutList.items.count == Command.allCases.count + 2)
+        #expect(ShortcutList.items.contains { $0.keys == "Esc" })
         #expect(ShortcutList.items.contains { $0.keys == "Tab  ⇧Tab" })
     }
 }
