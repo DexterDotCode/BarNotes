@@ -10,17 +10,23 @@
 
 **Recently Deleted**: Filter in the search pane showing soft-deleted notes. They can be restored and are purged after 30 days.
 
-**Blank note**: A note with no text. It is discarded when the user moves away from it.
+**Blank note**: A note with no visible text (empty or only whitespace). It is discarded, never kept in Recently Deleted: when the user moves away from it, and when the user deletes it.
 
 **Panel**: The resizable window shown under the menu bar icon (`NSPanel` opened from an `NSStatusItem`). It remembers its size.
 
 **Pin**: Keeps the panel open when it loses focus. Not restored on the next open.
 
+**Panel session**: The open, close and pin policy for the Panel. Opening starts unpinned, out of search, with the cursor in the note. Closing saves pending edits. Losing focus closes the Panel unless it is pinned, and a click on the menu bar icon right after that close is ignored. While pinned, other windows such as Settings float in front of it.
+
 **Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note.
+
+**Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
 
 **Format bar**: The slim bar above the editor with heading, bold, italic and list buttons.
 
 **Settings window**: A separate window with four tabs: Tip Jar, Basic Settings, Keyboard Shortcuts, Credits.
+
+**Preferences**: The owner of all stored user settings, their defaults and ranges. Font size, for example, defaults to 13 points and stays within 9 to 32.
 
 **NoteStore**: Test seam owning the note lifecycle: create, edit, soft delete, restore, purge, ordering, search, encryption and legacy migration.
 

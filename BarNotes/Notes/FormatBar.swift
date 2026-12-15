@@ -1,17 +1,19 @@
 import SwiftUI
 
-/// The slim row of formatting buttons above the editor.
+/// The slim row of formatting buttons above the editor. Each button performs the same
+/// Command as its keyboard shortcut.
 struct FormatBar: View {
     let controller: EditorController
+
+    private static let headings: [Command] = [.heading1, .heading2, .heading3, .body]
 
     var body: some View {
         HStack(spacing: 4) {
             Menu {
-                Button("Heading 1") { controller.setHeading(1) }
-                Button("Heading 2") { controller.setHeading(2) }
-                Button("Heading 3") { controller.setHeading(3) }
-                Divider()
-                Button("Body") { controller.setHeading(0) }
+                ForEach(Self.headings, id: \.self) { command in
+                    if command == .body { Divider() }
+                    Button(command.label) { controller.perform(command) }
+                }
             } label: {
                 Image(systemName: "textformat.size")
             }
@@ -19,21 +21,21 @@ struct FormatBar: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel("Heading")
-            .help("Heading")
+            .help("Heading (\(Self.headings.map(\.displayString).joined(separator: " ")))")
 
-            button("bold", label: "Bold") { controller.toggleBold() }
-            button("italic", label: "Italic") { controller.toggleItalic() }
-            button("list.bullet", label: "Bulleted list") { controller.toggleList(.bullet) }
-            button("list.number", label: "Numbered list") { controller.toggleList(.numbered) }
-            button("checklist", label: "Task list") { controller.toggleList(.task) }
+            button("bold", .bold)
+            button("italic", .italic)
+            button("list.bullet", .bulletedList)
+            button("list.number", .numberedList)
+            button("checklist", .taskList)
             Spacer()
         }
     }
 
-    private func button(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol) }
+    private func button(_ symbol: String, _ command: Command) -> some View {
+        Button { controller.perform(command) } label: { Image(systemName: symbol) }
             .buttonStyle(.accessoryBar)
-            .accessibilityLabel(label)
-            .help(label)
+            .accessibilityLabel(command.label)
+            .help("\(command.label) (\(command.displayString))")
     }
 }

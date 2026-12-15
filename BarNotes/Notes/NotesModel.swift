@@ -8,7 +8,7 @@ import OSLog
 @MainActor
 @Observable
 final class NotesModel {
-    enum Filter: Hashable { case notes, deleted }
+    typealias Filter = NoteStore.SearchFilter
 
     private(set) var notes: [NoteContent] = []
     private(set) var currentID: UUID?
@@ -20,22 +20,31 @@ final class NotesModel {
     private(set) var results: [NoteContent] = []
     var highlighted = 0
 
-    var isPinned = false
     /// Bumped to ask the editor to take keyboard focus.
     private(set) var focusRequest = 0
 
     @ObservationIgnored private let store: NoteStore
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let legacyNotes: (any LegacyNoteSource)?
+    @ObservationIgnored private let saveDelay: Duration
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     @ObservationIgnored private var dirty = false
+    /// Notes decrypted when the search pane opened, so typing does not decrypt them again.
+    @ObservationIgnored private var searchSession: NoteStore.SearchSession?
     @ObservationIgnored private var observers: [any NSObjectProtocol] = []
 
     private static let lastViewedKey = "lastViewedNoteID"
-    private static let saveDelay: Duration = .seconds(1)
 
-    init(store: NoteStore, defaults: UserDefaults = .standard) {
+    /// - Parameters:
+    ///   - legacyNotes: Where the single note of earlier versions lives, imported by
+    ///     `performStartupMaintenance()`. Only the live app passes the Keychain here.
+    ///   - saveDelay: How long after the last edit the note is saved.
+    init(store: NoteStore, defaults: UserDefaults = .standard,
+         legacyNotes: (any LegacyNoteSource)? = nil, saveDelay: Duration = .seconds(1)) {
         self.store = store
         self.defaults = defaults
+        self.legacyNotes = legacyNotes
+        self.saveDelay = saveDelay
         for name in [NSApplication.didResignActiveNotification, NSApplication.willTerminateNotification] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.flush() }
@@ -43,10 +52,12 @@ final class NotesModel {
         }
     }
 
-    /// Opens the real store: SwiftData container plus the Keychain key.
+    /// Opens the real store: SwiftData container plus the Keychain key. This is the only
+    /// place that names the real Keychain legacy note.
     static func live() throws -> NotesModel {
         let store = NoteStore(container: try NoteStore.makeContainer(), key: try NoteKeychain.encryptionKey())
-        let model = NotesModel(store: store)
+        let model = NotesModel(store: store, legacyNotes: NoteKeychain.LegacyNote())
+        model.performStartupMaintenance()
         model.load()
         return model
     }
@@ -64,13 +75,19 @@ final class NotesModel {
 
     // MARK: Loading
 
-    func load() {
+    /// Imports the legacy note, if a source was given, and purges expired Recently
+    /// Deleted notes. Run once at launch, before `load()`.
+    func performStartupMaintenance() {
         do {
-            try store.migrateLegacyNote(from: NoteKeychain.LegacyNote())
+            if let legacyNotes { try store.migrateLegacyNote(from: legacyNotes) }
             try store.purgeExpired()
         } catch {
             Logger.dataOperations.error("Startup maintenance failed: \(error.localizedDescription)")
         }
+    }
+
+    /// Picks the note to show: the last-viewed note, else the newest by number, else a new note.
+    func load() {
         reload()
         let last = defaults.string(forKey: Self.lastViewedKey).flatMap(UUID.init(uuidString:))
         if let id = notes.first(where: { $0.id == last })?.id ?? notes.last?.id {
@@ -80,9 +97,8 @@ final class NotesModel {
         }
     }
 
-    /// The window opened: back to the editor, unpinned, with the cursor in the note.
+    /// The window opened: back to the editor, with the cursor in the note.
     func panelDidOpen() {
-        isPinned = false
         isSearching = false
         focusRequest += 1
     }
@@ -94,8 +110,8 @@ final class NotesModel {
         currentBody = text
         dirty = true
         pendingSave?.cancel()
-        pendingSave = Task { [weak self] in
-            try? await Task.sleep(for: Self.saveDelay)
+        pendingSave = Task { [weak self, saveDelay] in
+            try? await Task.sleep(for: saveDelay)
             guard !Task.isCancelled else { return }
             self?.flush()
         }
@@ -119,7 +135,7 @@ final class NotesModel {
 
     func newNote() {
         flush()
-        if let current, current.body.allSatisfy(\.isWhitespace) {
+        if let current, current.isBlank {
             leaveSearch()
             return
         }
@@ -172,6 +188,10 @@ final class NotesModel {
     func startSearch() {
         flush()
         isSearching = true
+        do { searchSession = try store.searchSession() } catch {
+            searchSession = nil
+            Logger.dataOperations.error("Search failed: \(error.localizedDescription)")
+        }
         filter = .notes
         query = ""
         refreshResults()
@@ -179,6 +199,7 @@ final class NotesModel {
 
     func leaveSearch() {
         isSearching = false
+        searchSession = nil
         focusRequest += 1
     }
 
@@ -199,6 +220,7 @@ final class NotesModel {
         do {
             try store.restore(id: id)
             reload()
+            if searchSession != nil { searchSession = try? store.searchSession() }
             refreshResults()
         } catch {
             Logger.dataOperations.error("Restore failed: \(error.localizedDescription)")
@@ -216,24 +238,11 @@ final class NotesModel {
     }
 
     private func reload() {
-        // Oldest first by creation, so a note keeps its number when edited or when new notes are added.
-        // The search pane keeps the store's newest-edit-first order.
-        notes = ((try? store.activeNotes()) ?? notes).sorted {
-            ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString)
-        }
+        notes = (try? store.notesByNumber()) ?? notes
     }
 
     private func refreshResults() {
-        do {
-            switch filter {
-            case .notes: results = try store.search(query)
-            case .deleted:
-                let deleted = try store.deletedNotes()
-                results = query.isEmpty ? deleted : deleted.filter { $0.body.localizedStandardContains(query) }
-            }
-        } catch {
-            results = []
-        }
+        results = searchSession?.search(query, in: filter) ?? []
         highlighted = 0
     }
 }

@@ -5,15 +5,19 @@ import SwiftUI
 struct PanelContent: View {
     let model: NotesModel?
     let errorMessage: String?
+    let session: PanelSession
     let appState: AppState
     let tipsStore: TipsStore
+    let preferences: Preferences
 
     var body: some View {
         Group {
             if let model {
                 ContentView(model: model)
+                    .environment(session)
                     .environment(appState)
                     .environment(tipsStore)
+                    .environment(preferences)
             } else {
                 Text(errorMessage ?? "Opening notes…")
                     .padding()

@@ -35,10 +35,12 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
 /// Content of the app's Settings window.
 struct SettingsView: View {
-	@AppStorage("settingsTab") private var selection: SettingsTab = .basic
+	@Environment(Preferences.self) private var preferences
 	
 	var body: some View {
-		TabView(selection: $selection) {
+		@Bindable var preferences = preferences
+		
+		TabView(selection: $preferences.settingsTab) {
 			ForEach(SettingsTab.allCases) { tab in
 				Group {
 					switch tab {
@@ -60,41 +62,39 @@ struct BasicSettingsView: View {
 	@Environment(AppState.self) var appState
 	@Environment(\.appearsActive) private var appearsActive
 	
-	@AppStorage("fontSize") private var fontSize = 13.0
-	@AppStorage("fontDesign") private var fontDesign: FontDesign = .system
-	@AppStorage("bgColor") private var theme: ThemeColors = .blue
-	@AppStorage("menubarIcon") private var menubarIcon: MenuBarIcon = .pencil
+	@Environment(Preferences.self) private var preferences
 	
 	var body: some View {
 		@Bindable var appState = appState
+		@Bindable var preferences = preferences
 		
 		Form {
 			LabeledContent("Font Size") {
 				ControlGroup {
 					Button("Decrease font size", systemImage: "minus") {
-						withAnimation(.spring) { fontSize -= 1 }
+						preferences.stepFontSize(by: -1)
 					}
 					
 					Button("Increase font size", systemImage: "plus") {
-						withAnimation(.spring) { fontSize += 1 }
+						preferences.stepFontSize(by: 1)
 					}
 				}
 				.fixedSize()
 			}
 			
-			Picker("Note Font", selection: $fontDesign) {
+			Picker("Note Font", selection: $preferences.fontDesign) {
 				ForEach(FontDesign.allCases) { font in
 					Text(font.description)
 				}
 			}
 			
-			Picker("Background Color", selection: $theme) {
+			Picker("Background Color", selection: $preferences.theme) {
 				ForEach(ThemeColors.allCases) { bgColor in
 					Text(bgColor.bgColorLabel)
 				}
 			}
 			
-			Picker("Menu Bar Icon", selection: $menubarIcon) {
+			Picker("Menu Bar Icon", selection: $preferences.menuBarIcon) {
 				ForEach(MenuBarIcon.allCases) { menubarIcon in
 					Image(systemName: menubarIcon.icon)
 				}
@@ -170,23 +170,11 @@ struct CreditsView: View {
 	}
 }
 
-/// The keys the app responds to, for the read-only list in Settings.
+/// The keys the app responds to, for the read-only list in Settings. Every row comes
+/// from the Command table except Esc, which the Panel handles, and indent and outdent,
+/// which are text view bindings.
 enum ShortcutList {
-	static let items: [(action: String, keys: String)] = [
-		("New note", "⌘N"),
-		("Previous / next note", "⌘[  ⌘]"),
-		("Search notes", "⌘F"),
-		("Delete note", "⌘D"),
-		("Pin window", "⌘P"),
-		("Close window", "⌘W  Esc"),
-		("Bold / italic", "⌘B  ⌘I"),
-		("Heading 1–3 / body", "⌘⌥1 2 3 0"),
-		("Bulleted list", "⌘⇧8"),
-		("Numbered list", "⌘⇧7"),
-		("Task list", "⌘⇧9"),
-		("Indent / outdent", "Tab  ⇧Tab"),
-		("Move line", "⌥↑  ⌥↓"),
-		("Text size", "⌘+  ⌘-"),
-		("Open link", "⌘Return"),
-	]
+	static let items: [(action: String, keys: String)] =
+		Command.allCases.map { ($0.label, $0.displayString) }
+		+ [("Leave search / close window", "Esc"), ("Indent / outdent", "Tab  ⇧Tab")]
 }

@@ -57,6 +57,25 @@ import Testing
         #expect(try store.activeNotes().map(\.body) == ["first, edited", "second"])
     }
 
+    @Test func notesByNumberAreOldestCreatedFirstAndIgnoreEdits() throws {
+        let first = try store.create(body: "first")
+        clock.advance(seconds: 10)
+        let second = try store.create(body: "second")
+        clock.advance(seconds: 10)
+        try store.update(id: first.id, body: "first, edited")
+        let gone = try store.create(body: "gone")
+        try store.delete(id: gone.id)
+
+        #expect(try store.notesByNumber().map(\.id) == [first.id, second.id])
+    }
+
+    @Test func notesCreatedAtTheSameMomentAreNumberedById() throws {
+        let a = try store.create(body: "a")
+        let b = try store.create(body: "b")
+        let expected = [a, b].sorted { $0.id.uuidString < $1.id.uuidString }.map(\.id)
+        #expect(try store.notesByNumber().map(\.id) == expected)
+    }
+
     @Test func deleteHidesAndRestoreReturns() throws {
         let note = try store.create(body: "oops")
         try store.delete(id: note.id)
@@ -86,8 +105,58 @@ import Testing
         let gone = try store.create(body: "apple pie recipe")
         try store.delete(id: gone.id)
 
-        #expect(try store.search("APPLE").map(\.body) == ["Grocery list: apples"])
-        #expect(try store.search("zzz").isEmpty)
+        #expect(try store.search("APPLE", in: .notes).map(\.body) == ["Grocery list: apples"])
+        #expect(try store.search("zzz", in: .notes).isEmpty)
+    }
+
+    @Test func searchingNotesListsNewestEditedFirst() throws {
+        let older = try store.create(body: "apple one")
+        clock.advance(seconds: 10)
+        let newer = try store.create(body: "apple two")
+        clock.advance(seconds: 10)
+        _ = try store.create(body: "pear")
+        #expect(try store.search("apple", in: .notes).map(\.id) == [newer.id, older.id])
+
+        clock.advance(seconds: 10)
+        try store.update(id: older.id, body: "apple one, edited")
+        #expect(try store.search("apple", in: .notes).map(\.id) == [older.id, newer.id])
+    }
+
+    @Test func searchingRecentlyDeletedListsMostRecentlyDeletedFirstAndSkipsActive() throws {
+        let deletedFirst = try store.create(body: "apple one")
+        let deletedLast = try store.create(body: "apple two")
+        _ = try store.create(body: "apple active")
+        try store.delete(id: deletedFirst.id)
+        clock.advance(seconds: 10)
+        try store.delete(id: deletedLast.id)
+
+        #expect(try store.search("apple", in: .deleted).map(\.id) == [deletedLast.id, deletedFirst.id])
+    }
+
+    @Test(arguments: [NoteStore.SearchFilter.notes, .deleted])
+    func searchIgnoresSurroundingSpaces(filter: NoteStore.SearchFilter) throws {
+        let apple = try store.create(body: "apple pie")
+        let pear = try store.create(body: "pear tart")
+        if filter == .deleted {
+            try store.delete(id: apple.id)
+            try store.delete(id: pear.id)
+        }
+        #expect(try store.search("  apple \n", in: filter).map(\.id) == [apple.id])
+        #expect(try Set(store.search("   ", in: filter).map(\.id)) == [apple.id, pear.id])
+    }
+
+    @Test func searchSessionReadsNotesOnceWhenOpened() throws {
+        let kept = try store.create(body: "apple pie")
+        let gone = try store.create(body: "apple tart")
+        try store.delete(id: gone.id)
+        let session = try store.searchSession()
+
+        try store.update(id: kept.id, body: "pear pie")
+        _ = try store.create(body: "apple crumble")
+
+        #expect(session.search(" apple ", in: .notes).map(\.body) == ["apple pie"])
+        #expect(session.search("apple", in: .deleted).map(\.id) == [gone.id])
+        #expect(try store.searchSession().search("apple", in: .notes).map(\.body) == ["apple crumble"])
     }
 
     @Test func blankNotesAreDiscarded() throws {
@@ -100,6 +169,20 @@ import Testing
         #expect(try !store.discardIfBlank(id: real.id))
         #expect(try store.activeNotes().map(\.id) == [real.id])
         #expect(try store.deletedNotes().isEmpty)
+    }
+
+    @Test(arguments: [("", true), ("  \n\t ", true), ("hi", false), ("  - ", false)])
+    func blankRule(body: String, isBlank: Bool) {
+        #expect(NoteContent.isBlank(body) == isBlank)
+    }
+
+    @Test func deletingABlankNoteDiscardsItInsteadOfKeepingIt() throws {
+        let blank = try store.create(body: " \n")
+        let real = try store.create(body: "hi")
+        try store.delete(id: blank.id)
+        try store.delete(id: real.id)
+        #expect(try store.activeNotes().isEmpty)
+        #expect(try store.deletedNotes().map(\.id) == [real.id])
     }
 
     @Test func migrationImportsLegacyNoteOnce() throws {
@@ -130,7 +213,11 @@ import Testing
     /// in-memory store tolerates.
     @Test func purgeWorksOnAnOnDiskStore() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "notes-\(UUID().uuidString).store")
-        defer { try? FileManager.default.removeItem(at: url) }
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(filePath: url.path + suffix))
+            }
+        }
         let container = try ModelContainer(for: Note.self, configurations: ModelConfiguration(url: url))
         var now = Date(timeIntervalSince1970: 1_700_000_000)
         let store = NoteStore(container: container, key: SymmetricKey(size: .bits256), now: { now })

@@ -13,9 +13,10 @@ enum FontDesign: String, CaseIterable, Identifiable {
 	
 	var id: Self { self }
 	
-	var design: Font.Design {
+	/// The matching system font design for the editor, or nil for the default design.
+	var systemDesign: NSFontDescriptor.SystemDesign? {
 		switch self {
-			case .system: .default
+			case .system: nil
 			case .monospace: .monospaced
 			case .rounded: .rounded
 			case .serif: .serif

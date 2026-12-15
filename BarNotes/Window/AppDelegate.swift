@@ -5,23 +5,24 @@ import SwiftUI
 
 extension KeyboardShortcuts.Name {
     /// ⌥⌘B by default. Not ⌥A: that types a character in many apps.
-    static let toggleBarNotes = Self("toggleBarNotes", default: .init(.b, modifiers: [.option, .command]))
+    static let toggleBarNotes = Self("toggleBarNotes", initial: .init(.b, modifiers: [.option, .command]))
 }
 
-/// Owns the menu bar icon, the panel and the global hotkey.
+/// Owns the menu bar icon and the global hotkey, and wires the Panel window to its
+/// `PanelSession`, which decides when it opens and closes.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let appState = AppState()
     let tipsStore = TipsStore()
+    let preferences = Preferences()
     private var model: NotesModel?
     private var startupError: String?
 
     private var statusItem: NSStatusItem?
     private var panel: NotesPanel?
-    private var lastFocusLossClose = Date.distantPast
-
-    private static let widthKey = "panelWidth"
-    private static let heightKey = "panelHeight"
+    private var session: PanelSession?
+    /// The Settings scene's window, reported by `WindowReader` once Settings opens.
+    weak var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test bundle runs inside the app. Keep tests away from the user's real
@@ -36,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         makeStatusItem()
         makePanel()
         KeyboardShortcuts.onKeyUp(for: .toggleBarNotes) { [weak self] in
-            MainActor.assumeIsolated { self?.toggle() }
+            MainActor.assumeIsolated { self?.session?.toggle() }
         }
     }
 
@@ -48,28 +49,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.action = #selector(statusItemClicked)
         statusItem = item
         updateStatusIcon()
-        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateStatusIcon() }
-        }
     }
 
+    /// Shows the chosen menu bar icon, then updates again only when that preference changes.
     private func updateStatusIcon() {
-        let icon = UserDefaults.standard.string(forKey: "menubarIcon").flatMap(MenuBarIcon.init(rawValue:)) ?? .pencil
+        let icon = withObservationTracking {
+            preferences.menuBarIcon
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.updateStatusIcon() }
+        }
         statusItem?.button?.image = NSImage(systemSymbolName: icon.icon, accessibilityDescription: "BarNotes")
     }
 
     @objc private func statusItemClicked() {
-        // Clicking the icon first takes key status from the panel, which closes it.
-        // Without this guard the same click would open it again.
-        guard Date().timeIntervalSince(lastFocusLossClose) > 0.25 else { return }
-        toggle()
+        session?.iconClicked()
     }
 
     // MARK: Panel
 
     private func makePanel() {
         let panel = NotesPanel()
-        let root = PanelContent(model: model, errorMessage: startupError, appState: appState, tipsStore: tipsStore)
+        let session = PanelSession(model: model,
+                                   showWindow: { [weak self] in self?.showPanel() },
+                                   hideWindow: { [weak self] in self?.panel?.orderOut(nil) },
+                                   setSettingsFloating: { [weak self] in self?.setSettingsFloating($0) })
+        self.session = session
+        let root = PanelContent(model: model, errorMessage: startupError, session: session,
+                                appState: appState, tipsStore: tipsStore, preferences: preferences)
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         panel.contentView = NSView.panelBackground(hosting: hosting)
@@ -85,83 +91,113 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         center.addObserver(forName: NSWindow.didEndLiveResizeNotification, object: panel, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.saveSize() }
         }
+        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] note in
+            let window = note.object as? NSWindow
+            MainActor.assumeIsolated { self?.windowBecameKey(window) }
+        }
     }
 
-    func toggle() {
-        if panel?.isVisible == true { hide() } else { show() }
-    }
-
-    private func show() {
+    private func showPanel() {
         guard let panel else { return }
-        model?.panelDidOpen()
         panel.setFrame(frameBelowStatusItem(), display: false)
         NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
     }
 
-    private func hide() {
-        model?.flush()
-        panel?.orderOut(nil)
-    }
-
-    /// The saved size, placed under the menu bar icon and kept on screen.
+    /// The saved size, placed under the menu bar icon and kept on screen. The saved size
+    /// is left as it is when the Panel has to shrink to fit.
     private func frameBelowStatusItem() -> NSRect {
-        let defaults = UserDefaults.standard
-        let width = max(defaults.double(forKey: Self.widthKey), 320)
-        let height = max(defaults.double(forKey: Self.heightKey), 240)
-        let size = NSSize(width: defaults.object(forKey: Self.widthKey) == nil ? 400 : width,
-                          height: defaults.object(forKey: Self.heightKey) == nil ? 350 : height)
-
+        let size = preferences.panelSize
         guard let button = statusItem?.button, let window = button.window else {
             return NSRect(origin: .zero, size: size)
         }
         let icon = window.convertToScreen(button.convert(button.bounds, to: nil))
         let visible = (window.screen ?? NSScreen.main)?.visibleFrame ?? icon
-        let x = min(max(icon.midX - size.width / 2, visible.minX + 4), visible.maxX - size.width - 4)
-        let y = max(icon.minY - size.height - 4, visible.minY + 4)
-        return NSRect(x: x, y: y, width: size.width, height: size.height)
+        return PanelPlacement.frame(icon: icon, visibleFrame: visible, size: size)
     }
 
     private func saveSize() {
         guard let size = panel?.frame.size else { return }
-        UserDefaults.standard.set(size.width, forKey: Self.widthKey)
-        UserDefaults.standard.set(size.height, forKey: Self.heightKey)
+        preferences.panelSize = size
     }
 
-    /// Close on focus loss unless pinned.
+    /// Reports focus loss once the key change has settled, so a Panel that only
+    /// passed key status around and got it back does not count as losing focus.
     private func panelResignedKey() {
         DispatchQueue.main.async { [weak self] in
-            guard let self, let panel, panel.isVisible, model?.isPinned != true else { return }
-            if NSApp.keyWindow === panel { return }
-            lastFocusLossClose = Date()
-            hide()
+            guard let self, NSApp.keyWindow !== panel else { return }
+            session?.focusLost()
         }
+    }
+
+    /// Settings becoming key is reported to the session, which raises it over a pinned
+    /// Panel. Other windows are left alone.
+    private func windowBecameKey(_ window: NSWindow?) {
+        guard let window, window === settingsWindow else { return }
+        session?.settingsBecameKey()
+    }
+
+    private func setSettingsFloating(_ floating: Bool) {
+        guard let settingsWindow else { return }
+        settingsWindow.level = floating ? .floating : .normal
+        if floating { settingsWindow.orderFrontRegardless() }
     }
 
     // MARK: Keys
 
     /// App-wide shortcuts. They are handled here, at the window, so they work whichever
-    /// view has focus.
+    /// view has focus. Commands match by character.
     private func handle(_ event: NSEvent) -> Bool {
-        guard event.type == .keyDown, let model else { return false }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
-
-        if flags.isEmpty, event.keyCode == 53 {   // Esc
+        guard event.type == .keyDown, let model, let session else { return false }
+        if isEscape(event) {
+            // Esc while composing with an input method belongs to the input method.
             if (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
-            if model.isSearching { model.leaveSearch() } else { hide() }
+            if model.isSearching { model.leaveSearch() } else { session.close() }
             return true
         }
-        guard flags == .command else { return false }
-        switch event.keyCode {
-        case 45: model.newNote()          // N
-        case 33: model.previousNote()     // [
-        case 30: model.nextNote()         // ]
-        case 3: model.startSearch()       // F
-        case 2: model.deleteCurrent()     // D
-        case 35: model.isPinned.toggle()  // P
-        case 13: hide()                   // W
+        guard let command = Command.matching(event, in: .panel) else { return false }
+        switch command {
+        case .newNote: model.newNote()
+        case .previousNote: model.previousNote()
+        case .nextNote: model.nextNote()
+        case .search: model.startSearch()
+        case .delete: model.deleteCurrent()
+        case .pin: session.isPinned.toggle()
+        case .close: session.close()
         default: return false
         }
         return true
+    }
+
+    /// Esc with no modifiers. It is not a Command because it is not a user-assignable
+    /// shortcut.
+    private func isEscape(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        return flags.isEmpty && event.charactersIgnoringModifiers == "\u{1b}"
+    }
+}
+
+/// Reports the window a SwiftUI view is in, once it is placed in one. Used to find the
+/// Settings scene's window without relying on its identifier.
+struct WindowReader: NSViewRepresentable {
+    let onWindow: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> NSView { ReportingView(onWindow: onWindow) }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class ReportingView: NSView {
+        let onWindow: (NSWindow) -> Void
+
+        init(onWindow: @escaping (NSWindow) -> Void) {
+            self.onWindow = onWindow
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let window { onWindow(window) }
+        }
     }
 }

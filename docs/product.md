@@ -42,7 +42,17 @@ Antinote (antinote.io) is a one-time-purchase macOS notes app. Adopted: pin, glo
 
 ## Testing
 
-Pure logic is tested with Swift Testing at two seams, `NoteStore` (in-memory SwiftData container and key) and `MarkdownEditing` (table-driven). Glue code (`NSTextView`, `NSPanel`, hotkey, pin) has no automated tests and is checked by hand. The test host must not touch the live store, Keychain or menu bar.
+Pure logic is tested with Swift Testing at these seams:
+
+- `NoteStore`, with an in-memory SwiftData container and key.
+- `MarkdownEditing`, table-driven.
+- `NotesModel`, over an in-memory `NoteStore` and its own `UserDefaults` suite.
+- `Preferences`, over its own `UserDefaults` suite: defaults, ranges and stored keys.
+- `Command`: matching by character, scopes and the Settings shortcut list.
+- `PanelPlacement`: default and minimum sizes and keeping the Panel on screen.
+- `PanelSession`: open, close, pin, focus loss, the icon click debounce and raising Settings over a pinned Panel.
+
+AppKit glue (`NSTextView`, `NSPanel`, the hotkey, window levels) is checked by hand. The test host must not touch the live store, Keychain or menu bar.
 
 Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Return; `⌘B`, `⌘I`, `⌘⌥2`, Tab, `⌥↑`; `[] ` then click the checkbox; `⌘N`, `⌘[`, `⌘]`; `⌘F` with arrows and Return, and Recently Deleted after `⌘D`; resize, close and reopen; `⌘P` then click another app; Settings tabs and hotkey recorder.
 
@@ -52,4 +62,4 @@ The multi-note app, the `⌘[`/`⌘]` direction fix, the Settings window and too
 
 The format bar and footer fade out after 2.5 seconds without mouse movement and return on movement. They stay visible while the search pane is open, and a hidden bar ignores clicks. Menus opened from the footer do not keep it visible, and there is no setting to turn auto-hide off.
 
-Open question: check whether a pinned panel can cover the Settings window.
+A pinned Panel floats above normal windows. When Settings becomes key over it, Settings floats too, and it returns to the normal level once the Panel is unpinned or closed.

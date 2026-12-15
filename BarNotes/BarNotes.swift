@@ -1,6 +1,6 @@
 //
-//  TopNotesApp.swift
-//  TopNotes
+//  BarNotes.swift
+//  BarNotes
 //
 //  Created by Tanish Mittal on 26/03/25.
 //
@@ -18,6 +18,8 @@ struct BarNotes: App {
 			SettingsView()
 				.environment(appDelegate.appState)
 				.environment(appDelegate.tipsStore)
+				.environment(appDelegate.preferences)
+				.background(WindowReader { [appDelegate] in appDelegate.settingsWindow = $0 })
 		}
 	}
 }
