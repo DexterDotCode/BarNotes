@@ -61,10 +61,18 @@ enum TipJarState: Equatable {
 		Task { await retrieveProducts() }
 	}
 	
-	func purchase(_ item: Product) async {
+	/// Buys `item` through `buy`, which the view supplies from SwiftUI's
+	/// `@Environment(\.purchase)`. That action knows the window the view lives in,
+	/// so StoreKit attaches its payment sheet to that window. Calling
+	/// `Product.purchase()` directly leaves StoreKit to guess a window, and on macOS
+	/// it pushes its remote view into the `NSHostingController` view instead.
+	func purchase(
+		_ item: Product,
+		using buy: (Product) async throws -> Product.PurchaseResult
+	) async {
 		state = .purchasing
 		do {
-			let result = try await item.purchase()
+			let result = try await buy(item)
 			await handlePurchase(from: result)
 		} catch {
 			Logger.storeKit.error("Purchase failed: \(error.localizedDescription, privacy: .public)")

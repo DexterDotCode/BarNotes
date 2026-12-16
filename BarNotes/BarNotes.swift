@@ -17,8 +17,8 @@ struct BarNotes: App {
 		SwiftUI.Settings {
 			SettingsView()
 				.environment(appDelegate.appState)
-				.environment(appDelegate.tipsStore)
 				.environment(appDelegate.preferences)
+				.environment(\.openTipJar, OpenTipJarAction { [appDelegate] in appDelegate.showTipJar() })
 				.background(WindowReader { [appDelegate] in appDelegate.settingsWindow = $0 })
 		}
 	}

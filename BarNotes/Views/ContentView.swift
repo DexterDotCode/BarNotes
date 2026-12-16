@@ -17,6 +17,7 @@ struct ContentView: View {
 	let model: NotesModel
 	@State private var editor = EditorController()
 	@Environment(\.openSettings) private var openSettings
+	@Environment(\.openTipJar) private var openTipJar
 	@State private var toolbarsVisible = true
 	@State private var idleTimer = IdleTimer(timeout: .seconds(2.5))
 	
@@ -72,7 +73,7 @@ struct ContentView: View {
 			.help("Copy")
 			
 			Button {
-				showSettings(.tipJar)
+				openTipJar()
 			} label: {
 				Image(systemName: "heart.fill")
 			}

@@ -23,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var session: PanelSession?
     /// The Settings scene's window, reported by `WindowReader` once Settings opens.
     weak var settingsWindow: NSWindow?
+    /// The Tip Jar window, made the first time it opens and reused after.
+    private var tipJarWindow: TipJarWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test bundle runs inside the app. Keep tests away from the user's real
@@ -80,7 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                    setSettingsFloating: { [weak self] in self?.setSettingsFloating($0) })
         self.session = session
         let root = PanelContent(model: model, errorMessage: startupError, session: session,
-                                appState: appState, tipsStore: tipsStore, preferences: preferences)
+                                appState: appState, tipsStore: tipsStore, preferences: preferences,
+                                openTipJar: { [weak self] in self?.showTipJar() })
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         panel.contentView = NSView.panelBackground(hosting: hosting)
@@ -135,17 +138,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Settings becoming key is reported to the session, which raises it over a pinned
-    /// Panel. Other windows are left alone.
+    /// Settings or the Tip Jar becoming key is reported to the session, which raises it
+    /// over a pinned Panel. Other windows are left alone.
     private func windowBecameKey(_ window: NSWindow?) {
-        guard let window, window === settingsWindow else { return }
+        guard let window, window === settingsWindow || window === tipJarWindow else { return }
         session?.settingsBecameKey()
     }
 
+    /// Raises or lowers Settings and the Tip Jar together, as one group of side windows.
     private func setSettingsFloating(_ floating: Bool) {
-        guard let settingsWindow else { return }
-        settingsWindow.level = floating ? .floating : .normal
-        if floating { settingsWindow.orderFrontRegardless() }
+        for window in [settingsWindow, tipJarWindow].compactMap({ $0 }) {
+            window.level = floating ? .floating : .normal
+            if floating && window.isVisible { window.orderFrontRegardless() }
+        }
+    }
+
+    // MARK: Tip Jar
+
+    /// Shows the Tip Jar window, making it on first use.
+    func showTipJar() {
+        let window = tipJarWindow ?? TipJarWindow(store: tipsStore)
+        tipJarWindow = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
     }
 
     // MARK: Hotkey
