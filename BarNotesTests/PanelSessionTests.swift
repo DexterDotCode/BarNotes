@@ -1,4 +1,4 @@
-import BarNotesCore
+@testable import BarNotesCore
 import CryptoKit
 import Foundation
 import Testing
