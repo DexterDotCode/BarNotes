@@ -5,6 +5,7 @@
 //  Created by Tanish Mittal on 03/04/25.
 //
 
+import BarNotesCore
 import Foundation
 import OSLog
 import ServiceManagement
