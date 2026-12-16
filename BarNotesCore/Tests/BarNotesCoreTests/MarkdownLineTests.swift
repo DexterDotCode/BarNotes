@@ -3,80 +3,99 @@ import Testing
 @testable import BarNotesCore
 
 @Suite struct MarkdownLineTests {
-    /// Every line shape the parser knows, with the indent, marker, block and
-    /// content it should split into.
-    static let lines: [(String, Int, String, MarkdownBlock, String)] = [
-        // Every block kind
-        ("hello", 0, "", .body, "hello"),
-        ("# Title", 0, "# ", .heading(1), "Title"),
-        ("## Title", 0, "## ", .heading(2), "Title"),
-        ("### Title", 0, "### ", .heading(3), "Title"),
-        ("- item", 0, "- ", .bullet, "item"),
-        ("* item", 0, "* ", .bullet, "item"),
-        ("1. item", 0, "1. ", .numbered(1), "item"),
-        ("42. item", 0, "42. ", .numbered(42), "item"),
-        ("0. item", 0, "0. ", .numbered(0), "item"),
-        ("123456789. item", 0, "123456789. ", .numbered(123_456_789), "item"),
-        ("- [ ] todo", 0, "- [ ] ", .task(checked: false), "todo"),
-        ("- [x] done", 0, "- [x] ", .task(checked: true), "done"),
-        ("- [X] done", 0, "- [X] ", .task(checked: true), "done"),
+    /// A line and the parts `MarkdownLine` should split it into.
+    struct Row: Sendable, CustomTestStringConvertible {
+        let line: String
+        let indent: Int
+        let marker: String
+        let block: MarkdownBlock
+        let content: String
 
-        // Headings that fall back to body text
-        ("#Title", 0, "", .body, "#Title"),
-        ("#### Title", 0, "", .body, "#### Title"),
-        ("#", 0, "", .body, "#"),
-        ("# ", 0, "# ", .heading(1), ""),
-        ("  # Title", 2, "# ", .heading(1), "Title"),
+        init(_ line: String, indent: Int, marker: String, block: MarkdownBlock, content: String) {
+            self.line = line
+            self.indent = indent
+            self.marker = marker
+            self.block = block
+            self.content = content
+        }
 
-        // Indented items of every list kind
-        ("  - item", 2, "- ", .bullet, "item"),
-        ("    * item", 4, "* ", .bullet, "item"),
-        ("   3. item", 3, "3. ", .numbered(3), "item"),
-        ("  - [ ] todo", 2, "- [ ] ", .task(checked: false), "todo"),
-        ("      - [x] done", 6, "- [x] ", .task(checked: true), "done"),
-        ("  plain", 2, "", .body, "plain"),
-
-        // Near-miss markers
-        ("-item", 0, "", .body, "-item"),
-        ("*item", 0, "", .body, "*item"),
-        ("1.item", 0, "", .body, "1.item"),
-        ("1)", 0, "", .body, "1)"),
-        ("-", 0, "", .body, "-"),
-        ("- ", 0, "- ", .bullet, ""),
-        ("1.", 0, "", .body, "1."),
-        ("1. ", 0, "1. ", .numbered(1), ""),
-        ("[] todo", 0, "", .body, "[] todo"),
-        ("[ ] todo", 0, "", .body, "[ ] todo"),
-        ("- [] todo", 0, "- ", .bullet, "[] todo"),
-        ("-[ ] todo", 0, "", .body, "-[ ] todo"),
-        ("- [ ]", 0, "- ", .bullet, "[ ]"),
-        ("- [ ] ", 0, "- [ ] ", .task(checked: false), ""),
-        ("- [y] todo", 0, "- ", .bullet, "[y] todo"),
-        ("+ item", 0, "", .body, "+ item"),
-        ("1234567890. item", 0, "", .body, "1234567890. item"),
-        ("１. item", 0, "", .body, "１. item"),
-        ("\t- item", 0, "", .body, "\t- item"),
-
-        // Empty, whitespace-only and multi-byte lines
-        ("", 0, "", .body, ""),
-        ("   ", 3, "", .body, ""),
-        ("🎉", 0, "", .body, "🎉"),
-        ("# 日本語", 0, "# ", .heading(1), "日本語"),
-        ("  - 👍🏽 ok", 2, "- ", .bullet, "👍🏽 ok"),
-        ("7. 👨‍👩‍👧 family", 0, "7. ", .numbered(7), "👨‍👩‍👧 family"),
-        ("  - [x] 🎉 party", 2, "- [x] ", .task(checked: true), "🎉 party"),
-    ]
-
-    @Test(arguments: lines)
-    func parse(line: String, indent: Int, marker: String, block: MarkdownBlock, content: String) {
-        let parsed = MarkdownLine(line)
-        #expect(parsed.indent == indent)
-        #expect(parsed.marker == marker)
-        #expect(parsed.block == block)
-        #expect(parsed.content == content)
+        var testDescription: String { line.debugDescription }
     }
 
-    @Test(arguments: lines.map(\.0))
+    /// Every line shape the parser knows, with the indent, marker, block and
+    /// content it should split into.
+    static let rows: [Row] = [
+        // Every block kind
+        Row("hello", indent: 0, marker: "", block: .body, content: "hello"),
+        Row("# Title", indent: 0, marker: "# ", block: .heading(1), content: "Title"),
+        Row("## Title", indent: 0, marker: "## ", block: .heading(2), content: "Title"),
+        Row("### Title", indent: 0, marker: "### ", block: .heading(3), content: "Title"),
+        Row("- item", indent: 0, marker: "- ", block: .bullet, content: "item"),
+        Row("* item", indent: 0, marker: "* ", block: .bullet, content: "item"),
+        Row("1. item", indent: 0, marker: "1. ", block: .numbered(1), content: "item"),
+        Row("42. item", indent: 0, marker: "42. ", block: .numbered(42), content: "item"),
+        Row("0. item", indent: 0, marker: "0. ", block: .numbered(0), content: "item"),
+        Row("123456789. item", indent: 0, marker: "123456789. ", block: .numbered(123_456_789), content: "item"),
+        Row("- [ ] todo", indent: 0, marker: "- [ ] ", block: .task(checked: false), content: "todo"),
+        Row("- [x] done", indent: 0, marker: "- [x] ", block: .task(checked: true), content: "done"),
+        Row("- [X] done", indent: 0, marker: "- [X] ", block: .task(checked: true), content: "done"),
+
+        // Headings that fall back to body text
+        Row("#Title", indent: 0, marker: "", block: .body, content: "#Title"),
+        Row("#### Title", indent: 0, marker: "", block: .body, content: "#### Title"),
+        Row("#", indent: 0, marker: "", block: .body, content: "#"),
+        Row("# ", indent: 0, marker: "# ", block: .heading(1), content: ""),
+        Row("  # Title", indent: 2, marker: "# ", block: .heading(1), content: "Title"),
+
+        // Indented items of every list kind
+        Row("  - item", indent: 2, marker: "- ", block: .bullet, content: "item"),
+        Row("    * item", indent: 4, marker: "* ", block: .bullet, content: "item"),
+        Row("   3. item", indent: 3, marker: "3. ", block: .numbered(3), content: "item"),
+        Row("  - [ ] todo", indent: 2, marker: "- [ ] ", block: .task(checked: false), content: "todo"),
+        Row("      - [x] done", indent: 6, marker: "- [x] ", block: .task(checked: true), content: "done"),
+        Row("  plain", indent: 2, marker: "", block: .body, content: "plain"),
+
+        // Near-miss markers
+        Row("-item", indent: 0, marker: "", block: .body, content: "-item"),
+        Row("*item", indent: 0, marker: "", block: .body, content: "*item"),
+        Row("1.item", indent: 0, marker: "", block: .body, content: "1.item"),
+        Row("1)", indent: 0, marker: "", block: .body, content: "1)"),
+        Row("-", indent: 0, marker: "", block: .body, content: "-"),
+        Row("- ", indent: 0, marker: "- ", block: .bullet, content: ""),
+        Row("1.", indent: 0, marker: "", block: .body, content: "1."),
+        Row("1. ", indent: 0, marker: "1. ", block: .numbered(1), content: ""),
+        Row("[] todo", indent: 0, marker: "", block: .body, content: "[] todo"),
+        Row("[ ] todo", indent: 0, marker: "", block: .body, content: "[ ] todo"),
+        Row("- [] todo", indent: 0, marker: "- ", block: .bullet, content: "[] todo"),
+        Row("-[ ] todo", indent: 0, marker: "", block: .body, content: "-[ ] todo"),
+        Row("- [ ]", indent: 0, marker: "- ", block: .bullet, content: "[ ]"),
+        Row("- [ ] ", indent: 0, marker: "- [ ] ", block: .task(checked: false), content: ""),
+        Row("- [y] todo", indent: 0, marker: "- ", block: .bullet, content: "[y] todo"),
+        Row("+ item", indent: 0, marker: "", block: .body, content: "+ item"),
+        Row("1234567890. item", indent: 0, marker: "", block: .body, content: "1234567890. item"),
+        Row("１. item", indent: 0, marker: "", block: .body, content: "１. item"),
+        Row("\t- item", indent: 0, marker: "", block: .body, content: "\t- item"),
+
+        // Empty, whitespace-only and multi-byte lines
+        Row("", indent: 0, marker: "", block: .body, content: ""),
+        Row("   ", indent: 3, marker: "", block: .body, content: ""),
+        Row("🎉", indent: 0, marker: "", block: .body, content: "🎉"),
+        Row("# 日本語", indent: 0, marker: "# ", block: .heading(1), content: "日本語"),
+        Row("  - 👍🏽 ok", indent: 2, marker: "- ", block: .bullet, content: "👍🏽 ok"),
+        Row("7. 👨‍👩‍👧 family", indent: 0, marker: "7. ", block: .numbered(7), content: "👨‍👩‍👧 family"),
+        Row("  - [x] 🎉 party", indent: 2, marker: "- [x] ", block: .task(checked: true), content: "🎉 party"),
+    ]
+
+    @Test(arguments: rows)
+    func parse(row: Row) {
+        let parsed = MarkdownLine(row.line)
+        #expect(parsed.indent == row.indent)
+        #expect(parsed.marker == row.marker)
+        #expect(parsed.block == row.block)
+        #expect(parsed.content == row.content)
+    }
+
+    @Test(arguments: rows.map(\.line))
     func indentMarkerAndContentRebuildTheLine(line: String) {
         let parsed = MarkdownLine(line)
         #expect(String(repeating: " ", count: parsed.indent) + parsed.marker + parsed.content == line)

@@ -39,7 +39,7 @@ public final class NoteStore {
     // MARK: Reading
 
     /// Notes that are not deleted, in note list order: newest edit first.
-    public func activeNotes() throws -> [NoteContent] {
+    func activeNotes() throws -> [NoteContent] {
         try fetch(#Predicate<Note> { $0.deletedAt == nil })
     }
 
@@ -50,7 +50,7 @@ public final class NoteStore {
     }
 
     /// Notes in "Recently Deleted", most recently deleted first.
-    public func deletedNotes() throws -> [NoteContent] {
+    func deletedNotes() throws -> [NoteContent] {
         try fetch(#Predicate<Note> { $0.deletedAt != nil })
             .sorted { ($0.deletedAt ?? .distantPast) > ($1.deletedAt ?? .distantPast) }
     }
