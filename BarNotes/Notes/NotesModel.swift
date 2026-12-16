@@ -1,4 +1,5 @@
 import AppKit
+import BarNotesCore
 import Foundation
 import Observation
 import OSLog

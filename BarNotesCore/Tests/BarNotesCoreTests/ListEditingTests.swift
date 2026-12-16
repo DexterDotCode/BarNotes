@@ -1,5 +1,5 @@
 import Testing
-@testable import BarNotes
+@testable import BarNotesCore
 
 @Suite struct ListEditingTests {
     private func render(_ edit: TextEdit?) -> String {

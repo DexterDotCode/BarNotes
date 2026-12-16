@@ -1,3 +1,4 @@
+import BarNotesCore
 import CryptoKit
 import Foundation
 import KeychainAccess

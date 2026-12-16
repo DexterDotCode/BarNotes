@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import BarNotes
+@testable import BarNotesCore
 
 @Suite struct NoteContentTests {
     private func note(_ body: String) -> NoteContent {

@@ -1,3 +1,4 @@
+import BarNotesCore
 import SwiftUI
 
 /// SwiftUI wrapper around `MarkdownTextView`.

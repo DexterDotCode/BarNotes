@@ -1,5 +1,5 @@
 import Testing
-@testable import BarNotes
+@testable import BarNotesCore
 
 @Suite struct BlockStyleTests {
     @Test(arguments: [

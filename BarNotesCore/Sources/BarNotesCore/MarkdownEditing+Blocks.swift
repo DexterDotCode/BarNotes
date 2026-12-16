@@ -1,7 +1,7 @@
 import Foundation
 
 /// The block-level role of a line, decided by its marker.
-enum MarkdownBlock: Equatable {
+public enum MarkdownBlock: Equatable, Sendable {
     case body
     case heading(Int)
     case bullet
@@ -11,13 +11,13 @@ enum MarkdownBlock: Equatable {
 
 /// One line split into leading indent, block marker and content. Markers are ASCII,
 /// so their lengths are the same in characters and UTF-16 units.
-struct MarkdownLine: Equatable {
-    var indent: Int
-    var marker: String
-    var block: MarkdownBlock
-    var content: String
+public struct MarkdownLine: Equatable, Sendable {
+    public var indent: Int
+    public var marker: String
+    public var block: MarkdownBlock
+    public var content: String
 
-    init(_ line: String) {
+    public init(_ line: String) {
         let spaces = line.prefix(while: { $0 == " " })
         indent = spaces.count
         let rest = line.dropFirst(indent)
@@ -51,13 +51,13 @@ struct MarkdownLine: Equatable {
 }
 
 extension MarkdownEditing {
-    enum ListKind: Equatable, Sendable {
+    public enum ListKind: Equatable, Sendable {
         case bullet, numbered, task
     }
 
     /// Toggle a heading level (1...3) on the selected lines; level 0, or the level
     /// the lines already have, returns them to body text.
-    static func setHeading(_ level: Int, _ edit: TextEdit) -> TextEdit {
+    public static func setHeading(_ level: Int, _ edit: TextEdit) -> TextEdit {
         rewriteMarkers(edit) { lines in
             let alreadySet = lines.allSatisfy { $0.block == .heading(level) }
             let marker = level > 0 && !alreadySet ? String(repeating: "#", count: level) + " " : ""
@@ -67,7 +67,7 @@ extension MarkdownEditing {
 
     /// Toggle a list kind on the selected lines. If every line already has it, the
     /// markers are removed; otherwise every line gets it.
-    static func toggleList(_ kind: ListKind, _ edit: TextEdit) -> TextEdit {
+    public static func toggleList(_ kind: ListKind, _ edit: TextEdit) -> TextEdit {
         rewriteMarkers(edit) { lines in
             if lines.allSatisfy({ $0.block.listKind == kind }) { return lines.map { _ in "" } }
             return lines.enumerated().map { index, line in
@@ -135,17 +135,17 @@ extension MarkdownEditing {
 
 /// Inline emphasis patterns. They require non-space content next to the markers, so
 /// `* item` stays a bullet and `2 * 3 * 4` stays arithmetic.
-enum MarkdownPattern {
-    static let boldItalic = try! NSRegularExpression(pattern: #"\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*"#)
-    static let bold = try! NSRegularExpression(pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*"#)
-    static let italic = try! NSRegularExpression(pattern: #"(?<!\*)\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?!\*)"#)
-    static let link = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+public enum MarkdownPattern {
+    public static let boldItalic = try! NSRegularExpression(pattern: #"\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*"#)
+    public static let bold = try! NSRegularExpression(pattern: #"\*\*(?=\S)(.+?)(?<=\S)\*\*"#)
+    public static let italic = try! NSRegularExpression(pattern: #"(?<!\*)\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?!\*)"#)
+    public static let link = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 }
 
 extension MarkdownEditing {
     /// The note without Markdown markers: headings and emphasis lose their markers,
     /// bullets become `•` and tasks become `☐` or `☑`. Numbers are kept.
-    static func plainText(_ markdown: String) -> String {
+    public static func plainText(_ markdown: String) -> String {
         markdown.components(separatedBy: "\n").map { raw in
             let line = MarkdownLine(raw)
             let marker: String

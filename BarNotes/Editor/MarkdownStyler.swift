@@ -1,4 +1,5 @@
 import AppKit
+import BarNotesCore
 
 /// Applies live Markdown styling to a text storage: scaled headings, bold and italic,
 /// dimmed markers, struck-through finished tasks and tinted links. It only changes
