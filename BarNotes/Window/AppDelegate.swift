@@ -31,14 +31,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DIRECT_DISTRIBUTION
         _ = AppUpdater.shared
         #endif
+        openNotes()
+        makeStatusItem()
+        makePanel()
+        registerHotkey()
+    }
+
+    /// Opens the notes model, or records why it couldn't for the Panel to show.
+    private func openNotes() {
         do { model = try NotesModel.live() } catch {
             startupError = "Couldn't open your notes: \(error.localizedDescription)"
         }
-        makeStatusItem()
-        makePanel()
+    }
+
+    // MARK: Hotkey
+
+    private func registerHotkey() {
         KeyboardShortcuts.onKeyUp(for: .toggleBarNotes) { [weak self] in
-            MainActor.assumeIsolated { self?.session?.toggle() }
+            MainActor.assumeIsolated { () -> Void in self?.hotkeyPressed() }
         }
+    }
+
+    private func hotkeyPressed() {
+        session?.toggle()
     }
 
     // MARK: Status item
