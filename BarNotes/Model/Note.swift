@@ -42,8 +42,11 @@ struct NoteContent: Identifiable, Equatable, Sendable {
         return MarkdownLine(line).content.trimmingCharacters(in: .whitespaces).nonEmpty ?? line
     }
 
+    /// Words in the body, not counting block markers such as `#`, `-` or `- [ ]`.
     var wordCount: Int {
-        body.split(whereSeparator: \.isWhitespace).count
+        body.split(whereSeparator: \.isNewline).reduce(0) { count, line in
+            count + MarkdownLine(String(line)).content.split(whereSeparator: \.isWhitespace).count
+        }
     }
 
     /// "1 word", "2 words": the footer's word count, inflected for the number.
