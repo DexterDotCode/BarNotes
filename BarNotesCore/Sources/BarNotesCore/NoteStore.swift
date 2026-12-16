@@ -4,7 +4,7 @@ import OSLog
 import SwiftData
 
 /// Where the single note of earlier versions lives.
-protocol LegacyNoteSource {
+public protocol LegacyNoteSource {
     func read() -> String?
     func clear()
 }
@@ -12,7 +12,7 @@ protocol LegacyNoteSource {
 /// Owns the note lifecycle: create, edit, soft delete, purge, search and migration.
 /// Bodies are AES-GCM encrypted with `key` before they reach the database.
 @MainActor
-final class NoteStore {
+public final class NoteStore {
     static let trashRetention: TimeInterval = 30 * 86_400
 
     /// Fixed id so a legacy note imported twice (for example when clearing the old
@@ -25,14 +25,14 @@ final class NoteStore {
     private let key: SymmetricKey
     private let now: () -> Date
 
-    init(container: ModelContainer, key: SymmetricKey, now: @escaping () -> Date = Date.init) {
+    public init(container: ModelContainer, key: SymmetricKey, now: @escaping () -> Date = Date.init) {
         self.container = container
         context = container.mainContext
         self.key = key
         self.now = now
     }
 
-    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
+    public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
         try ModelContainer(for: Note.self, configurations: ModelConfiguration("BarNotes", isStoredInMemoryOnly: inMemory))
     }
 
@@ -45,7 +45,7 @@ final class NoteStore {
 
     /// Notes that are not deleted, in note number order: oldest created first, tie-broken
     /// by id. Editing a note or adding newer notes never changes a note's place.
-    func notesByNumber() throws -> [NoteContent] {
+    public func notesByNumber() throws -> [NoteContent] {
         try activeNotes().sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
@@ -56,7 +56,7 @@ final class NoteStore {
     }
 
     /// Which notes the search pane looks through.
-    enum SearchFilter: Hashable, Sendable { case notes, deleted }
+    public enum SearchFilter: Hashable, Sendable { case notes, deleted }
 
     /// Notes in `filter` containing `query`, ignoring case and surrounding whitespace.
     /// `.notes` come in note list order, `.deleted` most recently deleted first.
@@ -67,17 +67,17 @@ final class NoteStore {
 
     /// Decrypts every note once, so a search pane can search on each keystroke without
     /// decrypting again. It does not see changes made after it was opened.
-    func searchSession() throws -> SearchSession {
+    public func searchSession() throws -> SearchSession {
         SearchSession(notes: try activeNotes(), deleted: try deletedNotes())
     }
 
     /// Decrypted notes held in memory for the life of one search pane (ADR-0001).
-    struct SearchSession: Sendable {
+    public struct SearchSession: Sendable {
         fileprivate let notes: [NoteContent]
         fileprivate let deleted: [NoteContent]
 
         /// Same rules as `NoteStore.search(_:in:)`, over the notes read when the session opened.
-        func search(_ query: String, in filter: SearchFilter) -> [NoteContent] {
+        public func search(_ query: String, in filter: SearchFilter) -> [NoteContent] {
             let candidates = filter == .notes ? notes : deleted
             let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return candidates }
@@ -88,14 +88,14 @@ final class NoteStore {
     // MARK: Writing
 
     @discardableResult
-    func create(body: String = "") throws -> NoteContent {
+    public func create(body: String = "") throws -> NoteContent {
         let note = Note(id: UUID(), createdAt: now(), encryptedBody: try encrypt(body))
         context.insert(note)
         try context.save()
         return try content(of: note)
     }
 
-    func update(id: UUID, body: String) throws {
+    public func update(id: UUID, body: String) throws {
         guard let note = try find(id) else { return }
         note.encryptedBody = try encrypt(body)
         note.editedAt = now()
@@ -103,7 +103,7 @@ final class NoteStore {
     }
 
     /// Moves the note to Recently Deleted, or discards it for good if it is a Blank note.
-    func delete(id: UUID) throws {
+    public func delete(id: UUID) throws {
         guard let note = try find(id) else { return }
         if try content(of: note).isBlank {
             context.delete(note)
@@ -113,14 +113,14 @@ final class NoteStore {
         try context.save()
     }
 
-    func restore(id: UUID) throws {
+    public func restore(id: UUID) throws {
         guard let note = try find(id) else { return }
         note.deletedAt = nil
         try context.save()
     }
 
     /// Permanently removes notes deleted more than 30 days ago.
-    func purgeExpired() throws {
+    public func purgeExpired() throws {
         let cutoff = now().addingTimeInterval(-Self.trashRetention)
         // Filtered in memory so the predicate stays a plain nil check.
         for note in try context.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.deletedAt != nil })) {
@@ -131,7 +131,7 @@ final class NoteStore {
 
     /// Removes the note for good if it is a Blank note. Returns whether it did.
     @discardableResult
-    func discardIfBlank(id: UUID) throws -> Bool {
+    public func discardIfBlank(id: UUID) throws -> Bool {
         guard let note = try find(id), try content(of: note).isBlank else { return false }
         context.delete(note)
         try context.save()
@@ -142,7 +142,7 @@ final class NoteStore {
 
     /// Imports the single note of earlier versions, then clears it. The legacy copy is
     /// only cleared after the import is saved and reads back, so a failure keeps it.
-    func migrateLegacyNote(from legacy: some LegacyNoteSource) throws {
+    public func migrateLegacyNote(from legacy: some LegacyNoteSource) throws {
         guard let text = legacy.read(), !NoteContent.isBlank(text) else { return }
         if try find(Self.legacyNoteID) == nil {
             let note = Note(id: Self.legacyNoteID, createdAt: now(), encryptedBody: try encrypt(text))

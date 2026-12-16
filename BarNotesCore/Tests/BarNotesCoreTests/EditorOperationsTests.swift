@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import BarNotes
+@testable import BarNotesCore
 
 /// The operations the text view runs on clicks, typing and ⌘Return.
 @Suite struct EditorOperationsTests {

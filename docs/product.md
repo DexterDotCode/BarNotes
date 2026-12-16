@@ -52,6 +52,8 @@ Pure logic is tested with Swift Testing at these seams:
 - `PanelPlacement`: default and minimum sizes and keeping the Panel on screen.
 - `PanelSession`: open, close, pin, focus loss, the icon click debounce and raising Settings over a pinned Panel.
 
+`NoteStore`, `MarkdownEditing`, the Markdown line parser and note content live in the local `BarNotesCore` package. Their tests run with no app host, through `swift test` in `BarNotesCore/` or the `BarNotes` scheme's test action, which also runs the app-hosted tests.
+
 AppKit glue (`NSTextView`, `NSPanel`, the hotkey, window levels) is checked by hand. The test host must not touch the live store, Keychain or menu bar.
 
 Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Return; `⌘B`, `⌘I`, `⌘⌥2`, Tab, `⌥↑`; `[] ` then click the checkbox; `⌘N`, `⌘[`, `⌘]`; `⌘F` with arrows and Return, and Recently Deleted after `⌘D`; resize, close and reopen; `⌘P` then click another app; Settings tabs and hotkey recorder.

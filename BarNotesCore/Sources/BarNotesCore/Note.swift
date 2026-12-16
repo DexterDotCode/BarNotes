@@ -21,15 +21,15 @@ final class Note {
 }
 
 /// A decrypted note as the rest of the app sees it.
-struct NoteContent: Identifiable, Equatable, Sendable {
-    let id: UUID
-    var body: String
-    var createdAt: Date
-    var editedAt: Date
-    var deletedAt: Date?
+public struct NoteContent: Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public var body: String
+    public var createdAt: Date
+    public var editedAt: Date
+    public var deletedAt: Date?
 
     /// A Blank note: no visible text. It is discarded instead of kept or deleted.
-    var isBlank: Bool { Self.isBlank(body) }
+    public var isBlank: Bool { Self.isBlank(body) }
 
     /// The Blank note rule for any note text, such as the legacy note before import.
     static func isBlank(_ body: String) -> Bool {
@@ -37,22 +37,25 @@ struct NoteContent: Identifiable, Equatable, Sendable {
     }
 
     /// First non-blank line, without Markdown markers.
-    var title: String {
+    public var title: String {
         guard let line = lines.first else { return "New Note" }
         return MarkdownLine(line).content.trimmingCharacters(in: .whitespaces).nonEmpty ?? line
     }
 
-    var wordCount: Int {
-        body.split(whereSeparator: \.isWhitespace).count
+    /// Words in the body, not counting block markers such as `#`, `-` or `- [ ]`.
+    public var wordCount: Int {
+        body.split(whereSeparator: \.isNewline).reduce(0) { count, line in
+            count + MarkdownLine(String(line)).content.split(whereSeparator: \.isWhitespace).count
+        }
     }
 
     /// "1 word", "2 words": the footer's word count, inflected for the number.
-    static func wordCountLabel(_ count: Int) -> String {
+    public static func wordCountLabel(_ count: Int) -> String {
         String(AttributedString(localized: "^[\(count) word](inflect: true)").characters)
     }
 
     /// The text after the title, on one line.
-    var snippet: String {
+    public var snippet: String {
         lines.dropFirst().joined(separator: " ")
     }
 

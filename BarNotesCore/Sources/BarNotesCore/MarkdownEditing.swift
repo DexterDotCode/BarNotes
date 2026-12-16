@@ -2,28 +2,33 @@ import Foundation
 
 /// A text buffer and its selection. `selection` is in UTF-16 units, the
 /// coordinates `NSTextView` uses; a zero length means a caret.
-struct TextEdit: Equatable {
-    var text: String
-    var selection: NSRange
+public struct TextEdit: Equatable, Sendable {
+    public var text: String
+    public var selection: NSRange
+
+    public init(text: String, selection: NSRange) {
+        self.text = text
+        self.selection = selection
+    }
 }
 
 /// Replace `range` of a text (UTF-16 units) with `text`.
-struct TextReplacement: Equatable {
-    var range: NSRange
-    var text: String
+public struct TextReplacement: Equatable, Sendable {
+    public var range: NSRange
+    public var text: String
 }
 
 /// Pure Markdown editing operations: `(text, selection) -> (text, selection)`.
-enum MarkdownEditing {
-    static func toggleBold(_ edit: TextEdit) -> TextEdit { toggleEmphasis(edit, markers: 2) }
-    static func toggleItalic(_ edit: TextEdit) -> TextEdit { toggleEmphasis(edit, markers: 1) }
+public enum MarkdownEditing {
+    public static func toggleBold(_ edit: TextEdit) -> TextEdit { toggleEmphasis(edit, markers: 2) }
+    public static func toggleItalic(_ edit: TextEdit) -> TextEdit { toggleEmphasis(edit, markers: 1) }
 
     // MARK: Minimal replacement
 
     /// The smallest single replacement that turns `old` into `new`, so undo steps stay
     /// small and the scroll position holds; `nil` when the texts are equal. It never
     /// splits a surrogate pair.
-    static func minimalReplacement(from old: String, to new: String) -> TextReplacement? {
+    public static func minimalReplacement(from old: String, to new: String) -> TextReplacement? {
         let a = Array(old.utf16), b = Array(new.utf16)
         let limit = min(a.count, b.count)
         var prefix = 0
@@ -42,7 +47,7 @@ enum MarkdownEditing {
     // MARK: Links
 
     /// The link under the caret, or ending right before it, on the caret's line.
-    static func link(at edit: TextEdit) -> URL? {
+    public static func link(at edit: TextEdit) -> URL? {
         let ns = edit.text as NSString
         let caret = edit.selection.location
         let line = ns.lineRange(for: NSRange(location: caret, length: 0))

@@ -1,5 +1,5 @@
 import Foundation
-@testable import BarNotes
+@testable import BarNotesCore
 
 /// Test notation: `«abc»` marks a selection, `|` marks a caret. Square brackets
 /// are left alone so Markdown task markers like `- [ ]` can appear in tests.

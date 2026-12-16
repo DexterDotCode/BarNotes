@@ -1,3 +1,4 @@
+@testable import BarNotesCore
 import CryptoKit
 import Foundation
 import SwiftData
