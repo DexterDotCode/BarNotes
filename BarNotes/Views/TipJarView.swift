@@ -11,6 +11,7 @@ import SwiftUI
 
 struct TipJarView: View {
 	@Environment(TipsStore.self) var store
+	@Environment(\.purchase) private var purchase
 	
 	var body: some View {
 		List {
@@ -85,7 +86,7 @@ private extension TipJarView {
 			Spacer()
 			
 			Button(item.displayPrice) {
-				Task { await store.purchase(item) }
+				Task { await store.purchase(item, using: { try await purchase($0) }) }
 			}
 			.buttonStyle(.bordered)
 			.disabled(store.state == .purchasing)

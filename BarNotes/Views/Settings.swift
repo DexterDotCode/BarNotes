@@ -44,7 +44,7 @@ struct SettingsView: View {
 			ForEach(SettingsTab.allCases) { tab in
 				Group {
 					switch tab {
-					case .tipJar: TipJarView()
+					case .tipJar: TipJarSettingsView()
 					case .basic: BasicSettingsView()
 					case .shortcuts: KeyboardShortcutsView()
 					case .credits: CreditsView()
@@ -57,6 +57,32 @@ struct SettingsView: View {
 		.frame(width: 450, height: 480)
 	}
 }
+
+/// Points to the Tip Jar window. Purchases don't run inside Settings: StoreKit's
+/// payment sheet can't attach cleanly to a SwiftUI scene's window. See `TipJarWindow`.
+struct TipJarSettingsView: View {
+	@Environment(\.openTipJar) private var openTipJar
+	
+	var body: some View {
+		VStack(spacing: 12) {
+			Image(systemName: "heart.fill")
+				.font(.largeTitle)
+				.foregroundStyle(.pink)
+			Text("Loving the app so far?")
+				.font(.title2)
+				.bold()
+			Text("If BarNotes made you smile, you can send a little thank you. 🍫")
+				.multilineTextAlignment(.center)
+			Button("Open Tip Jar…") { openTipJar() }
+				.controlSize(.large)
+				.padding(.top, 8)
+		}
+		.fontDesign(.rounded)
+		.padding()
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+	}
+}
+
 
 struct BasicSettingsView: View {
 	@Environment(AppState.self) var appState

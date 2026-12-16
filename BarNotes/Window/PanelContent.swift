@@ -9,6 +9,7 @@ struct PanelContent: View {
     let appState: AppState
     let tipsStore: TipsStore
     let preferences: Preferences
+    let openTipJar: @MainActor () -> Void
 
     var body: some View {
         Group {
@@ -18,6 +19,7 @@ struct PanelContent: View {
                     .environment(appState)
                     .environment(tipsStore)
                     .environment(preferences)
+                    .environment(\.openTipJar, OpenTipJarAction(open: openTipJar))
             } else {
                 Text(errorMessage ?? "Opening notes…")
                     .padding()
