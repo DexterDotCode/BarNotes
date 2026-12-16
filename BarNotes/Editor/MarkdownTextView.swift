@@ -1,4 +1,5 @@
 import AppKit
+import BarNotesCore
 
 /// The editing surface: an `NSTextView` that routes Markdown keys to `MarkdownEditing`.
 /// Everything with logic lives in `MarkdownEditing`; this class only translates events

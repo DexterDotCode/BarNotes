@@ -44,7 +44,7 @@ extension MarkdownEditing {
 
     /// Return on a list line: continue the list, or leave it when the item is empty.
     /// `nil` means "not a list context, let the text view handle the key".
-    static func returnKey(_ edit: TextEdit) -> TextEdit? {
+    public static func returnKey(_ edit: TextEdit) -> TextEdit? {
         guard edit.selection.length == 0 else { return nil }
         var doc = LineDoc(edit.text)
         let caret = doc.point(at: edit.selection.location)
@@ -76,10 +76,10 @@ extension MarkdownEditing {
     // MARK: Indent
 
     /// Indent selected list lines by two spaces. `nil` when no selected line is a list item.
-    static func indent(_ edit: TextEdit) -> TextEdit? { shiftIndent(edit, by: 2) }
+    public static func indent(_ edit: TextEdit) -> TextEdit? { shiftIndent(edit, by: 2) }
 
     /// Outdent selected list lines by up to two spaces.
-    static func outdent(_ edit: TextEdit) -> TextEdit? { shiftIndent(edit, by: -2) }
+    public static func outdent(_ edit: TextEdit) -> TextEdit? { shiftIndent(edit, by: -2) }
 
     private static func shiftIndent(_ edit: TextEdit, by amount: Int) -> TextEdit? {
         var doc = LineDoc(edit.text)
@@ -154,8 +154,8 @@ extension MarkdownEditing {
 
     // MARK: Line move
 
-    static func moveLinesUp(_ edit: TextEdit) -> TextEdit { moveLines(edit, down: false) }
-    static func moveLinesDown(_ edit: TextEdit) -> TextEdit { moveLines(edit, down: true) }
+    public static func moveLinesUp(_ edit: TextEdit) -> TextEdit { moveLines(edit, down: false) }
+    public static func moveLinesDown(_ edit: TextEdit) -> TextEdit { moveLines(edit, down: true) }
 
     private static func moveLines(_ edit: TextEdit, down: Bool) -> TextEdit {
         let original = LineDoc(edit.text)
@@ -189,7 +189,7 @@ extension MarkdownEditing {
 
     /// Run after a space is typed: `[] ` at the start of a line, after any indent,
     /// becomes a task item. `nil` when the line before the caret is anything else.
-    static func autoConvertTask(_ edit: TextEdit) -> TextEdit? {
+    public static func autoConvertTask(_ edit: TextEdit) -> TextEdit? {
         guard edit.selection.length == 0 else { return nil }
         var doc = LineDoc(edit.text)
         let caret = doc.point(at: edit.selection.location)
@@ -210,7 +210,7 @@ extension MarkdownEditing {
 
     /// The `[ ]` or `[x]` of the task on the line holding the selection start, as a
     /// range in the whole text; `nil` if the line is not a task.
-    static func checkboxRange(_ edit: TextEdit) -> NSRange? {
+    public static func checkboxRange(_ edit: TextEdit) -> NSRange? {
         let doc = LineDoc(edit.text)
         let p = doc.point(at: edit.selection.location)
         guard let columns = MarkdownLine(doc.lines[p.line]).checkboxColumns else { return nil }
@@ -219,7 +219,7 @@ extension MarkdownEditing {
 
     /// Check or uncheck the task on the line holding the selection start; `nil` if the
     /// line is not a task.
-    static func toggleTask(_ edit: TextEdit) -> TextEdit? {
+    public static func toggleTask(_ edit: TextEdit) -> TextEdit? {
         var doc = LineDoc(edit.text)
         let p = doc.point(at: edit.selection.location)
         let line = MarkdownLine(doc.lines[p.line])

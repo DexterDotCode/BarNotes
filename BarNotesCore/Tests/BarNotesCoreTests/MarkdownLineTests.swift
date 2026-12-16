@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import BarNotes
+@testable import BarNotesCore
 
 @Suite struct MarkdownLineTests {
     /// Every line shape the parser knows, with the indent, marker, block and

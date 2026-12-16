@@ -1,3 +1,4 @@
+import BarNotesCore
 import SwiftUI
 
 /// The list-and-search pane that replaces the editor on ⌘F.

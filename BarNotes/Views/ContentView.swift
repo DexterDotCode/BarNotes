@@ -5,6 +5,7 @@
 //  Created by Tanish Mittal on 26/03/25.
 //
 
+import BarNotesCore
 import OSLog
 import SwiftUI
 

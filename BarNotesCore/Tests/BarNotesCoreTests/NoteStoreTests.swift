@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import SwiftData
 import Testing
-@testable import BarNotes
+@testable import BarNotesCore
 
 @MainActor
 @Suite struct NoteStoreTests {
