@@ -15,13 +15,7 @@ struct TipJarView: View {
 	var body: some View {
 		List {
 			VStack(spacing: 10) {
-				Text("Loving the app so far?")
-					.font(.title2)
-					.bold()
-				
-				Text("I build this app with love. If it made you smile, you can send a sweet little thank you my way! 🍫")
-					.font(.body)
-					.padding(.bottom, 16)
+				header
 				
 				ForEach(store.items) { item in
 					TipRow(item)
@@ -32,18 +26,40 @@ struct TipJarView: View {
 		}
 		.scrollDisabled(true)
 		
-		.alert("Thank you!", isPresented: Binding(
-			get: { store.state == .thanked },
-			set: { if !$0 { store.reset() } }
-		)) {
+		.alert("Thank you!", isPresented: isThankYouShown) {
 			Button("OK") { }
 		} message: {
 			Text("Your tip went through. It means a lot!")
 		}
-		.alert(isPresented: Binding(
+		.alert(isPresented: isErrorShown, error: store.error) { }
+	}
+	
+	private var header: some View {
+		Group {
+			Text("Loving the app so far?")
+				.font(.title2)
+				.bold()
+			
+			Text("I build this app with love. If it made you smile, you can send a sweet little thank you my way! 🍫")
+				.font(.body)
+				.padding(.bottom, 16)
+		}
+	}
+	
+	/// Shown while the store is thanked. Dismissing it resets the store.
+	private var isThankYouShown: Binding<Bool> {
+		Binding(
+			get: { store.state == .thanked },
+			set: { if !$0 { store.reset() } }
+		)
+	}
+	
+	/// Shown while the store has an error. Dismissing it resets the store.
+	private var isErrorShown: Binding<Bool> {
+		Binding(
 			get: { store.error != nil },
 			set: { if !$0 { store.reset() } }
-		), error: store.error) { }
+		)
 	}
 }
 
