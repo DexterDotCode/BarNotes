@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Architecture review for BarNotes</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
+</script>
+<style>
+  .seam { border-style: dashed !important; }
+  .deep { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc; }
+  .lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+  .diagram { min-height: 300px; }
+</style>
+</head>
+<body class="bg-stone-50 text-slate-900 font-sans">
+<main class="max-w-6xl mx-auto px-6 py-12 space-y-12">
+
+<header class="space-y-4">
+  <h1 class="font-serif text-4xl">BarNotes: architecture review</h1>
+  <p class="text-sm text-slate-500">2026-12-16 · branch <span class="font-mono">claude/improve-codebase-architecture-14cb10</span> · hot spots: AppDelegate, ContentView, Settings, NotesModel, Tip Jar</p>
+  <div class="flex flex-wrap gap-4 text-xs text-slate-600">
+    <span class="flex items-center gap-2"><span class="inline-block w-5 h-4 border border-slate-500 bg-white"></span>module</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-8 border-t-2 border-dashed border-slate-500"></span>seam</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-8 border-t-2 border-red-600"></span>leakage</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-5 h-4 deep"></span>deep module</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-5 h-4 bg-red-50 border border-red-300"></span>untested logic</span>
+  </div>
+</header>
+
+<section id="candidates" class="space-y-10">
+
+<!-- 0: from merged review -->
+<article id="c0" class="rounded-xl bg-white border-2 border-red-300 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">0. Let NotesModel own the open note's live state and save cycle</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-semibold">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">local-substitutable</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800">fixes 3 findings from second review</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Notes/NotesModel.swift:67-75 (<code>current</code>, <code>wordCount</code>, <code>positionLabel</code>)</li>
+    <li>BarNotes/Notes/NotesModel.swift:107-132 (<code>setBody</code>, <code>flush</code>)</li>
+    <li>BarNotesCore/Sources/BarNotesCore/NoteStore.swift:160 (<code>notesByNumber</code>, <code>fetch</code>)</li>
+    <li>BarNotesTests/NotesModelTests.swift</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-2">Before: two copies of the open note</div>
+      <pre class="mermaid">
+flowchart TB
+  ED[Editor] -- setBody --> CB[currentBody + dirty]
+  CB -- "1 s later: dirty = false, then save" --> ST[NoteStore.update]
+  ST -- "reload(): decrypt + sort ALL notes" --> NL[notes snapshot]
+  NL --> WC[wordCount / current]
+  WC --> FT[Footer]
+  classDef bug fill:#fef2f2,stroke:#dc2626;
+  class CB,NL,WC bug
+      </pre>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-2">After</div>
+      <pre class="mermaid">
+flowchart TB
+  ED[Editor] -- setBody --> NM
+  subgraph NM[NotesModel: deep]
+    LV[open note: live body is the truth]
+    SV[save cycle: dirty cleared only on success]
+    UP[patch one entry in place]
+  end
+  NM --> ST[NoteStore]
+  NM --> FT[Footer reads live word count]
+  T[NotesModelTests + in-memory store] --> NM
+  classDef deep fill:#0f172a,color:#f8fafc,stroke:#0f172a;
+  class LV,SV,UP deep
+      </pre>
+    </div>
+  </div>
+  <p><b>Problem:</b> the open note lives twice: as <span class="font-mono">currentBody</span> and in the saved <span class="font-mono">notes</span> snapshot. Derived values read the stale copy, and the save cycle that syncs them has bugs.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1 text-red-800">
+    <li><b>Data loss:</b> <span class="font-mono">dirty = false</span> runs before <span class="font-mono">store.update</span> (<span class="font-mono">:126</span>). A failed save is never retried, and navigating drops the edit.</li>
+    <li><b>Stale footer:</b> <span class="font-mono">wordCount</span> reads the snapshot, so it lags about 1 s behind typing.</li>
+    <li><b>Main-thread cost:</b> every save calls <span class="font-mono">reload()</span>, which decrypts and sorts every note.</li>
+  </ul>
+  <p><b>Solution:</b> NotesModel treats the live body as the truth for the open note. Its save cycle clears dirty only on success and patches one entry instead of reloading.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Locality: one owner for the open note</li>
+    <li>Tests: failed save keeps the edit</li>
+    <li>Tests: word count follows typing</li>
+    <li>Removes full decrypt per save</li>
+  </ul>
+  <div class="rounded border border-slate-200 bg-slate-50 text-slate-700 text-sm px-3 py-2">The failed-save test needs a <span class="font-mono">NoteStore</span> that can throw. Decide in grilling: inject a failing container, or add a fault switch inside the store.</div>
+</article>
+
+<!-- 1 -->
+<article id="c1" class="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">1. Move Panel command routing into the Panel session</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-semibold">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">in-process</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Window/AppDelegate.swift:184-211 (<code>handle</code>, <code>isEscape</code>)</li>
+    <li>BarNotes/Window/PanelSession.swift</li>
+    <li>BarNotes/Notes/NotesModel.swift:49-53, 175</li>
+    <li>BarNotesTests/PanelSessionTests.swift</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-2">Before</div>
+      <pre class="mermaid">
+flowchart TB
+  NP[NotesPanel keyDown] --> AD[AppDelegate.handle<br/>Esc + IME rule<br/>Command switch]
+  AD --> NM[NotesModel]
+  AD --> PS[PanelSession]
+  CV[ContentView pin button] -.-> PS
+  NM -.observes NSApp resign.-> NSApp[(NSApplication)]
+  classDef untested fill:#fef2f2,stroke:#fca5a5;
+  class AD untested
+  linkStyle 4 stroke:#dc2626,stroke-width:2px
+      </pre>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-2">After</div>
+      <pre class="mermaid">
+flowchart TB
+  NP[NotesPanel keyDown] --> AD[AppDelegate<br/>NSEvent to Command adapter]
+  AD -- "command / escape(composing)" --> PS
+  subgraph PS[Panel session: deep]
+    R[routing + Esc policy]
+    F[flush on close]
+  end
+  PS --> NM[NotesModel]
+  T[PanelSessionTests] --> PS
+  classDef deep fill:#0f172a,color:#f8fafc,stroke:#0f172a;
+  class R,F deep
+      </pre>
+    </div>
+  </div>
+  <p><b>Problem:</b> Esc/IME, Esc-leaves-search-else-close and the Command switch live in AppDelegate with no tests, beside a Panel session that is already a tested seam.</p>
+  <p><b>Solution:</b> Panel session accepts "Panel command" and "Escape, composing or not" and owns the routing. AppDelegate becomes a thin adapter from NSEvent to Command.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Locality: Panel policy in one module</li>
+    <li>Tests: Esc in search, Esc while composing</li>
+    <li>Tests: ⌘P, ⌘W with nil model</li>
+    <li>Existing session fakes reused</li>
+  </ul>
+</article>
+
+<!-- 2 -->
+<article id="c2" class="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">2. Give the side windows (Settings + Tip Jar) one owner</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-semibold">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">ports &amp; adapters</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Window/AppDelegate.swift:24-27, 141-164</li>
+    <li>BarNotes/Window/PanelSession.swift (settingsBecameKey, settingsRaised, setSettingsFloating)</li>
+    <li>BarNotes/Window/TipJarWindow.swift</li>
+    <li>BarNotes/BarNotes.swift:21 · BarNotes/Window/PanelContent.swift:22</li>
+    <li>BarNotes/Views/ContentView.swift:121-125 · BarNotes/Views/Settings.swift:63-84</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4 diagram relative">
+      <div class="lbl text-slate-500 mb-3">Before: one concept, five homes</div>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="border border-red-300 bg-red-50 rounded p-2"><div class="lbl">AppDelegate</div>owns tipJarWindow, weak settingsWindow, key filter, float loop, showTipJar</div>
+        <div class="border border-slate-300 rounded p-2"><div class="lbl">PanelSession</div>"settings" names now mean both windows; one bool for the group</div>
+        <div class="border border-red-300 bg-red-50 rounded p-2"><div class="lbl">ContentView</div>writes settingsTab, openSettings, NSApp.activate</div>
+        <div class="border border-slate-300 rounded p-2"><div class="lbl">BarNotes.swift</div>WindowReader reports Settings window; injects openTipJar</div>
+        <div class="border border-slate-300 rounded p-2 col-span-2"><div class="lbl">PanelContent</div>injects openTipJar a second time</div>
+      </div>
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line x1="25" y1="35" x2="75" y2="60" stroke="#dc2626" stroke-width=".4"/>
+        <line x1="75" y1="35" x2="25" y2="60" stroke="#dc2626" stroke-width=".4"/>
+      </svg>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-3">After</div>
+      <div class="flex flex-col items-center gap-3 text-xs">
+        <div class="border border-slate-300 rounded px-3 py-2">ContentView / AppDelegate: "open Settings(tab)" · "open Tip Jar"</div>
+        <div class="deep rounded-lg p-4 w-4/5 border-4 border-slate-900">
+          <div class="lbl mb-2">Side windows module</div>
+          <div class="text-slate-400">open with tab · key tracking · float level · raise over pinned Panel</div>
+        </div>
+        <div class="w-4/5 border-t-2 border-dashed border-slate-500 text-center pt-1 text-slate-500">seam: window port</div>
+        <div class="flex gap-3">
+          <div class="border border-slate-300 rounded px-3 py-2">AppKit adapter</div>
+          <div class="border border-emerald-400 rounded px-3 py-2">fake adapter (tests)</div>
+        </div>
+        <div class="border border-slate-300 rounded px-3 py-2">PanelSession: "pinned → side windows float"</div>
+      </div>
+    </div>
+  </div>
+  <p><b>Problem:</b> the Tip Jar move added a second side window, but no module owns the pair; logic is split across a SwiftUI view, AppDelegate and the Panel session, none of it tested.</p>
+  <p><b>Solution:</b> one side-windows module owns opening, key tracking and float level for both windows; the Panel session only tells it "float" or "don't".</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Locality: side-window rules in one place</li>
+    <li>Two adapters: AppKit and fake</li>
+    <li>Tests: Tip Jar floats over pinned Panel</li>
+    <li>Delete duplicate openTipJar injection</li>
+  </ul>
+  <div class="rounded border border-amber-300 bg-amber-50 text-amber-900 text-sm px-3 py-2">ADR-0004 says the Tip Jar is a Settings tab opened by the heart button. Code now opens a separate <span class="font-mono">TipJarWindow</span>. The ADR is stale either way and needs amending.</div>
+</article>
+
+<!-- 3 -->
+<article id="c3" class="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">3. Put StoreKit behind a port so the Tip Jar state machine is testable</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-semibold">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">mock (true external)</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Model/TipStore.swift:60-145</li>
+    <li>BarNotes/Window/AppDelegate.swift:15 (<code>let tipsStore = TipsStore()</code>)</li>
+    <li>BarNotes/Views/TipJarView.swift · BarNotes/Window/TipJarWindow.swift</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-3">Before: mass</div>
+      <div class="flex items-end gap-6 h-56">
+        <div class="flex flex-col items-center gap-1">
+          <div class="w-20 h-40 bg-red-50 border border-red-300 flex items-center justify-center text-xs text-center">StoreKit types in interface</div>
+          <div class="w-20 h-12 bg-slate-200 border border-slate-400 flex items-center justify-center text-xs">impl</div>
+          <div class="lbl">TipsStore</div>
+        </div>
+        <ul class="text-xs space-y-2 text-slate-700">
+          <li>• handlePurchase takes <span class="font-mono">Product.PurchaseResult</span>: tests can't build it</li>
+          <li>• init starts <span class="font-mono">Transaction.updates</span> + product fetch</li>
+          <li>• stored-property init runs before the XCTest guard</li>
+          <li>• load failure → alert on first open, no retry</li>
+          <li class="text-red-700">• zero tests</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-3">After</div>
+      <pre class="mermaid">
+flowchart TB
+  V[TipJarView] --> TS
+  subgraph TS[TipsStore: deep]
+    SM[idle / purchasing / thanked / failed]
+  end
+  TS -. "store port: verified · unverified · pending · cancelled" .-> P{{seam}}
+  P --> SK[StoreKit adapter]
+  P --> FK[in-memory fake]
+  T[TipsStoreTests] --> TS
+  classDef deep fill:#0f172a,color:#f8fafc,stroke:#0f172a;
+  class SM deep
+      </pre>
+    </div>
+  </div>
+  <p><b>Problem:</b> the Tip Jar state machine speaks StoreKit types tests cannot construct, and it starts live StoreKit work inside the test host.</p>
+  <p><b>Solution:</b> keep the state machine in TipsStore; move products, updates and finish behind a port that reports app-level outcomes.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Tests: every outcome-to-state transition</li>
+    <li>Tests: load failure and retry</li>
+    <li>Test host stops touching StoreKit</li>
+    <li>Two adapters justify the seam</li>
+  </ul>
+  <div class="rounded border border-slate-200 bg-slate-50 text-slate-700 text-sm px-3 py-2">Keep the <span class="font-mono">@Environment(\.purchase)</span> action behind the StoreKit adapter: commit 769966a needs it to attach the payment sheet to the right window.</div>
+</article>
+
+<!-- 4 -->
+<article id="c4" class="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">4. An editor session that knows "load note" from "edit"</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-semibold">Worth exploring</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">in-process + mock text surface</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Editor/MarkdownEditor.swift:50-70</li>
+    <li>BarNotes/Notes/NotesModel.swift:25, 104, 204, 238 (<code>focusRequest</code>)</li>
+    <li>BarNotes/Views/ContentView.swift (body Binding) · BarNotes/Notes/FormatBar.swift</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-3">Before: cross-section</div>
+      <div class="space-y-1 text-xs">
+        <div class="h-10 border-l-4 border-slate-400 bg-slate-50 px-3 flex items-center">ContentView: Binding(get: currentBody, set: setBody)</div>
+        <div class="h-10 border-l-4 border-red-400 bg-red-50 px-3 flex items-center">NotesModel: bumps focusRequest counter (UI state in model)</div>
+        <div class="h-10 border-l-4 border-red-400 bg-red-50 px-3 flex items-center">MarkdownEditor.updateNSView: <span class="font-mono mx-1">string != text</span> ⇒ "note switched" ⇒ wipe undo</div>
+        <div class="h-10 border-l-4 border-slate-400 bg-slate-50 px-3 flex items-center">Coordinator: lastFocusRequest diff ⇒ async firstResponder</div>
+        <div class="h-10 border-l-4 border-slate-400 bg-slate-50 px-3 flex items-center">EditorController (10 lines, weak textView)</div>
+        <div class="h-10 border-l-4 border-emerald-500 bg-emerald-50 px-3 flex items-center">MarkdownEditing (pure, well tested)</div>
+      </div>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4 diagram">
+      <div class="lbl text-slate-500 mb-3">After</div>
+      <div class="space-y-1 text-xs">
+        <div class="h-10 border-l-4 border-slate-400 bg-slate-50 px-3 flex items-center">ContentView / NotesModel: "load note N" · body changes</div>
+        <div class="h-28 deep rounded px-3 flex flex-col justify-center">
+          <div class="lbl">Editor session (deep)</div>
+          <div class="text-slate-400">load vs edit · undo reset · focus once per open · selection per note</div>
+        </div>
+        <div class="border-t-2 border-dashed border-slate-500 text-center text-slate-500 pt-1">seam: text surface (NSTextView adapter / fake)</div>
+        <div class="h-10 border-l-4 border-emerald-500 bg-emerald-50 px-3 flex items-center">MarkdownEditing (unchanged)</div>
+      </div>
+    </div>
+  </div>
+  <p><b>Problem:</b> "note switched" is inferred from string inequality and a focus counter in the model; bugs live in this untested adapter, not in the tested pure core.</p>
+  <p><b>Solution:</b> an editor session module states load vs edit explicitly and owns focus and undo policy, with NSTextView as its adapter.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Tests: switching note resets undo</li>
+    <li>Tests: typing never resets undo</li>
+    <li>focusRequest leaves NotesModel</li>
+    <li>Natural home for paragraph-only restyle (second review #4)</li>
+  </ul>
+  <div class="rounded border border-slate-200 bg-slate-50 text-slate-700 text-sm px-3 py-2">Stays within ADR-0002: Markdown source edited in an NSTextView.</div>
+</article>
+
+<!-- 5 -->
+<article id="c5" class="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">5. Route the last stored settings through Preferences</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-200 text-slate-700 font-semibold">Speculative</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">local-substitutable</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Notes/NotesModel.swift:37, 237 (<code>lastViewedNoteID</code> in UserDefaults)</li>
+    <li>BarNotes/Window/AppDelegate.swift:62-69, 127-130 (panel size, icon observation)</li>
+    <li>BarNotes/Model/Preferences.swift</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4">
+      <div class="lbl text-slate-500 mb-2">Before</div>
+      <pre class="mermaid">
+flowchart LR
+  P[Preferences] --> UD[(UserDefaults)]
+  NM[NotesModel] --> UD
+  AD[AppDelegate panel size] --> UD
+  linkStyle 1 stroke:#dc2626,stroke-width:2px
+  linkStyle 2 stroke:#dc2626,stroke-width:2px
+      </pre>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4">
+      <div class="lbl text-slate-500 mb-2">After</div>
+      <pre class="mermaid">
+flowchart LR
+  NM[NotesModel] --> P[Preferences]
+  AD[AppDelegate] --> P
+  P --> UD[(UserDefaults suite)]
+  classDef deep fill:#0f172a,color:#f8fafc;
+  class P deep
+      </pre>
+    </div>
+  </div>
+  <p><b>Problem:</b> GLOSSARY says Preferences owns all stored settings, yet two modules write UserDefaults directly.</p>
+  <p><b>Solution:</b> move last viewed note and panel size into Preferences, tested with the existing suite-named UserDefaults.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Matches glossary definition</li>
+    <li>Small change, small gain</li>
+  </ul>
+</article>
+
+<!-- 6 -->
+<article id="c6" class="rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-sm">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-2xl mr-3">6. One composition root for environment wiring</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-200 text-slate-700 font-semibold">Speculative</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">in-process</span>
+  </div>
+  <ul class="font-mono text-sm text-slate-600">
+    <li>BarNotes/Window/AppDelegate.swift:6-9, 14-16 · BarNotes/Window/PanelContent.swift · BarNotes/BarNotes.swift</li>
+  </ul>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border border-slate-200 p-4">
+      <div class="lbl text-slate-500 mb-2">Before</div>
+      <pre class="mermaid">
+flowchart TB
+  AD[AppDelegate builds objects] --> PC[PanelContent: 7 params, 5 .environment]
+  AD --> SC[Settings scene: 3 .environment]
+  PC --> CV[ContentView]
+  SC --> SV[Settings views]
+      </pre>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-4">
+      <div class="lbl text-slate-500 mb-2">After</div>
+      <pre class="mermaid">
+flowchart TB
+  C[Composition: builds graph once, one environment modifier] --> PC[Panel root]
+  C --> SC[Settings root]
+  C --> TJ[Tip Jar root]
+  classDef deep fill:#0f172a,color:#f8fafc;
+  class C deep
+      </pre>
+    </div>
+  </div>
+  <p><b>Problem:</b> each root hand-wires its own subset of <span class="font-mono">@Environment</span> objects, and a missing one crashes at runtime.</p>
+  <p><b>Solution:</b> one module builds the object graph and applies the same environment to every root.</p>
+  <ul class="list-disc pl-6 text-sm space-y-1">
+    <li>Removes a runtime crash class</li>
+    <li>Little test leverage</li>
+  </ul>
+</article>
+
+</section>
+
+<section id="second-review" class="space-y-6">
+  <h2 class="font-serif text-3xl">Second review findings</h2>
+  <p class="text-sm text-slate-500">From a separate code review. I checked findings 1, 2, 3 and 8 against the code, and they hold. The "Where" column shows which candidate absorbs each finding.</p>
+  <div class="grid md:grid-cols-3 gap-4 text-sm">
+    <div class="rounded-lg bg-white border border-slate-200 p-4"><div class="lbl text-slate-500">Build</div><div class="text-2xl font-serif">4.5 s / 2.2 s</div><div class="text-slate-500">clean / incremental Debug. No change needed.</div></div>
+    <div class="rounded-lg bg-white border border-slate-200 p-4"><div class="lbl text-slate-500">Concurrency</div><div class="text-2xl font-serif">Clean</div><div class="text-slate-500">Swift 6, explicit main actor, no <span class="font-mono">@unchecked Sendable</span>.</div></div>
+    <div class="rounded-lg bg-white border border-slate-200 p-4"><div class="lbl text-slate-500">Focus / keys</div><div class="text-2xl font-serif">Solid</div><div class="text-slate-500"><span class="font-mono">makeFirstResponder</span>, Esc yields to IME.</div></div>
+  </div>
+  <div class="rounded-xl bg-white border border-slate-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-100 text-left">
+        <tr><th class="p-3">#</th><th class="p-3">Finding</th><th class="p-3">File</th><th class="p-3">Kind</th><th class="p-3">Where</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr class="bg-red-50"><td class="p-3">1</td><td class="p-3">Failed save loses the edit: <span class="font-mono">dirty = false</span> runs before <span class="font-mono">store.update</span></td><td class="p-3 font-mono">NotesModel.swift:126</td><td class="p-3 text-red-700 font-semibold">bug</td><td class="p-3"><a class="underline" href="#c0">0</a></td></tr>
+        <tr class="bg-red-50"><td class="p-3">2</td><td class="p-3">Footer word count lags: it reads the saved list, not <span class="font-mono">currentBody</span></td><td class="p-3 font-mono">NotesModel.swift:69</td><td class="p-3 text-red-700 font-semibold">bug</td><td class="p-3"><a class="underline" href="#c0">0</a></td></tr>
+        <tr class="bg-red-50"><td class="p-3">3</td><td class="p-3">Launch at login flips back off on <span class="font-mono">.requiresApproval</span>. Treat it as pending and call <span class="font-mono">openSystemSettingsLoginItems()</span></td><td class="p-3 font-mono">AppState.swift:21</td><td class="p-3 text-red-700 font-semibold">bug</td><td class="p-3">standalone fix</td></tr>
+        <tr><td class="p-3">4</td><td class="p-3">Whole note restyled per keystroke. Restyle only <span class="font-mono">paragraphRange(for: editedRange)</span></td><td class="p-3 font-mono">MarkdownEditor.swift:86</td><td class="p-3">perf, profile first</td><td class="p-3"><a class="underline" href="#c4">4</a></td></tr>
+        <tr><td class="p-3">5</td><td class="p-3">Every save decrypts and sorts all notes on the main thread</td><td class="p-3 font-mono">NotesModel.swift:129</td><td class="p-3">perf</td><td class="p-3"><a class="underline" href="#c0">0</a></td></tr>
+        <tr class="bg-amber-50"><td class="p-3">6</td><td class="p-3">No <span class="font-mono">VersionedSchema</span> / <span class="font-mono">SchemaMigrationPlan</span>. Add V1 before the model changes</td><td class="p-3 font-mono">Note.swift:6</td><td class="p-3 text-amber-800 font-semibold">data risk</td><td class="p-3">standalone, extends ADR-0001</td></tr>
+        <tr><td class="p-3">7</td><td class="p-3">Double sort (<span class="font-mono">editedAt</span> then <span class="font-mono">createdAt</span>). <span class="font-mono">find</span> lacks <span class="font-mono">fetchLimit = 1</span></td><td class="p-3 font-mono">NoteStore.swift:160</td><td class="p-3">perf</td><td class="p-3"><a class="underline" href="#c0">0</a></td></tr>
+        <tr><td class="p-3">8</td><td class="p-3"><span class="font-mono">IdleTimer</span> busy-waits if cancelled. <span class="font-mono">try? await Task.sleep</span> swallows <span class="font-mono">CancellationError</span></td><td class="p-3 font-mono">ContentView.swift:147</td><td class="p-3">latent bug</td><td class="p-3">standalone fix</td></tr>
+        <tr><td class="p-3">9</td><td class="p-3">Search focus set in <span class="font-mono">onAppear</span>. Use <span class="font-mono">.defaultFocus</span></td><td class="p-3 font-mono">SearchPane.swift:19</td><td class="p-3">polish</td><td class="p-3">standalone</td></tr>
+        <tr><td class="p-3">10</td><td class="p-3">Icon picker rows have no VoiceOver name. Use <span class="font-mono">Label</span></td><td class="p-3 font-mono">Settings.swift:124</td><td class="p-3">a11y</td><td class="p-3">standalone</td></tr>
+        <tr><td class="p-3">11</td><td class="p-3"><span class="font-mono">ShortcutList</span> id <span class="font-mono">\.keys</span> → <span class="font-mono">\.action</span>; "Github" → "GitHub"</td><td class="p-3 font-mono">Settings.swift:180</td><td class="p-3">nit</td><td class="p-3">standalone</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-slate-500">Housekeeping: <span class="font-mono">.build-benchmark/</span> is untracked. Delete it or add it to <span class="font-mono">.gitignore</span>. <span class="font-mono">COMPILATION_CACHE_ENABLE_CACHING</span> is optional and saves under a second.</p>
+</section>
+
+<section id="top-recommendation" class="rounded-xl deep p-8 space-y-3">
+  <div class="lbl text-emerald-300">Top recommendation</div>
+  <h2 class="font-serif text-3xl"><a href="#c0" class="underline decoration-emerald-400">0: NotesModel owns the open note's live state and save cycle</a></h2>
+  <p class="text-slate-300">It is the only candidate that fixes a data-loss bug. It also closes findings 2, 5 and 7. NotesModel already has a test suite, so the new tests land on an existing seam. Next, do 1 + 2 to deepen the Panel session around commands and side windows. Findings 3, 6, 8 and 9–11 are small standalone fixes with no design question, so batch them as one ticket.</p>
+</section>
+
+</main>
+</body>
+</html>
