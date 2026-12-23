@@ -50,7 +50,9 @@ Pure logic is tested with Swift Testing at these seams:
 - `Preferences`, over its own `UserDefaults` suite: defaults, ranges and stored keys.
 - `Command`: matching by character, scopes and the Settings shortcut list.
 - `PanelPlacement`: default and minimum sizes and keeping the Panel on screen.
-- `PanelSession`: open, close, pin, focus loss, the icon click debounce and raising Settings over a pinned Panel.
+- `PanelSession`: open, close, pin, focus loss, saving on deactivation and quit, routing Esc and Panel commands, the icon click debounce and raising Settings over a pinned Panel.
+- `TipsStore`, over a fake shop: purchase and load states.
+- Hosting roots, app-hosted in an offscreen window: the editor's undo across notes, and every window's content building with the shared environment.
 
 `NoteStore`, `MarkdownEditing`, the Markdown line parser and note content live in the local `BarNotesCore` package. Their tests run with no app host, through `swift test` in `BarNotesCore/` or the `BarNotes` scheme's test action, which also runs the app-hosted tests.
 

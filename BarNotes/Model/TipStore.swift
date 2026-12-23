@@ -7,7 +7,29 @@
 
 import Foundation
 import OSLog
-import StoreKit
+
+/// A tip on offer, as the Tip Jar shows it.
+struct Tip: Identifiable, Equatable, Sendable {
+	let id: String
+	let name: String
+	let description: String
+	let displayPrice: String
+	/// Only used to order the tips.
+	let price: Decimal
+}
+
+/// How a purchase or a transaction update ended. Errors are thrown instead.
+enum TipOutcome: Sendable {
+	case thanked, unverified, pending, cancelled
+}
+
+/// Where tips come from. `StoreKitShop` is the live one.
+@MainActor
+protocol TipShop: AnyObject {
+	func products() async throws -> [Tip]
+	/// Outcomes of transactions that don't come through a purchase.
+	func updates() -> AsyncStream<TipOutcome>
+}
 
 enum TipsError: LocalizedError, Equatable {
 	case failedVerification
@@ -44,36 +66,65 @@ enum TipJarState: Equatable {
 	case failed(TipsError)
 }
 
+/// Whether the tips have been fetched. Kept apart from `TipJarState`, so a failed
+/// load never hides the result of a purchase.
+enum TipLoadState: Equatable {
+	case loading, loaded, failed
+}
 
+
+/// The Tip Jar's state. It does nothing until `start()` or `loadProducts()` is called.
 @MainActor @Observable final class TipsStore {
-	private(set) var items = [Product]()
+	private(set) var tips = [Tip]()
 	private(set) var state = TipJarState.idle
+	private(set) var loadState = TipLoadState.loading
 	
-	private var transactionListener: Task<Void, Never>?
+	@ObservationIgnored private let shop: any TipShop
+	@ObservationIgnored private var listener: Task<Void, Never>?
+	@ObservationIgnored private var isLoading = false
 	
 	var error: TipsError? {
 		if case .failed(let err) = state { return err }
 		return nil
 	}
 	
-	init() {
-		transactionListener = configureTransactionListener()
-		Task { await retrieveProducts() }
+	init(shop: any TipShop) {
+		self.shop = shop
 	}
 	
-	/// Buys `item` through `buy`, which the view supplies from SwiftUI's
-	/// `@Environment(\.purchase)`. That action knows the window the view lives in,
-	/// so StoreKit attaches its payment sheet to that window. Calling
-	/// `Product.purchase()` directly leaves StoreKit to guess a window, and on macOS
-	/// it pushes its remote view into the `NSHostingController` view instead.
-	func purchase(
-		_ item: Product,
-		using buy: (Product) async throws -> Product.PurchaseResult
-	) async {
+	/// Begins listening for transactions that don't come through `purchase`.
+	func start() {
+		guard listener == nil else { return }
+		let updates = shop.updates()
+		listener = Task { [weak self] in
+			for await outcome in updates {
+				self?.apply(outcome)
+			}
+		}
+	}
+	
+	/// Fetches the tips unless they are already here. Call again to retry a failure.
+	func loadProducts() async {
+		guard loadState != .loaded, !isLoading else { return }
+		isLoading = true
+		defer { isLoading = false }
+		loadState = .loading
+		do {
+			tips = try await shop.products().sorted { $0.price < $1.price }
+			// StoreKit returns no products, without an error, when it can't find any.
+			loadState = tips.isEmpty ? .failed : .loaded
+		} catch {
+			Logger.storeKit.error("Loading tip products failed: \(error.localizedDescription, privacy: .public)")
+			loadState = .failed
+		}
+	}
+	
+	/// Buys `tip` through `buy`, which the view supplies so StoreKit's payment sheet
+	/// attaches to the view's window.
+	func purchase(_ tip: Tip, using buy: (Tip) async throws -> TipOutcome) async {
 		state = .purchasing
 		do {
-			let result = try await buy(item)
-			await handlePurchase(from: result)
+			apply(try await buy(tip))
 		} catch {
 			Logger.storeKit.error("Purchase failed: \(error.localizedDescription, privacy: .public)")
 			state = .failed(.system(error))
@@ -84,62 +135,12 @@ enum TipJarState: Equatable {
 	func reset() {
 		state = .idle
 	}
-}
-
-
-private extension TipsStore {
 	
-	/// Listens for transactions that don't come directly via the purchase function.
-	/// A transaction that fails verification is reported and skipped; the listener keeps running.
-	func configureTransactionListener() -> Task<Void, Never> {
-		Task { [weak self] in
-			for await result in Transaction.updates {
-				guard let self else { return }
-				await self.handleVerified(result)
-			}
-		}
-	}
-	
-	/// Get all of the products that are on offer
-	func retrieveProducts() async {
-		do {
-			let products = try await Product.products(for: myTipProducts)
-			items = products.sorted(by: { $0.price < $1.price })
-		} catch {
-			Logger.storeKit.error("Loading tip products failed: \(error.localizedDescription, privacy: .public)")
-			state = .failed(.system(error))
-		}
-	}
-	
-	/// Handle the result when purchasing a product
-	func handlePurchase(from result: Product.PurchaseResult) async {
-		switch result {
-			case .success(let verification):
-				await handleVerified(verification)
-				
-			case .pending:
-				Logger.storeKit.info("Purchase pending: the user must act on their account first")
-				state = .idle
-				
-			case .userCancelled:
-				Logger.storeKit.info("Purchase cancelled by the user")
-				state = .idle
-				
-			@unknown default:
-				Logger.storeKit.error("Purchase returned an unknown result")
-				state = .idle
-		}
-	}
-	
-	/// Thanks the user for a verified transaction and finishes it, or reports a verification failure.
-	func handleVerified(_ result: VerificationResult<Transaction>) async {
-		switch result {
-			case .verified(let transaction):
-				state = .thanked
-				await transaction.finish()
-			case .unverified(_, let error):
-				Logger.storeKit.error("Transaction verification failed: \(error.localizedDescription, privacy: .public)")
-				state = .failed(.failedVerification)
+	private func apply(_ outcome: TipOutcome) {
+		switch outcome {
+			case .thanked: state = .thanked
+			case .unverified: state = .failed(.failedVerification)
+			case .pending, .cancelled: state = .idle
 		}
 	}
 }

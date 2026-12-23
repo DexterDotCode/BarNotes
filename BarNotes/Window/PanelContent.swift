@@ -5,27 +5,19 @@ import SwiftUI
 struct PanelContent: View {
     let model: NotesModel?
     let errorMessage: String?
-    let session: PanelSession
-    let appState: AppState
-    let tipsStore: TipsStore
-    let preferences: Preferences
-    let openTipJar: @MainActor () -> Void
+    let environment: AppEnvironment
 
     var body: some View {
         Group {
             if let model {
                 ContentView(model: model)
-                    .environment(session)
-                    .environment(appState)
-                    .environment(tipsStore)
-                    .environment(preferences)
-                    .environment(\.openTipJar, OpenTipJarAction(open: openTipJar))
             } else {
                 Text(errorMessage ?? "Opening notes…")
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .appEnvironment(environment)
     }
 }
 

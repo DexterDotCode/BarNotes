@@ -261,4 +261,100 @@ import Testing
         #expect(model.positionLabel == "1 / 1")
         #expect(try store.deletedNotes().isEmpty)
     }
+
+    // MARK: Save cycle
+
+    @Test func theWordCountFollowsTheLiveBodyBeforeAnySave() {
+        model.setBody("three words here")
+        #expect(model.wordCount == 3)
+        #expect(model.current?.body == "three words here")
+    }
+
+    @Test func newNoteJudgesABlankNoteFromTheLiveBody() {
+        let first = model.currentID
+        model.setBody("just typed")
+        clock.tick()
+        model.newNote()
+        #expect(model.currentID != first)
+        #expect(model.positionLabel == "2 / 2")
+    }
+
+    @Test func aSaveUpdatesTheListEntryWithoutReloading() throws {
+        model.setBody("typed")
+        _ = try store.create(body: "made elsewhere")
+        #expect(model.flush())
+        #expect(model.notes.map(\.body) == ["typed"])
+        #expect(model.positionLabel == "1 / 1")
+    }
+
+    /// A model over an on-disk store that refuses to save, showing the newer of two notes.
+    private func readOnlyModel() throws -> (model: NotesModel, directory: URL) {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "NotesModelTests-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appending(path: "notes.store")
+        let key = SymmetricKey(size: .bits256)
+        let writable = NoteStore(container: try ModelContainer(
+            for: Note.self, configurations: ModelConfiguration(url: url)), key: key, now: { [clock] in clock.now })
+        _ = try writable.create(body: "older")
+        clock.tick()
+        _ = try writable.create(body: "newer")
+        try writable.delete(id: try writable.create(body: "deleted").id)
+        let readOnly = NoteStore(container: try ModelContainer(
+            for: Note.self, configurations: ModelConfiguration(url: url, allowsSave: false)), key: key)
+        let model = NotesModel(store: readOnly, defaults: defaults, saveDelay: .seconds(60))
+        model.load()
+        return (model, directory)
+    }
+
+    @Test func aFailedSaveKeepsTheEditAndSaysNotSaved() throws {
+        let (model, directory) = try readOnlyModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        model.setBody("newer, edited")
+        #expect(!model.isNotSaved)
+
+        #expect(!model.flush())
+        #expect(model.isNotSaved)
+        #expect(model.currentBody == "newer, edited")
+        // Still pending: the next save trigger tries again.
+        #expect(!model.flush())
+    }
+
+    @Test func aDeletedNoteThatCannotBeRestoredIsNotOpened() throws {
+        let (model, directory) = try readOnlyModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = model.currentID
+        model.startSearch()
+        model.filter = .deleted
+        model.openHighlighted()
+        #expect(model.currentID == id)
+        #expect(model.currentBody == "newer")
+        #expect(model.isSearching)
+    }
+
+    enum Leaving: CaseIterable { case open, newNote, previous, next, delete, search }
+
+    @Test(arguments: Leaving.allCases)
+    func aFailedSaveKeepsTheUserOnTheNote(leaving: Leaving) throws {
+        let (model, directory) = try readOnlyModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        // "Next" needs a newer note to go to.
+        if leaving == .next { model.previousNote() }
+        let id = model.currentID
+        model.setBody("edited")
+
+        switch leaving {
+        case .open: model.open(try #require(model.notes.first { $0.id != id }).id)
+        case .newNote: model.newNote()
+        case .previous: model.previousNote()
+        case .next: model.nextNote()
+        case .delete: model.deleteCurrent()
+        case .search: model.startSearch()
+        }
+
+        #expect(model.currentID == id)
+        #expect(model.currentBody == "edited")
+        #expect(model.notes.count == 2)
+        #expect(model.isNotSaved)
+        #expect(!model.isSearching)
+    }
 }

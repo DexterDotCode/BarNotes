@@ -1,4 +1,3 @@
-import AppKit
 import BarNotesCore
 import Foundation
 import Observation
@@ -14,6 +13,8 @@ final class NotesModel {
     private(set) var notes: [NoteContent] = []
     private(set) var currentID: UUID?
     private(set) var currentBody = ""
+    /// The last save failed: the edit is only in memory until a retry succeeds.
+    private(set) var isNotSaved = false
 
     var isSearching = false
     var query = "" { didSet { refreshResults() } }
@@ -32,7 +33,6 @@ final class NotesModel {
     @ObservationIgnored private var dirty = false
     /// Notes decrypted when the search pane opened, so typing does not decrypt them again.
     @ObservationIgnored private var searchSession: NoteStore.SearchSession?
-    @ObservationIgnored private var observers: [any NSObjectProtocol] = []
 
     private static let lastViewedKey = "lastViewedNoteID"
 
@@ -46,11 +46,6 @@ final class NotesModel {
         self.defaults = defaults
         self.legacyNotes = legacyNotes
         self.saveDelay = saveDelay
-        for name in [NSApplication.didResignActiveNotification, NSApplication.willTerminateNotification] {
-            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.flush() }
-            })
-        }
     }
 
     /// Opens the real store: SwiftData container plus the Keychain key. This is the only
@@ -65,7 +60,12 @@ final class NotesModel {
 
     // MARK: Derived
 
-    var current: NoteContent? { notes.first { $0.id == currentID } }
+    /// The open note, with the text on screen rather than the last saved copy.
+    var current: NoteContent? {
+        guard var note = notes.first(where: { $0.id == currentID }) else { return nil }
+        note.body = currentBody
+        return note
+    }
     var wordCount: Int { current?.wordCount ?? 0 }
 
     /// "3 / 12", counting from the oldest note. Editing never changes a note's number.
@@ -119,23 +119,35 @@ final class NotesModel {
     }
 
     /// Writes any pending edit now. Called on close, on losing focus and before navigating.
-    func flush() {
+    /// Returns false when the save failed: the edit stays pending for the next call, and
+    /// the caller must not leave the note.
+    @discardableResult
+    func flush() -> Bool {
         pendingSave?.cancel()
         pendingSave = nil
-        guard dirty, let id = currentID else { return }
-        dirty = false
+        guard dirty, let id = currentID else { return true }
         do {
-            try store.update(id: id, body: currentBody)
-            reload()
+            guard let saved = try store.update(id: id, body: currentBody),
+                  let index = notes.firstIndex(where: { $0.id == id }) else {
+                Logger.dataOperations.error("Save failed: the note is gone")
+                isNotSaved = true
+                return false
+            }
+            notes[index] = saved
+            dirty = false
+            isNotSaved = false
+            return true
         } catch {
             Logger.dataOperations.error("Save failed: \(error.localizedDescription)")
+            isNotSaved = true
+            return false
         }
     }
 
     // MARK: Navigation
 
     func newNote() {
-        flush()
+        guard flush() else { return }
         if let current, current.isBlank {
             leaveSearch()
             return
@@ -163,7 +175,7 @@ final class NotesModel {
 
     /// Moves to a note, dropping the current one first if it was left blank.
     func open(_ id: UUID) {
-        flush()
+        guard flush() else { return }
         if id != currentID, let current = currentID, (try? store.discardIfBlank(id: current)) == true {
             reload()
         }
@@ -173,8 +185,7 @@ final class NotesModel {
 
     func deleteCurrent() {
         guard !isSearching else { return }
-        flush()
-        guard let id = currentID, let index = notes.firstIndex(where: { $0.id == id }) else { return }
+        guard flush(), let id = currentID, let index = notes.firstIndex(where: { $0.id == id }) else { return }
         do {
             try store.delete(id: id)
             reload()
@@ -187,7 +198,7 @@ final class NotesModel {
     // MARK: Search
 
     func startSearch() {
-        flush()
+        guard flush() else { return }
         isSearching = true
         do { searchSession = try store.searchSession() } catch {
             searchSession = nil
@@ -213,18 +224,22 @@ final class NotesModel {
     func openHighlighted() {
         guard results.indices.contains(highlighted) else { return }
         let note = results[highlighted]
-        if note.deletedAt != nil { restore(note.id) }
+        if note.deletedAt != nil, !restore(note.id) { return }
         open(note.id)
     }
 
-    func restore(_ id: UUID) {
+    /// Returns whether the note was restored.
+    @discardableResult
+    func restore(_ id: UUID) -> Bool {
         do {
             try store.restore(id: id)
             reload()
             if searchSession != nil { searchSession = try? store.searchSession() }
             refreshResults()
+            return true
         } catch {
             Logger.dataOperations.error("Restore failed: \(error.localizedDescription)")
+            return false
         }
     }
 
@@ -234,6 +249,7 @@ final class NotesModel {
         currentID = id
         currentBody = notes.first { $0.id == id }?.body ?? ""
         dirty = false
+        isNotSaved = false
         defaults.set(id.uuidString, forKey: Self.lastViewedKey)
         focusRequest += 1
     }

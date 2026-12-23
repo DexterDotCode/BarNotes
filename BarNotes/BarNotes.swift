@@ -12,14 +12,14 @@ import SwiftUI
 struct BarNotes: App {
 	@NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 	
-	/// The menu bar icon and notes panel live in `AppDelegate`; the only SwiftUI scene is Settings.
+	/// Every window is made by `AppDelegate`. SwiftUI requires one scene, so this one is
+	/// empty, and its menu item and ⌘, are removed.
 	var body: some Scene {
 		SwiftUI.Settings {
-			SettingsView()
-				.environment(appDelegate.appState)
-				.environment(appDelegate.preferences)
-				.environment(\.openTipJar, OpenTipJarAction { [appDelegate] in appDelegate.showTipJar() })
-				.background(WindowReader { [appDelegate] in appDelegate.settingsWindow = $0 })
+			EmptyView()
+		}
+		.commands {
+			CommandGroup(replacing: .appSettings) {}
 		}
 	}
 }

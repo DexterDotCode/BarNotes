@@ -4,6 +4,8 @@ import SwiftUI
 /// SwiftUI wrapper around `MarkdownTextView`.
 struct MarkdownEditor: NSViewRepresentable {
     @Binding var text: String
+    /// The open note. A change means another note was loaded, which clears undo.
+    var noteID: UUID?
     var fontSize: Double
     var fontDesign: FontDesign
     var textColor: Color
@@ -53,12 +55,20 @@ struct MarkdownEditor: NSViewRepresentable {
         guard let textView = coordinator.textView else { return }
         textView.onFontSizeStep = onFontSizeStep
 
-        // Restyle only when the note text was replaced or the look changed.
+        // Restyle only when the note changed, its text was replaced or the look changed.
         // Typing restyles in `textDidChange`, and unrelated view updates
         // (toolbar fade, hover) must not restyle long notes again.
-        if textView.string != text {
+        if coordinator.lastStyle == nil || coordinator.loadedNoteID != noteID {
+            coordinator.loadedNoteID = noteID
             textView.string = text
+            textView.breakUndoCoalescing()
             textView.undoManager?.removeAllActions()
+            coordinator.restyle()
+        } else if textView.string != text {
+            // The same note with new text: an ordinary, undoable edit.
+            let selection = textView.selectedRange()
+            textView.apply(TextEdit(text: text, selection: NSRange(
+                location: min(selection.location, (text as NSString).length), length: 0)))
             coordinator.restyle()
         } else if coordinator.lastStyle != style {
             coordinator.restyle()
@@ -75,8 +85,14 @@ struct MarkdownEditor: NSViewRepresentable {
         var parent: MarkdownEditor
         weak var textView: MarkdownTextView?
         var lastFocusRequest = 0
+        var loadedNoteID: UUID?
         /// The style last applied to the text, so updates can skip restyling.
         private(set) var lastStyle: Style?
+        /// The editor's own undo history. The window's would outlive this editor, and a
+        /// text view has no window yet when its first note is loaded.
+        private let undo = UndoManager()
+
+        func undoManager(for view: NSTextView) -> UndoManager? { undo }
 
         init(_ parent: MarkdownEditor) { self.parent = parent }
 
