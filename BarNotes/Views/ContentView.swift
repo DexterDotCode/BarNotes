@@ -16,8 +16,7 @@ struct ContentView: View {
 	
 	let model: NotesModel
 	@State private var editor = EditorController()
-	@Environment(\.openSettings) private var openSettings
-	@Environment(\.openTipJar) private var openTipJar
+	@Environment(\.showSettings) private var showSettings
 	@State private var toolbarsVisible = true
 	@State private var idleTimer = IdleTimer(timeout: .seconds(2.5))
 	
@@ -32,6 +31,7 @@ struct ContentView: View {
 				FormatBar(controller: editor)
 					.toolbarFade(visible: showToolbars)
 				MarkdownEditor(text: Binding(get: { model.currentBody }, set: { model.setBody($0) }),
+							   noteID: model.currentID,
 							   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
 							   textColor: preferences.theme.fontColor,
 							   controller: editor,
@@ -40,7 +40,7 @@ struct ContentView: View {
 			}
 			
 			footer
-				.toolbarFade(visible: showToolbars)
+				.toolbarFade(visible: showToolbars || model.isNotSaved)
 		}
 		.padding()
 		.tint(preferences.theme.fontColor)
@@ -73,7 +73,7 @@ struct ContentView: View {
 			.help("Copy")
 			
 			Button {
-				openTipJar()
+				showSettings(.tipJar)
 			} label: {
 				Image(systemName: "heart.fill")
 			}
@@ -92,6 +92,10 @@ struct ContentView: View {
 			
 			Spacer()
 			
+			if model.isNotSaved {
+				Text("Not saved")
+					.foregroundStyle(.red)
+			}
 			Text(NoteContent.wordCountLabel(model.wordCount))
 				.foregroundStyle(.secondary)
 			Text(model.positionLabel)
@@ -114,14 +118,6 @@ struct ContentView: View {
 		NSPasteboard.general.clearContents()
 		NSPasteboard.general.setString(text, forType: .string)
 		Logger.dataOperations.info("Text copied")
-	}
-	
-	/// Opens the Settings window on the given tab. The Panel session raises it in front
-	/// of a pinned Panel.
-	private func showSettings(_ tab: SettingsTab) {
-		preferences.settingsTab = tab
-		openSettings()
-		NSApp.activate()
 	}
 }
 

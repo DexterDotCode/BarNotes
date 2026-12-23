@@ -30,6 +30,29 @@ import Testing
         store = NoteStore(container: container, key: SymmetricKey(size: .bits256), now: { clock.now })
     }
 
+    @Test func aFailedUpdateRollsBack() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "NoteStoreTests-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "notes.store")
+        let key = SymmetricKey(size: .bits256)
+        let writable = try ModelContainer(for: Note.self, configurations: ModelConfiguration(url: url))
+        let note = try NoteStore(container: writable, key: key).create(body: "old")
+
+        let readOnly = NoteStore(container: try ModelContainer(
+            for: Note.self, configurations: ModelConfiguration(url: url, allowsSave: false)), key: key)
+        #expect(throws: (any Error).self) { try readOnly.update(id: note.id, body: "new") }
+        #expect(try readOnly.activeNotes().map(\.body) == ["old"])
+    }
+
+    @Test func updateReturnsTheSavedNote() throws {
+        let note = try store.create(body: "old")
+        clock.advance(seconds: 10)
+        let saved = try store.update(id: note.id, body: "new")
+        #expect(saved?.body == "new")
+        #expect(saved?.editedAt == clock.now)
+    }
+
     @Test func createdNoteReadsBack() throws {
         let note = try store.create(body: "buy milk")
         #expect(try store.activeNotes().map(\.body) == ["buy milk"])

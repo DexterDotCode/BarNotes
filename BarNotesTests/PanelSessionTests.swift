@@ -10,8 +10,14 @@ import Testing
     final class FakeWindow {
         var isVisible = false
         var shows = 0
-        /// Whether the Settings window floats above normal windows.
-        var settingsFloats = false
+    }
+
+    /// Stands in for the Settings window.
+    final class FakeSettingsWindow: SettingsWindowPort {
+        var floats = false
+        var onBecameKey: (() -> Void)?
+        func setFloating(_ floating: Bool) { floats = floating }
+        func becomeKey() { onBecameKey?() }
     }
 
     final class Clock {
@@ -20,6 +26,7 @@ import Testing
     }
 
     let window = FakeWindow()
+    let settings = FakeSettingsWindow()
     let clock = Clock()
     let suiteName = "PanelSessionTests-\(UUID())"
     let store: NoteStore
@@ -32,9 +39,9 @@ import Testing
         model.load()
         let window = window, clock = clock
         session = PanelSession(model: model,
+                               settings: settings,
                                showWindow: { window.isVisible = true; window.shows += 1 },
                                hideWindow: { window.isVisible = false },
-                               setSettingsFloating: { window.settingsFloats = $0 },
                                now: { clock.now })
     }
 
@@ -114,35 +121,124 @@ import Testing
     @Test func settingsFloatsWhenItBecomesKeyOverAPinnedPanel() {
         session.open()
         session.isPinned = true
-        session.settingsBecameKey()
-        #expect(window.settingsFloats)
+        settings.becomeKey()
+        #expect(settings.floats)
     }
 
     @Test func settingsStaysNormalOverAnUnpinnedPanel() {
         session.open()
-        session.settingsBecameKey()
-        #expect(!window.settingsFloats)
+        settings.becomeKey()
+        #expect(!settings.floats)
     }
 
     @Test func settingsStaysNormalWhileThePanelIsClosed() {
         session.isPinned = true
-        session.settingsBecameKey()
-        #expect(!window.settingsFloats)
+        settings.becomeKey()
+        #expect(!settings.floats)
     }
 
     @Test func unpinningReturnsSettingsToNormal() {
         session.open()
         session.isPinned = true
-        session.settingsBecameKey()
+        settings.becomeKey()
         session.isPinned = false
-        #expect(!window.settingsFloats)
+        #expect(!settings.floats)
     }
 
     @Test func closingThePinnedPanelReturnsSettingsToNormal() {
         session.open()
         session.isPinned = true
-        session.settingsBecameKey()
+        settings.becomeKey()
         session.close()
-        #expect(!window.settingsFloats)
+        #expect(!settings.floats)
+    }
+
+    // MARK: Saving
+
+    @Test func focusLossSavesPendingEditsEvenWhilePinned() throws {
+        session.open()
+        session.isPinned = true
+        model.setBody("unsaved")
+        session.focusLost()
+        #expect(try store.activeNotes().map(\.body) == ["unsaved"])
+    }
+
+    @Test func deactivationSavesPendingEdits() throws {
+        session.open()
+        model.setBody("unsaved")
+        session.appDeactivated()
+        #expect(try store.activeNotes().map(\.body) == ["unsaved"])
+    }
+
+    @Test func terminationSavesPendingEdits() throws {
+        session.open()
+        model.setBody("unsaved")
+        session.appWillTerminate()
+        #expect(try store.activeNotes().map(\.body) == ["unsaved"])
+    }
+
+    // MARK: Input
+
+    @Test func escapeInSearchLeavesSearch() {
+        session.open()
+        model.startSearch()
+        #expect(session.handle(.escape(isComposing: false)))
+        #expect(!model.isSearching)
+        #expect(session.isOpen)
+    }
+
+    @Test func escapeOutOfSearchClosesThePanel() {
+        session.open()
+        #expect(session.handle(.escape(isComposing: false)))
+        #expect(!session.isOpen)
+    }
+
+    @Test func escapeWhileComposingIsLeftToTheInputMethod() {
+        session.open()
+        #expect(!session.handle(.escape(isComposing: true)))
+        #expect(session.isOpen)
+    }
+
+    @Test func pinCommandTogglesThePin() {
+        session.open()
+        #expect(session.handle(.command(.pin)))
+        #expect(session.isPinned)
+        #expect(session.handle(.command(.pin)))
+        #expect(!session.isPinned)
+    }
+
+    @Test func noteCommandsActOnTheNotes() {
+        session.open()
+        #expect(session.handle(.command(.search)))
+        #expect(model.isSearching)
+    }
+
+    private func sessionWithoutNotes() -> PanelSession {
+        let window = window
+        return PanelSession(model: nil, settings: settings,
+                            showWindow: { window.isVisible = true },
+                            hideWindow: { window.isVisible = false })
+    }
+
+    @Test(arguments: [PanelInput.command(.close), .escape(isComposing: false)])
+    func closingWorksWhenNotesFailedToOpen(input: PanelInput) {
+        let session = sessionWithoutNotes()
+        session.open()
+        #expect(session.handle(input))
+        #expect(!window.isVisible)
+    }
+
+    @Test func pinningWorksWhenNotesFailedToOpen() {
+        let session = sessionWithoutNotes()
+        session.open()
+        #expect(session.handle(.command(.pin)))
+        #expect(session.isPinned)
+    }
+
+    @Test(arguments: [Command.newNote, .previousNote, .nextNote, .search, .delete])
+    func noteCommandsPassThroughWhenNotesFailedToOpen(command: Command) {
+        let session = sessionWithoutNotes()
+        session.open()
+        #expect(!session.handle(.command(command)))
     }
 }

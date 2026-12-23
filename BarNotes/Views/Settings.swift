@@ -14,12 +14,12 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 	
 	var id: Self { self }
 	
-	var title: LocalizedStringKey {
+	var title: String {
 		switch self {
-		case .tipJar: "Tip Jar"
-		case .basic: "Basic Settings"
-		case .shortcuts: "Keyboard Shortcuts"
-		case .credits: "Credits"
+		case .tipJar: String(localized: "Tip Jar")
+		case .basic: String(localized: "Basic Settings")
+		case .shortcuts: String(localized: "Keyboard Shortcuts")
+		case .credits: String(localized: "Credits")
 		}
 	}
 	
@@ -33,53 +33,22 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 	}
 }
 
-/// Content of the app's Settings window.
-struct SettingsView: View {
-	@Environment(Preferences.self) private var preferences
+/// What one tab of the Settings window shows. See `SettingsWindowController`.
+struct SettingsTabContent: View {
+	static let size = CGSize(width: 450, height: 480)
+	
+	let tab: SettingsTab
 	
 	var body: some View {
-		@Bindable var preferences = preferences
-		
-		TabView(selection: $preferences.settingsTab) {
-			ForEach(SettingsTab.allCases) { tab in
-				Group {
-					switch tab {
-					case .tipJar: TipJarSettingsView()
-					case .basic: BasicSettingsView()
-					case .shortcuts: KeyboardShortcutsView()
-					case .credits: CreditsView()
-					}
-				}
-				.tabItem { Label(tab.title, systemImage: tab.icon) }
-				.tag(tab)
+		Group {
+			switch tab {
+			case .tipJar: TipJarView()
+			case .basic: BasicSettingsView()
+			case .shortcuts: KeyboardShortcutsView()
+			case .credits: CreditsView()
 			}
 		}
-		.frame(width: 450, height: 480)
-	}
-}
-
-/// Points to the Tip Jar window. Purchases don't run inside Settings: StoreKit's
-/// payment sheet can't attach cleanly to a SwiftUI scene's window. See `TipJarWindow`.
-struct TipJarSettingsView: View {
-	@Environment(\.openTipJar) private var openTipJar
-	
-	var body: some View {
-		VStack(spacing: 12) {
-			Image(systemName: "heart.fill")
-				.font(.largeTitle)
-				.foregroundStyle(.pink)
-			Text("Loving the app so far?")
-				.font(.title2)
-				.bold()
-			Text("If BarNotes made you smile, you can send a little thank you. 🍫")
-				.multilineTextAlignment(.center)
-			Button("Open Tip Jar…") { openTipJar() }
-				.controlSize(.large)
-				.padding(.top, 8)
-		}
-		.fontDesign(.rounded)
-		.padding()
-		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.frame(width: Self.size.width, height: Self.size.height)
 	}
 }
 

@@ -11,6 +11,7 @@ import SwiftUI
 
 struct TipJarView: View {
 	@Environment(TipsStore.self) var store
+	@Environment(StoreKitShop.self) private var shop
 	@Environment(\.purchase) private var purchase
 	
 	var body: some View {
@@ -18,9 +19,7 @@ struct TipJarView: View {
 			VStack(spacing: 10) {
 				header
 				
-				ForEach(store.items) { item in
-					TipRow(item)
-				}
+				tipList
 			}
 			.fontDesign(.rounded)
 			.multilineTextAlignment(.center)
@@ -33,6 +32,23 @@ struct TipJarView: View {
 			Text("Your tip went through. It means a lot!")
 		}
 		.alert(isPresented: isErrorShown, error: store.error) { }
+	}
+	
+	@ViewBuilder private var tipList: some View {
+		switch store.loadState {
+			case .loading:
+				ProgressView()
+			case .failed:
+				Text("Couldn't load tips")
+					.foregroundStyle(.secondary)
+				Button("Try Again") {
+					Task { await store.loadProducts() }
+				}
+			case .loaded:
+				ForEach(store.tips) { tip in
+					TipRow(tip)
+				}
+		}
 	}
 	
 	private var header: some View {
@@ -66,17 +82,19 @@ struct TipJarView: View {
 
 
 #Preview {
-	TipJarView()
-		.environment(TipsStore())
+	let shop = StoreKitShop()
+	return TipJarView()
+		.environment(TipsStore(shop: shop))
+		.environment(shop)
 }
 
 
 private extension TipJarView {
 	
-	@ViewBuilder func TipRow(_ item: Product) -> some View {
+	@ViewBuilder func TipRow(_ item: Tip) -> some View {
 		HStack {
 			VStack(alignment: .leading, spacing: 5) {
-				Text(item.displayName)
+				Text(item.name)
 					.font(.headline)
 				Text(item.description)
 					.font(.subheadline)
@@ -86,7 +104,11 @@ private extension TipJarView {
 			Spacer()
 			
 			Button(item.displayPrice) {
-				Task { await store.purchase(item, using: { try await purchase($0) }) }
+				Task {
+					await store.purchase(item) { tip in
+						try await shop.buy(tip) { try await purchase($0) }
+					}
+				}
 			}
 			.buttonStyle(.bordered)
 			.disabled(store.state == .purchasing)

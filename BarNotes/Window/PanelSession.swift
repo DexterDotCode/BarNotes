@@ -1,9 +1,25 @@
 import Foundation
 import Observation
 
+/// Input the Panel session routes: a Panel command, or Esc with whether an input method
+/// is composing.
+enum PanelInput: Equatable, Sendable {
+    case command(Command)
+    case escape(isComposing: Bool)
+}
+
+/// The Settings window as the Panel session sees it.
+@MainActor
+protocol SettingsWindowPort: AnyObject {
+    /// Raises the window above normal windows, or returns it to the normal level.
+    func setFloating(_ floating: Bool)
+    /// Set by the session, called each time the window becomes key.
+    var onBecameKey: (() -> Void)? { get set }
+}
+
 /// The Panel session: how the Panel opens, closes and stays pinned. It holds no AppKit
-/// types. The app delegate passes in how to show and hide the window, and reports focus
-/// loss and clicks on the menu bar icon.
+/// types. The app delegate passes in how to show and hide the window, and reports input,
+/// focus loss, deactivation, quit and clicks on the menu bar icon.
 @MainActor
 @Observable
 final class PanelSession {
@@ -21,21 +37,20 @@ final class PanelSession {
     @ObservationIgnored private let model: NotesModel?
     @ObservationIgnored private let showWindow: () -> Void
     @ObservationIgnored private let hideWindow: () -> Void
-    @ObservationIgnored private let setSettingsFloating: (Bool) -> Void
+    @ObservationIgnored private let settings: any SettingsWindowPort
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var lastFocusLossClose = Date.distantPast
     @ObservationIgnored private var settingsRaised = false
 
-    /// `setSettingsFloating` raises the Settings window above normal windows, or
-    /// returns it to the normal level.
-    init(model: NotesModel?, showWindow: @escaping () -> Void, hideWindow: @escaping () -> Void,
-         setSettingsFloating: @escaping (Bool) -> Void = { _ in },
+    init(model: NotesModel?, settings: any SettingsWindowPort,
+         showWindow: @escaping () -> Void, hideWindow: @escaping () -> Void,
          now: @escaping () -> Date = Date.init) {
         self.model = model
+        self.settings = settings
         self.showWindow = showWindow
         self.hideWindow = hideWindow
-        self.setSettingsFloating = setSettingsFloating
         self.now = now
+        settings.onBecameKey = { [weak self] in self?.settingsBecameKey() }
     }
 
     /// While the Panel is open and pinned it floats above normal windows, so other app
@@ -44,16 +59,16 @@ final class PanelSession {
 
     /// The Settings window became key. Over a pinned Panel it is raised to float, so it
     /// appears in front; it returns to normal once the Panel is unpinned or closed.
-    func settingsBecameKey() {
+    private func settingsBecameKey() {
         guard floatsOtherWindows else { return }
         settingsRaised = true
-        setSettingsFloating(true)
+        settings.setFloating(true)
     }
 
     private func lowerSettings() {
         guard settingsRaised else { return }
         settingsRaised = false
-        setSettingsFloating(false)
+        settings.setFloating(false)
     }
 
     /// Opens unpinned, out of search, with the cursor in the note.
@@ -85,10 +100,44 @@ final class PanelSession {
         toggle()
     }
 
-    /// The Panel lost focus to another window or app. Closes it unless pinned.
+    /// The Panel lost focus to another window or app. Saves, then closes it unless pinned.
     func focusLost() {
-        guard isOpen, !isPinned else { return }
+        guard isOpen else { return }
+        model?.flush()
+        guard !isPinned else { return }
         lastFocusLossClose = now()
         close()
+    }
+
+    /// Another app became active.
+    func appDeactivated() { model?.flush() }
+
+    /// BarNotes is about to quit.
+    func appWillTerminate() { model?.flush() }
+
+    /// Routes a key the Panel received. Returns whether it was consumed; if not, the
+    /// views get it.
+    func handle(_ input: PanelInput) -> Bool {
+        switch input {
+        case .escape(let isComposing):
+            // Esc while composing with an input method belongs to the input method.
+            guard !isComposing else { return false }
+            if let model, model.isSearching { model.leaveSearch() } else { close() }
+        case .command(.pin):
+            isPinned.toggle()
+        case .command(.close):
+            close()
+        case .command(let command):
+            guard let model else { return false }
+            switch command {
+            case .newNote: model.newNote()
+            case .previousNote: model.previousNote()
+            case .nextNote: model.nextNote()
+            case .search: model.startSearch()
+            case .delete: model.deleteCurrent()
+            default: return false
+            }
+        }
+        return true
     }
 }

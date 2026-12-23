@@ -91,15 +91,18 @@ public final class NoteStore {
     public func create(body: String = "") throws -> NoteContent {
         let note = Note(id: UUID(), createdAt: now(), encryptedBody: try encrypt(body))
         context.insert(note)
-        try context.save()
+        try save()
         return try content(of: note)
     }
 
-    public func update(id: UUID, body: String) throws {
-        guard let note = try find(id) else { return }
+    /// Returns the saved note, or nil when there is no note with `id`.
+    @discardableResult
+    public func update(id: UUID, body: String) throws -> NoteContent? {
+        guard let note = try find(id) else { return nil }
         note.encryptedBody = try encrypt(body)
         note.editedAt = now()
-        try context.save()
+        try save()
+        return try content(of: note)
     }
 
     /// Moves the note to Recently Deleted, or discards it for good if it is a Blank note.
@@ -110,13 +113,13 @@ public final class NoteStore {
         } else {
             note.deletedAt = now()
         }
-        try context.save()
+        try save()
     }
 
     public func restore(id: UUID) throws {
         guard let note = try find(id) else { return }
         note.deletedAt = nil
-        try context.save()
+        try save()
     }
 
     /// Permanently removes notes deleted more than 30 days ago.
@@ -126,7 +129,7 @@ public final class NoteStore {
         for note in try context.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.deletedAt != nil })) {
             if let deletedAt = note.deletedAt, deletedAt < cutoff { context.delete(note) }
         }
-        try context.save()
+        try save()
     }
 
     /// Removes the note for good if it is a Blank note. Returns whether it did.
@@ -134,7 +137,7 @@ public final class NoteStore {
     public func discardIfBlank(id: UUID) throws -> Bool {
         guard let note = try find(id), try content(of: note).isBlank else { return false }
         context.delete(note)
-        try context.save()
+        try save()
         return true
     }
 
@@ -147,7 +150,7 @@ public final class NoteStore {
         if try find(Self.legacyNoteID) == nil {
             let note = Note(id: Self.legacyNoteID, createdAt: now(), encryptedBody: try encrypt(text))
             context.insert(note)
-            try context.save()
+            try save()
             guard try content(of: note).body == text else { return }
         }
         legacy.clear()
@@ -167,7 +170,18 @@ public final class NoteStore {
     }
 
     private func find(_ id: UUID) throws -> Note? {
-        try context.fetch(FetchDescriptor<Note>(predicate: #Predicate { $0.id == id })).first
+        var descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
+    }
+
+    /// Saves, or rolls the context back so the store always matches the disk and a failed
+    /// write is not carried out later by an unrelated save.
+    private func save() throws {
+        do { try context.save() } catch {
+            context.rollback()
+            throw error
+        }
     }
 
     private func content(of note: Note) throws -> NoteContent {
