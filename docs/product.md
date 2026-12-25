@@ -5,7 +5,7 @@ BarNotes is a tiny, secure notes app in the macOS menu bar. The multi-note desig
 ## Features
 
 - Multiple notes, one shown at a time, with a position indicator ("3 / 12", oldest note is 1) in the footer.
-- Markdown formatting with live styling (see ADR 0002), drawn task checkboxes, a format bar whose Aa button is a menu (Heading 1 to 3, Body and text size), word count, and copy (Markdown by default, "Copy as plain text" in the menu).
+- Markdown formatting with live styling (see ADR 0002), drawn task checkboxes, a format bar whose Aa button is a menu (Heading 1 to 3 and Body), word count, and copy (Markdown by default, "Copy as plain text" in the menu).
 - Encrypted local storage (ADR 0001), soft delete with Recently Deleted, auto-discard of blank notes.
 - Resizable, pinnable panel and a global hotkey (ADR 0003).
 - Settings window with a sidebar (ADR 0004, ADR 0006), including a read-only shortcut cheat-sheet.

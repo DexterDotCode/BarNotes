@@ -7,7 +7,6 @@ struct FormatBar: View {
     /// Whether the text style menu is open, which keeps the bars visible.
     @Binding var isMenuOpen: Bool
 
-    @Environment(Preferences.self) private var preferences
     @State private var anchor = MenuAnchor()
 
     private static let headings: [Command] = [.heading1, .heading2, .heading3, .body]
@@ -29,7 +28,7 @@ struct FormatBar: View {
     private var styleButton: some View {
         Button {
             isMenuOpen = true
-            anchor.openBelow(BarMenu.textStyle(controller: controller, preferences: preferences))
+            anchor.openBelow(BarMenu.textStyle(controller: controller))
             isMenuOpen = false
         } label: {
             HStack(spacing: 4) {

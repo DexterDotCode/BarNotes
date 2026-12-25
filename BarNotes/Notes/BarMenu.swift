@@ -48,12 +48,12 @@ final class ActionMenuItem: NSMenuItem {
 }
 
 /// The menus of the note's bars. They are AppKit menus because SwiftUI's cannot show an
-/// item in its own font or hold the text size stepper. A menu never takes key status, so
+/// item in its own font. A menu never takes key status, so
 /// the Panel does not see focus loss while one is open.
 @MainActor
 enum BarMenu {
-    /// Heading 1 to 3 and Body, each in its own look, and the text size.
-    static func textStyle(controller: EditorController, preferences: Preferences) -> NSMenu {
+    /// Heading 1 to 3 and Body, each in its own look.
+    static func textStyle(controller: EditorController) -> NSMenu {
         let menu = NSMenu()
         let current = controller.currentBlock
         let styles: [(command: Command, size: CGFloat, weight: NSFont.Weight, isCurrent: Bool)] = [
@@ -75,13 +75,6 @@ enum BarMenu {
             item.state = style.isCurrent ? .on : .off
             menu.addItem(item)
         }
-        menu.addItem(.separator())
-        let size = NSMenuItem()
-        let row = NSHostingView(rootView: TextSizeMenuRow().environment(preferences))
-        row.frame.size = NSSize(width: 236, height: 32)
-        row.autoresizingMask = .width
-        size.view = row
-        menu.addItem(size)
         return menu
     }
 
@@ -98,25 +91,5 @@ enum BarMenu {
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         if #available(macOS 14.4, *) { item.subtitle = detail } else { item.toolTip = detail }
         return item
-    }
-}
-
-/// The last row of the text style menu.
-private struct TextSizeMenuRow: View {
-    @Environment(Preferences.self) private var preferences
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text("Text size")
-            Spacer()
-            Text(preferences.fontSizeLabel)
-                .monospacedDigit()
-                .foregroundStyle(Color.mutedText)
-            TextSizeStepper()
-        }
-        .font(.system(size: 13))
-        .padding(.leading, 24)
-        .padding(.trailing, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

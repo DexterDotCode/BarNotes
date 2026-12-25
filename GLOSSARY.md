@@ -24,7 +24,7 @@
 
 **Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
 
-**Format bar**: The capsule floating above the note with text style, bold, italic and list buttons. The text style button opens a menu with the headings, body and text size.
+**Format bar**: The capsule floating above the note with text style, bold, italic and list buttons. The text style button opens a menu with the headings and body.
 
 **Bars**: The format bar, the pin button and the footer. They float over the note, show on typing or mouse movement and fade when idle.
 
