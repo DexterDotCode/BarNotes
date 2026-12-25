@@ -108,7 +108,7 @@ enum Command: CaseIterable, Sendable {
         if modifiers.contains(.shift) { symbols += "⇧" }
         if modifiers.contains(.command) { symbols += "⌘" }
         let name = switch key {
-        case "\r": "Return"
+        case "\r": "↩"
         case Self.upArrow: "↑"
         case Self.downArrow: "↓"
         default: String(key).uppercased()

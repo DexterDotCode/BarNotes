@@ -127,7 +127,7 @@ import Testing
         (.numberedList, "⇧⌘7"),
         (.textSizeUp, "⌘+"),
         (.textSizeDown, "⌘-"),
-        (.openLink, "⌘Return"),
+        (.openLink, "⌘↩"),
         (.moveLineUp, "⌥↑"),
         (.moveLineDown, "⌥↓"),
     ])
@@ -144,7 +144,7 @@ import Testing
     /// and the text view, not by commands.
     @Test func settingsListHasNoOtherHandWrittenRows() {
         #expect(ShortcutList.items.count == Command.allCases.count + 2)
-        #expect(ShortcutList.items.contains { $0.keys == "Esc" })
-        #expect(ShortcutList.items.contains { $0.keys == "Tab  ⇧Tab" })
+        #expect(ShortcutList.items.contains { $0.keys == "esc" })
+        #expect(ShortcutList.items.contains { $0.keys == "tab  ⇧tab" })
     }
 }

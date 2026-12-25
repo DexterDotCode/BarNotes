@@ -20,12 +20,19 @@ struct SearchPane: View {
     }
 
     private var searchField: some View {
-        TextField("Search notes", text: $model.query)
-            .textFieldStyle(.roundedBorder)
-            .focused($fieldFocused)
-            .onSubmit { model.openHighlighted() }
-            .onKeyPress(.downArrow) { model.moveHighlight(1); return .handled }
-            .onKeyPress(.upArrow) { model.moveHighlight(-1); return .handled }
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color.mutedInk)
+                .accessibilityHidden(true)
+            TextField("Search notes", text: $model.query)
+                .textFieldStyle(.plain)
+                .focused($fieldFocused)
+                .onSubmit { model.openHighlighted() }
+                .onKeyPress(.downArrow) { model.moveHighlight(1); return .handled }
+                .onKeyPress(.upArrow) { model.moveHighlight(-1); return .handled }
+        }
+        .padding(.horizontal, 9)
+        .floatingBar()
     }
 
     private var filterPicker: some View {
@@ -40,7 +47,7 @@ struct SearchPane: View {
     @ViewBuilder private var emptyState: some View {
         Spacer()
         Text(model.query.isEmpty ? "No notes" : "No matches")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.mutedInk)
         Spacer()
     }
 
@@ -75,15 +82,15 @@ struct SearchPane: View {
 
     private func row(_ note: NoteContent, highlighted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(note.title).fontWeight(.medium).lineLimit(1)
+            Text(note.title).fontWeight(.semibold).lineLimit(1)
             if !note.snippet.isEmpty {
-                Text(note.snippet).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(note.snippet).font(.system(size: 12)).foregroundStyle(Color.mutedInk).lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(highlighted ? Color.accentColor.opacity(0.2) : .clear, in: .rect(cornerRadius: 6))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(highlighted ? Color.primary.opacity(0.1) : .clear, in: .rect(cornerRadius: 10, style: .continuous))
         .contentShape(.rect)
     }
 }

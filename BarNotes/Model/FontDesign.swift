@@ -23,6 +23,16 @@ enum FontDesign: String, CaseIterable, Identifiable {
 		}
 	}
 	
+	/// The same design for SwiftUI text, such as the preview in Settings.
+	var fontDesign: Font.Design {
+		switch self {
+			case .system: .default
+			case .monospace: .monospaced
+			case .rounded: .rounded
+			case .serif: .serif
+		}
+	}
+	
 	var description: String {
 		switch self {
 			case .system: "San Francisco"

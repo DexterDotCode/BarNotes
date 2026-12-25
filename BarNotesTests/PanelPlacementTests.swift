@@ -24,7 +24,7 @@ private func icon(atX x: CGFloat) -> CGRect {
     @MainActor
     @Test func defaultSizeOpensCentredUnderTheIcon() {
         let frame = PanelPlacement.frame(icon: icon(atX: 700), visibleFrame: visibleFrame, size: Preferences.defaultPanelSize)
-        #expect(frame == CGRect(x: 515, y: 521, width: 400, height: 350))
+        #expect(frame == CGRect(x: 505, y: 371, width: 420, height: 500))
     }
 
     @MainActor

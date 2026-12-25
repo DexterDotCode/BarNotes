@@ -15,9 +15,9 @@ import Testing
         defaults.removePersistentDomain(forName: suiteName)
     }
 
-    @Test func fontSizeDefaultsTo13() {
+    @Test func fontSizeDefaultsTo15() {
         defer { cleanUp() }
-        #expect(Preferences(defaults: defaults).fontSize == 13)
+        #expect(Preferences(defaults: defaults).fontSize == 15)
     }
 }
 
@@ -71,8 +71,8 @@ extension PreferencesTests {
     @Test func fontSizeChangesPersistUnderTheExistingKey() {
         defer { cleanUp() }
         Preferences(defaults: defaults).stepFontSize(by: 1)
-        #expect(defaults.double(forKey: "fontSize") == 14)
-        #expect(Preferences(defaults: defaults).fontSize == 14)
+        #expect(defaults.double(forKey: "fontSize") == 16)
+        #expect(Preferences(defaults: defaults).fontSize == 16)
     }
 }
 
@@ -96,9 +96,22 @@ extension PreferencesTests {
     @Test func themeMenuBarIconAndSettingsTabHaveDefaults() {
         defer { cleanUp() }
         let preferences = Preferences(defaults: defaults)
-        #expect(preferences.theme == .blue)
+        #expect(preferences.theme == .sky)
         #expect(preferences.menuBarIcon == .pencil)
         #expect(preferences.settingsTab == .basic)
+    }
+
+    /// Indigo is no longer offered. Notes that used it become Lilac, not the default.
+    @Test(arguments: [("indigo", ThemeColors.lilac), ("purple", .lilac), ("translucent", .translucent), ("notAColour", .sky)])
+    func storedThemesFromEarlierVersionsStillLoad(stored: String, expected: ThemeColors) {
+        defer { cleanUp() }
+        defaults.set(stored, forKey: "bgColor")
+        #expect(Preferences(defaults: defaults).theme == expected)
+    }
+
+    @Test func menuBarIconChoicesKeepAnIconFromAnEarlierVersion() {
+        #expect(MenuBarIcon.choices(current: .pencil) == MenuBarIcon.offered)
+        #expect(MenuBarIcon.choices(current: .paperClip) == MenuBarIcon.offered + [.paperClip])
     }
 
     @Test(arguments: ["notAnIcon", ""])
@@ -114,7 +127,7 @@ extension PreferencesTests {
         defaults.set("scribble", forKey: "menubarIcon")
         defaults.set("tipJar", forKey: "settingsTab")
         let preferences = Preferences(defaults: defaults)
-        #expect(preferences.theme == .pink)
+        #expect(preferences.theme == .rose)
         #expect(preferences.menuBarIcon == .scribble)
         #expect(preferences.settingsTab == .tipJar)
     }
@@ -124,7 +137,7 @@ extension PreferencesTests {
         let preferences = Preferences(defaults: defaults)
         preferences.theme = .translucent
         preferences.menuBarIcon = .cursor
-        preferences.settingsTab = .credits
+        preferences.settingsTab = .about
         #expect(defaults.string(forKey: "bgColor") == "translucent")
         #expect(defaults.string(forKey: "menubarIcon") == "cursor")
         #expect(defaults.string(forKey: "settingsTab") == "credits")
@@ -132,9 +145,9 @@ extension PreferencesTests {
 }
 
 extension PreferencesTests {
-    @Test func panelSizeDefaultsTo400By350() {
+    @Test func panelSizeDefaultsTo420By500() {
         defer { cleanUp() }
-        #expect(Preferences(defaults: defaults).panelSize == CGSize(width: 400, height: 350))
+        #expect(Preferences(defaults: defaults).panelSize == CGSize(width: 420, height: 500))
     }
 
     @Test(arguments: [

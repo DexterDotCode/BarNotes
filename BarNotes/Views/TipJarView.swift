@@ -15,17 +15,14 @@ struct TipJarView: View {
 	@Environment(\.purchase) private var purchase
 	
 	var body: some View {
-		List {
-			VStack(spacing: 10) {
-				header
-				
-				tipList
-			}
-			.fontDesign(.rounded)
-			.multilineTextAlignment(.center)
+		VStack(spacing: 16) {
+			header
+			tipList
 		}
-		.scrollDisabled(true)
-		
+		.frame(maxWidth: 432)
+		.frame(maxWidth: .infinity)
+		// Each visit retries a failed load.
+		.task { await store.loadProducts() }
 		.alert("Thank you!", isPresented: isThankYouShown) {
 			Button("OK") { }
 		} message: {
@@ -34,33 +31,72 @@ struct TipJarView: View {
 		.alert(isPresented: isErrorShown, error: store.error) { }
 	}
 	
+	private var header: some View {
+		VStack(spacing: 6) {
+			IconTile(image: Image(systemName: "heart.fill"), color: Color(nsColor: .systemPink), size: 48)
+				.padding(.bottom, 4)
+			Text("Loving BarNotes so far?")
+				.font(.system(size: 20, weight: .semibold))
+			Text("I build this app with love. If it made you smile, you can send a sweet little thank you my way.")
+				.lineSpacing(2)
+				.foregroundStyle(Color.mutedText)
+				.fixedSize(horizontal: false, vertical: true)
+		}
+		.multilineTextAlignment(.center)
+		.padding(.horizontal, 16)
+	}
+	
 	@ViewBuilder private var tipList: some View {
 		switch store.loadState {
 			case .loading:
 				ProgressView()
+					.padding(.top, 24)
 			case .failed:
-				Text("Couldn't load tips")
-					.foregroundStyle(.secondary)
-				Button("Try Again") {
-					Task { await store.loadProducts() }
+				VStack(spacing: 10) {
+					Text("Couldn't load tips")
+						.foregroundStyle(Color.mutedText)
+					Button("Try again") {
+						Task { await store.loadProducts() }
+					}
+					.buttonStyle(CapsuleButtonStyle())
 				}
+				.padding(.top, 24)
 			case .loaded:
-				ForEach(store.tips) { tip in
-					TipRow(tip)
+				SettingsGroup {
+					ForEach(store.tips) { tip in
+						if tip.id != store.tips.first?.id { SettingsDivider() }
+						row(tip)
+					}
 				}
 		}
 	}
 	
-	private var header: some View {
-		Group {
-			Text("Loving the app so far?")
-				.font(.title2)
-				.bold()
-			
-			Text("I build this app with love. If it made you smile, you can send a sweet little thank you my way! 🍫")
-				.font(.body)
-				.padding(.bottom, 16)
+	private func row(_ tip: Tip) -> some View {
+		HStack(spacing: 12) {
+			tip.tile
+			VStack(alignment: .leading, spacing: 1) {
+				Text(tip.name)
+					.fontWeight(.semibold)
+				Text(tip.description)
+					.font(.system(size: 12))
+					.foregroundStyle(Color.mutedText)
+			}
+			Spacer(minLength: 0)
+			Button {
+				Task {
+					await store.purchase(tip) { tip in
+						try await shop.buy(tip) { try await purchase($0) }
+					}
+				}
+			} label: {
+				Text(tip.displayPrice).monospacedDigit().frame(minWidth: 36)
+			}
+			.buttonStyle(CapsuleButtonStyle())
+			.disabled(store.state == .purchasing)
+			.accessibilityLabel("Tip \(tip.displayPrice), \(tip.name)")
 		}
+		.padding(.horizontal, 12)
+		.frame(minHeight: 58)
 	}
 	
 	/// Shown while the store is thanked. Dismissing it resets the store.
@@ -89,30 +125,22 @@ struct TipJarView: View {
 }
 
 
-private extension TipJarView {
-	
-	@ViewBuilder func TipRow(_ item: Tip) -> some View {
-		HStack {
-			VStack(alignment: .leading, spacing: 5) {
-				Text(item.name)
-					.font(.headline)
-				Text(item.description)
-					.font(.subheadline)
-			}
-			.fontDesign(.rounded)
-			
-			Spacer()
-			
-			Button(item.displayPrice) {
-				Task {
-					await store.purchase(item) { tip in
-						try await shop.buy(tip) { try await purchase($0) }
-					}
-				}
-			}
-			.buttonStyle(.bordered)
-			.disabled(store.state == .purchasing)
-			.font(.callout.bold())
+private extension Tip {
+	/// Each treat has its own picture and colour. A tip added later gets the heart.
+	@MainActor var tile: IconTile {
+		switch id.split(separator: ".").last.map(String.init) ?? "" {
+			case "TinyTreat":
+				IconTile(image: Image(.tipTreat), color: Color(nsColor: .systemYellow), glyph: .black.opacity(0.7))
+			case "ChocolateCookie":
+				IconTile(image: Image(.tipCookie), color: Color(nsColor: .systemBrown))
+			case "CupcakeBoost":
+				IconTile(image: Image(.tipCupcake), color: Color(nsColor: .systemPink))
+			case "SliceOfCake":
+				IconTile(image: Image(.tipCake), color: Color(nsColor: .systemPurple))
+			case "DessertPlatter":
+				IconTile(image: Image(.tipPlatter), color: Color(nsColor: .systemGreen))
+			default:
+				IconTile(image: Image(systemName: "heart.fill"), color: Color(nsColor: .systemPink))
 		}
 	}
 }

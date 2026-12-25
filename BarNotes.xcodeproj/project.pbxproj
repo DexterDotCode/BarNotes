@@ -22,6 +22,8 @@
 		BBCA9E6D2D946F6C00B3BE9B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E672D946F6C00B3BE9B /* ContentView.swift */; };
 		BBCA9E6E2D946F6C00B3BE9B /* BarNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */; };
 		BBE7D2F02E30F00A00C87CFB /* TipJarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */; };
+		BB61D5000000000000000002 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61D5000000000000000001 /* DesignSystem.swift */; };
+		BB61AB000000000000000002 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61AB000000000000000001 /* AboutView.swift */; };
 		BBE7D2F22E30F9DC00C87CFB /* TipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */; };
 		5E7710000000000000000002 /* StoreKitShop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7710000000000000000001 /* StoreKitShop.swift */; };
 		5E7710000000000000000003 /* StoreKitShop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7710000000000000000001 /* StoreKitShop.swift */; };
@@ -36,6 +38,7 @@
 		BBD80FC8F00BBAB4B2EFF19F /* EditorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBEA6C540D11D23374A0B547 /* EditorController.swift */; };
 		BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */; };
 		BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB820169DCDA413949DCBA7D /* FormatBar.swift */; };
+		BB61BA000000000000000002 /* BarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61BA000000000000000001 /* BarMenu.swift */; };
 		BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
 		BB20B0032E50000000A1B2C3 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = BB20B0022E50000000A1B2C3 /* KeyboardShortcuts */; };
 		BB97AEB53F48527330ACC310 /* NotesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */; };
@@ -54,6 +57,7 @@
 		C27000000000000000000003 /* PanelSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27000000000000000000001 /* PanelSession.swift */; };
 		BD000000000000000000000A /* SearchPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA5E8303511B119AE8391CF /* SearchPane.swift */; };
 		BD000000000000000000000B /* FormatBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB820169DCDA413949DCBA7D /* FormatBar.swift */; };
+		BD61BA000000000000000003 /* BarMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61BA000000000000000001 /* BarMenu.swift */; };
 		BD000000000000000000000C /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */; };
 		BD000000000000000000000D /* EditorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBEA6C540D11D23374A0B547 /* EditorController.swift */; };
 		BD000000000000000000000E /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */; };
@@ -63,6 +67,8 @@
 		C16000000000000000000003 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16000000000000000000001 /* Command.swift */; };
 		BD0000000000000000000017 /* ThemeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB87181E2D96801600918708 /* ThemeColors.swift */; };
 		BD0000000000000000000018 /* TipJarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */; };
+		BD61D5000000000000000003 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61D5000000000000000001 /* DesignSystem.swift */; };
+		BD61AB000000000000000003 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61AB000000000000000001 /* AboutView.swift */; };
 		BD0000000000000000000019 /* TipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */; };
 		BD000000000000000000001A /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E622D9ECFB200679ECC /* AppState.swift */; };
 		BD000000000000000000001B /* FontDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3EAD282E38FEBC0009833A /* FontDesign.swift */; };
@@ -105,6 +111,8 @@
 		BBCA9E682D946F6C00B3BE9B /* BarNotes.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BarNotes.entitlements; sourceTree = "<group>"; };
 		BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarNotes.swift; sourceTree = "<group>"; };
 		BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarView.swift; sourceTree = "<group>"; };
+		BB61D5000000000000000001 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		BB61AB000000000000000001 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipStore.swift; sourceTree = "<group>"; };
 		5E7710000000000000000001 /* StoreKitShop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitShop.swift; sourceTree = "<group>"; };
 		BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = BarNotesStoreKitConfiguration.storekit; sourceTree = "<group>"; };
@@ -119,6 +127,7 @@
 		BBEA6C540D11D23374A0B547 /* EditorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorController.swift; sourceTree = "<group>"; };
 		BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesModel.swift; sourceTree = "<group>"; };
 		BB820169DCDA413949DCBA7D /* FormatBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatBar.swift; sourceTree = "<group>"; };
+		BB61BA000000000000000001 /* BarMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarMenu.swift; sourceTree = "<group>"; };
 		BBA5E8303511B119AE8391CF /* SearchPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPane.swift; sourceTree = "<group>"; };
 		BB73AD42C38364DFF63AB8B5 /* NotesPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesPanel.swift; sourceTree = "<group>"; };
 		BB7E1A0000000000000000A1 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
@@ -259,6 +268,8 @@
 			children = (
 				BBCA9E672D946F6C00B3BE9B /* ContentView.swift */,
 				BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */,
+				BB61D5000000000000000001 /* DesignSystem.swift */,
+				BB61AB000000000000000001 /* AboutView.swift */,
 				BBF17E6A2D9EE0BC00679ECC /* Settings.swift */,
 			);
 			path = Views;
@@ -280,6 +291,7 @@
 			children = (
 				BBA5E8303511B119AE8391CF /* SearchPane.swift */,
 				BB820169DCDA413949DCBA7D /* FormatBar.swift */,
+				BB61BA000000000000000001 /* BarMenu.swift */,
 				BBC5C1C5EB801CADC5E0D611 /* NotesModel.swift */,
 			);
 			path = Notes;
@@ -457,6 +469,7 @@
 				C27000000000000000000002 /* PanelSession.swift in Sources */,
 				BBF728B55D20A727BAF88681 /* SearchPane.swift in Sources */,
 				BB66B2C651A796B73BDFC078 /* FormatBar.swift in Sources */,
+				BB61BA000000000000000002 /* BarMenu.swift in Sources */,
 				BB3D17763767E57C2C0E0263 /* NotesModel.swift in Sources */,
 				BBD80FC8F00BBAB4B2EFF19F /* EditorController.swift in Sources */,
 				BBACBB7DAB47BA170DD2F5C2 /* MarkdownEditor.swift in Sources */,
@@ -467,6 +480,8 @@
 				BB87181F2D96801600918708 /* ThemeColors.swift in Sources */,
 				15F15E000000000000000002 /* Preferences.swift in Sources */,
 				BBE7D2F02E30F00A00C87CFB /* TipJarView.swift in Sources */,
+				BB61D5000000000000000002 /* DesignSystem.swift in Sources */,
+				BB61AB000000000000000002 /* AboutView.swift in Sources */,
 				BBE7D2F22E30F9DC00C87CFB /* TipStore.swift in Sources */,
 				5E7710000000000000000002 /* StoreKitShop.swift in Sources */,
 				BBF17E632D9ECFB200679ECC /* AppState.swift in Sources */,
@@ -500,6 +515,7 @@
 				C27000000000000000000003 /* PanelSession.swift in Sources */,
 				BD000000000000000000000A /* SearchPane.swift in Sources */,
 				BD000000000000000000000B /* FormatBar.swift in Sources */,
+				BD61BA000000000000000003 /* BarMenu.swift in Sources */,
 				BD000000000000000000000C /* NotesModel.swift in Sources */,
 				BD000000000000000000000D /* EditorController.swift in Sources */,
 				BD000000000000000000000E /* MarkdownEditor.swift in Sources */,
@@ -510,6 +526,8 @@
 				BD0000000000000000000017 /* ThemeColors.swift in Sources */,
 				15F15E000000000000000003 /* Preferences.swift in Sources */,
 				BD0000000000000000000018 /* TipJarView.swift in Sources */,
+				BD61D5000000000000000003 /* DesignSystem.swift in Sources */,
+				BD61AB000000000000000003 /* AboutView.swift in Sources */,
 				BD0000000000000000000019 /* TipStore.swift in Sources */,
 				5E7710000000000000000003 /* StoreKitShop.swift in Sources */,
 				BD000000000000000000001A /* AppState.swift in Sources */,

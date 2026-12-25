@@ -97,6 +97,7 @@ import Testing
         environment = shared
 
         var roots = [AnyView(PanelContent(model: model, errorMessage: nil, environment: shared))]
+        roots.append(AnyView(SettingsView().appEnvironment(shared)))
         roots += SettingsTab.allCases.map { AnyView(SettingsTabContent(tab: $0).appEnvironment(shared)) }
         for root in roots {
             let window = offscreenWindow(NSHostingView(rootView: root))
@@ -118,8 +119,8 @@ import Testing
                                      shop: StoreKitShop(), session: session,
                                      showSettings: ShowSettingsAction { _ in })
 
-        settings.select(.credits)
-        #expect(preferences.settingsTab == .credits)
+        settings.select(.about)
+        #expect(preferences.settingsTab == .about)
         settings.select(.shortcuts)
         #expect(preferences.settingsTab == .shortcuts)
     }
