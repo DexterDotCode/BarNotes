@@ -9,3 +9,5 @@ The panel hides on focus loss as usual, including when the Settings window takes
 Note (spec #13): a pinned Panel does not hide on focus loss and floats above normal windows. When Settings becomes key over a pinned Panel, `PanelSession` raises Settings to float as well, and returns it to the normal level once the Panel is unpinned or closed.
 
 The window is hosted in AppKit rather than in a SwiftUI `Settings` scene; see ADR-0005 (proposed).
+
+Update (ADR-0006): the tabs are now a sidebar, in the order Basic, Shortcuts, Tip jar, About (formerly Credits).

@@ -8,9 +8,9 @@ import Observation
 @MainActor
 @Observable
 final class Preferences {
-    static let defaultFontSize = 13.0
+    static let defaultFontSize = 15.0
     static let fontSizeRange = 9.0...32.0
-    static let defaultPanelSize = CGSize(width: 400, height: 350)
+    static let defaultPanelSize = CGSize(width: 420, height: 500)
     static let minimumPanelSize = CGSize(width: 320, height: 240)
 
     private enum Key {
@@ -33,7 +33,7 @@ final class Preferences {
         didSet { defaults.set(fontDesign.rawValue, forKey: Key.fontDesign) }
     }
 
-    /// Background and text colours of the Panel.
+    /// Paper colour of the Panel.
     var theme: ThemeColors {
         didSet { defaults.set(theme.rawValue, forKey: Key.theme) }
     }
@@ -64,7 +64,7 @@ final class Preferences {
         let stored = defaults.object(forKey: Key.fontSize) as? Double
         storedFontSize = Self.clampedFontSize(stored ?? Self.defaultFontSize)
         fontDesign = Self.stored(Key.fontDesign, in: defaults) ?? .system
-        theme = Self.stored(Key.theme, in: defaults) ?? .blue
+        theme = defaults.string(forKey: Key.theme).flatMap(ThemeColors.init(stored:)) ?? .sky
         menuBarIcon = Self.stored(Key.menuBarIcon, in: defaults) ?? .pencil
         settingsTab = Self.stored(Key.settingsTab, in: defaults) ?? .basic
         let width = defaults.object(forKey: Key.panelWidth) as? Double

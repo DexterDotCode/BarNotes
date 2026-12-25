@@ -9,6 +9,10 @@ struct MarkdownEditor: NSViewRepresentable {
     var fontSize: Double
     var fontDesign: FontDesign
     var textColor: Color
+    /// Heading markers show only along with the bars.
+    var showsHeadingMarkers = true
+    /// Room kept above and below the note for the bars that float over it.
+    var barHeight: CGFloat = 0
     var controller: EditorController?
     var onFontSizeStep: (Int) -> Void = { _ in }
     /// Change this value to move keyboard focus into the editor.
@@ -26,7 +30,8 @@ struct MarkdownEditor: NSViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeNSView(context: Context) -> NSScrollView {
-        let textView = MarkdownTextView()
+        // TextKit 1: the text view draws checkboxes through its layout manager.
+        let textView = MarkdownTextView(usingTextLayoutManager: false)
         textView.delegate = context.coordinator
         textView.isRichText = false
         textView.allowsUndo = true
@@ -35,9 +40,11 @@ struct MarkdownEditor: NSViewRepresentable {
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
         textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
         textView.autoresizingMask = .width
         textView.textContainer?.widthTracksTextView = true
-        textView.textContainerInset = .zero
+        textView.textContainerInset = NSSize(width: 7, height: 2)
         context.coordinator.textView = textView
         controller?.textView = textView
 
@@ -45,6 +52,8 @@ struct MarkdownEditor: NSViewRepresentable {
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
+        scroll.automaticallyAdjustsContentInsets = false
+        scroll.contentInsets = NSEdgeInsets(top: barHeight, left: 0, bottom: barHeight, right: 0)
         scroll.documentView = textView
         return scroll
     }
@@ -64,6 +73,8 @@ struct MarkdownEditor: NSViewRepresentable {
             textView.breakUndoCoalescing()
             textView.undoManager?.removeAllActions()
             coordinator.restyle()
+            scroll.contentView.scroll(to: NSPoint(x: 0, y: -barHeight))
+            scroll.reflectScrolledClipView(scroll.contentView)
         } else if textView.string != text {
             // The same note with new text: an ordinary, undoable edit.
             let selection = textView.selectedRange()
@@ -72,6 +83,8 @@ struct MarkdownEditor: NSViewRepresentable {
             coordinator.restyle()
         } else if coordinator.lastStyle != style {
             coordinator.restyle()
+        } else if coordinator.headingMarkersShown != showsHeadingMarkers {
+            coordinator.updateHeadingMarkers()
         }
 
         if coordinator.lastFocusRequest != focusRequest {
@@ -88,6 +101,7 @@ struct MarkdownEditor: NSViewRepresentable {
         var loadedNoteID: UUID?
         /// The style last applied to the text, so updates can skip restyling.
         private(set) var lastStyle: Style?
+        private(set) var headingMarkersShown = true
         /// The editor's own undo history. The window's would outlive this editor, and a
         /// text view has no window yet when its first note is loaded.
         private let undo = UndoManager()
@@ -104,13 +118,24 @@ struct MarkdownEditor: NSViewRepresentable {
 
         func restyle() {
             guard let textView, let storage = textView.textStorage else { return }
-            let styler = MarkdownStyler(fontSize: parent.fontSize, design: parent.fontDesign.systemDesign,
-                                        textColor: NSColor(parent.textColor))
+            let styler = self.styler
             let selection = textView.selectedRange()
             styler.apply(to: storage)
             textView.typingAttributes = styler.baseAttributes
             textView.setSelectedRange(selection)
             lastStyle = parent.style
+            headingMarkersShown = parent.showsHeadingMarkers
+        }
+
+        func updateHeadingMarkers() {
+            guard let storage = textView?.textStorage else { return }
+            styler.updateHeadingMarkers(in: storage)
+            headingMarkersShown = parent.showsHeadingMarkers
+        }
+
+        private var styler: MarkdownStyler {
+            MarkdownStyler(fontSize: parent.fontSize, design: parent.fontDesign.systemDesign,
+                           textColor: NSColor(parent.textColor), showsHeadingMarkers: parent.showsHeadingMarkers)
         }
     }
 }

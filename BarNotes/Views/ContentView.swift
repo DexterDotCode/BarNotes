@@ -11,107 +11,162 @@ import SwiftUI
 
 
 struct ContentView: View {
+	/// Height of the areas the bars float in, above and below the note.
+	private static let barHeight: CGFloat = 56
+	
 	@Environment(Preferences.self) private var preferences
 	@Environment(PanelSession.self) private var session
 	
 	let model: NotesModel
 	@State private var editor = EditorController()
 	@Environment(\.showSettings) private var showSettings
-	@State private var toolbarsVisible = true
+	@State private var barsVisible = true
+	@State private var isMenuOpen = false
+	@State private var copyAnchor = MenuAnchor()
+	@State private var isCopyMenuOpen = false
 	@State private var idleTimer = IdleTimer(timeout: .seconds(2.5))
 	
-	/// The format bar and footer stay visible while searching.
-	private var showToolbars: Bool { toolbarsVisible || model.isSearching }
+	/// The bars stay visible while searching.
+	private var showBars: Bool { barsVisible || model.isSearching }
+	
+	private var theme: ThemeColors { preferences.theme }
 	
 	var body: some View {
-		VStack(spacing: 8) {
-			if model.isSearching {
-				SearchPane(model: model)
-			} else {
-				FormatBar(controller: editor)
-					.toolbarFade(visible: showToolbars)
-				MarkdownEditor(text: Binding(get: { model.currentBody }, set: { model.setBody($0) }),
-							   noteID: model.currentID,
-							   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
-							   textColor: preferences.theme.fontColor,
-							   controller: editor,
-							   onFontSizeStep: preferences.stepFontSize(by:),
-							   focusRequest: model.focusRequest)
+		note
+			.overlay(alignment: .top) {
+				if !model.isSearching {
+					topBar.barFade(visible: showBars)
+				}
 			}
-			
-			footer
-				.toolbarFade(visible: showToolbars || model.isNotSaved)
-		}
-		.padding()
-		.tint(preferences.theme.fontColor)
-		.background(preferences.theme.bgColor)
-		.onContinuousHover { phase in
-			if case .active = phase { revealToolbars() }
-		}
-		.onAppear(perform: revealToolbars)
+			.overlay(alignment: .bottom) {
+				footer.barFade(visible: showBars || model.isNotSaved)
+			}
+			.background(theme.background)
+			.onContinuousHover { phase in
+				if case .active = phase { revealBars() }
+			}
+			.onAppear(perform: revealBars)
 	}
 	
-	/// Shows both toolbars and hides them again after 2.5 idle seconds.
-	/// Every mouse movement restarts the countdown without starting a new task.
-	private func revealToolbars() {
-		if !toolbarsVisible { toolbarsVisible = true }
-		idleTimer.poke { toolbarsVisible = false }
+	@ViewBuilder private var note: some View {
+		if model.isSearching {
+			SearchPane(model: model)
+				.padding(.horizontal, 12)
+				.padding(.top, 12)
+				.padding(.bottom, Self.barHeight)
+		} else {
+			MarkdownEditor(text: Binding(get: { model.currentBody }, set: { edit($0) }),
+						   noteID: model.currentID,
+						   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
+						   textColor: Color(nsColor: .labelColor),
+						   showsHeadingMarkers: showBars,
+						   barHeight: Self.barHeight,
+						   controller: editor,
+						   onFontSizeStep: preferences.stepFontSize(by:),
+						   focusRequest: model.focusRequest)
+		}
+	}
+	
+	private func edit(_ text: String) {
+		model.setBody(text)
+		revealBars()
+	}
+	
+	/// Shows the bars and hides them again after 2.5 seconds without typing or mouse
+	/// movement, but not while one of their menus is open. Each call restarts the
+	/// countdown without starting a new task.
+	private func revealBars() {
+		if !barsVisible { barsVisible = true }
+		idleTimer.poke {
+			if isMenuOpen || isCopyMenuOpen { revealBars() } else { barsVisible = false }
+		}
+	}
+	
+	// MARK: Bars
+	
+	private var topBar: some View {
+		HStack {
+			FormatBar(controller: editor, isMenuOpen: $isMenuOpen)
+			Spacer()
+			pinButton
+		}
+		.padding(.horizontal, 12)
+		.frame(height: Self.barHeight)
+		.background { scrollFade(from: .top) }
+	}
+	
+	private var pinButton: some View {
+		Button {
+			session.isPinned.toggle()
+		} label: {
+			Image(systemName: session.isPinned ? "pin.fill" : "pin")
+				.foregroundStyle(session.isPinned ? Color.accentColor : .primary)
+		}
+		.buttonStyle(BarButtonStyle())
+		.floatingBar()
+		.accessibilityLabel(session.isPinned ? "Unpin window" : "Pin window")
+		.help(session.isPinned ? "Unpin (\(Command.pin.displayString))" : "Pin (\(Command.pin.displayString))")
 	}
 	
 	private var footer: some View {
-		HStack {
-			Menu {
-				Button("Copy") { copy(model.currentBody) }
-				Button("Copy as Plain Text") { copy(MarkdownEditing.plainText(model.currentBody)) }
-			} label: {
-				Image(systemName: "doc.on.doc")
+		HStack(spacing: 12) {
+			HStack(spacing: 1) {
+				copyButton
+				
+				Button("Tip jar", systemImage: "heart") { showSettings(.tips) }
+					.buttonStyle(BarButtonStyle())
+					.help("Tip jar")
+				
+				Button("Settings", systemImage: "ellipsis") { showSettings(.basic) }
+					.buttonStyle(BarButtonStyle())
+					.help("Settings")
 			}
-			.menuStyle(.borderlessButton)
-			.menuIndicator(.hidden)
-			.fixedSize()
-			.accessibilityLabel("Copy note")
-			.help("Copy")
+			.labelStyle(.iconOnly)
+			.floatingBar()
 			
-			Button {
-				showSettings(.tipJar)
-			} label: {
-				Image(systemName: "heart.fill")
-			}
-			.buttonStyle(.accessoryBar)
-			.accessibilityLabel("Tip Jar")
-			.help("Tip Jar")
-			
-			Button {
-				showSettings(.basic)
-			} label: {
-				Image(systemName: "ellipsis")
-			}
-			.buttonStyle(.accessoryBar)
-			.accessibilityLabel("Settings")
-			.help("Settings")
-			
-			Spacer()
+			Spacer(minLength: 0)
 			
 			if model.isNotSaved {
-				Text("Not saved")
-					.foregroundStyle(.red)
+				Label("Not saved", systemImage: "exclamationmark.triangle.fill")
+					.fontWeight(.medium)
+			} else {
+				Text(NoteContent.wordCountLabel(model.wordCount))
+					.foregroundStyle(Color.mutedInk)
 			}
-			Text(NoteContent.wordCountLabel(model.wordCount))
-				.foregroundStyle(.secondary)
-			Text(model.positionLabel)
-				.foregroundStyle(.secondary)
-				.monospacedDigit()
-			
-			Button {
-				session.isPinned.toggle()
-			} label: {
-				Image(systemName: session.isPinned ? "pin.fill" : "pin")
+			HStack(spacing: 6) {
+				Circle().fill(theme.mark).frame(width: 7, height: 7)
+					.accessibilityHidden(true)
+				Text(model.positionLabel)
+					.foregroundStyle(Color.mutedInk)
 			}
-			.buttonStyle(.accessoryBar)
-			.accessibilityLabel(session.isPinned ? "Unpin window" : "Pin window")
-			.help(session.isPinned ? "Unpin (\(Command.pin.displayString))" : "Pin (\(Command.pin.displayString))")
 		}
-		.font(.caption)
+		.font(.system(size: 12))
+		.monospacedDigit()
+		.lineLimit(1)
+		.padding(.horizontal, 12)
+		.frame(height: Self.barHeight)
+		.background { scrollFade(from: .bottom) }
+	}
+	
+	private var copyButton: some View {
+		Button("Copy note", systemImage: "square.on.square") {
+			isCopyMenuOpen = true
+			copyAnchor.openAbove(BarMenu.copy(
+				markdown: { copy(model.currentBody) },
+				plainText: { copy(MarkdownEditing.plainText(model.currentBody)) }))
+			isCopyMenuOpen = false
+		}
+		.buttonStyle(BarButtonStyle(isActive: isCopyMenuOpen))
+		.background { MenuAnchorView(anchor: copyAnchor) }
+		.help("Copy")
+	}
+	
+	/// Fades note text out as it scrolls under a bar, so the bar stays readable.
+	private func scrollFade(from edge: UnitPoint) -> some View {
+		LinearGradient(stops: [.init(color: theme.barFade, location: 0.6),
+							   .init(color: theme.barFade.opacity(0), location: 1)],
+					   startPoint: edge, endPoint: edge == .top ? .bottom : .top)
+			.allowsHitTesting(false)
 	}
 	
 	private func copy(_ text: String) {
@@ -151,7 +206,7 @@ private final class IdleTimer {
 
 private extension View {
 	/// Fades the view without changing layout. A hidden view ignores clicks.
-	func toolbarFade(visible: Bool) -> some View {
+	func barFade(visible: Bool) -> some View {
 		opacity(visible ? 1 : 0)
 			.allowsHitTesting(visible)
 			.animation(.easeInOut(duration: 0.25), value: visible)

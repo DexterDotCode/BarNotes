@@ -5,11 +5,11 @@ BarNotes is a tiny, secure notes app in the macOS menu bar. The multi-note desig
 ## Features
 
 - Multiple notes, one shown at a time, with a position indicator ("3 / 12", oldest note is 1) in the footer.
-- Markdown formatting with live styling (see ADR 0002), a format bar whose H button is a menu (H1, H2, H3, Body), word count, and copy (Markdown by default, "Copy as plain text" in the menu).
+- Markdown formatting with live styling (see ADR 0002), drawn task checkboxes, a format bar whose Aa button is a menu (Heading 1 to 3, Body and text size), word count, and copy (Markdown by default, "Copy as plain text" in the menu).
 - Encrypted local storage (ADR 0001), soft delete with Recently Deleted, auto-discard of blank notes.
 - Resizable, pinnable panel and a global hotkey (ADR 0003).
-- Tabbed Settings window (ADR 0004), including a read-only shortcut cheat-sheet.
-- The existing icon picker, themes, fonts and tip jar still work.
+- Settings window with a sidebar (ADR 0004, ADR 0006), including a read-only shortcut cheat-sheet.
+- Eight note colours plus Translucent, four note fonts, a menu bar icon picker and a tip jar.
 
 ## Shortcuts
 
@@ -27,7 +27,7 @@ BarNotes is a tiny, secure notes app in the macOS menu bar. The multi-note desig
 | `⌘⇧8` / `⌘⇧7` / `⌘⇧9` | Bullet, numbered, task list |
 | `⌥↑` / `⌥↓` | Move line |
 | `⌘+` / `⌘-` | Text size |
-| `⌘Return` | Open link under cursor |
+| `⌘↩` | Open link under cursor |
 | `Tab` / `⇧Tab` | Indent / outdent list item |
 
 Typing `# `, `- `, `* `, `1. ` or `[] ` auto-formats. Return continues a list and Return on an empty item leaves it. Numbered items renumber.
@@ -38,7 +38,7 @@ Underline, code and code blocks, math and keywords, extensions, iCloud sync, OCR
 
 ## Antinote reference
 
-Antinote (antinote.io) is a one-time-purchase macOS notes app. Adopted: pin, global hotkey, `⌘[`/`⌘]` navigation, `⌘F` list and search, recoverable trash, line move, text size, `⌘Return` for links, auto lists. Skipped: slotted notes, JavaScript extensions, math engine, iCloud sync, Screenshot to Text, timer, URL schemes, export integrations, card view. Its default global hotkey `⌥A` types "å" in many apps, so BarNotes uses `⌥⌘B`.
+Antinote (antinote.io) is a one-time-purchase macOS notes app. Adopted: pin, global hotkey, `⌘[`/`⌘]` navigation, `⌘F` list and search, recoverable trash, line move, text size, `⌘↩` for links, auto lists. Skipped: slotted notes, JavaScript extensions, math engine, iCloud sync, Screenshot to Text, timer, URL schemes, export integrations, card view. Its default global hotkey `⌥A` types "å" in many apps, so BarNotes uses `⌥⌘B`.
 
 ## Testing
 
@@ -47,18 +47,19 @@ Pure logic is tested with Swift Testing at these seams:
 - `NoteStore`, with an in-memory SwiftData container and key.
 - `MarkdownEditing`, table-driven.
 - `NotesModel`, over an in-memory `NoteStore` and its own `UserDefaults` suite.
-- `Preferences`, over its own `UserDefaults` suite: defaults, ranges and stored keys.
+- `Preferences`, over its own `UserDefaults` suite: defaults, ranges, stored keys and values from earlier versions.
 - `Command`: matching by character, scopes and the Settings shortcut list.
 - `PanelPlacement`: default and minimum sizes and keeping the Panel on screen.
 - `PanelSession`: open, close, pin, focus loss, saving on deactivation and quit, routing Esc and Panel commands, the icon click debounce and raising Settings over a pinned Panel.
 - `TipsStore`, over a fake shop: purchase and load states.
+- `MarkdownStyler`: checkbox and heading marker attributes.
 - Hosting roots, app-hosted in an offscreen window: the editor's undo across notes, and every window's content building with the shared environment.
 
 `NoteStore`, `MarkdownEditing`, the Markdown line parser and note content live in the local `BarNotesCore` package. Their tests run with no app host, through `swift test` in `BarNotesCore/` or the `BarNotes` scheme's test action, which also runs the app-hosted tests.
 
 AppKit glue (`NSTextView`, `NSPanel`, the hotkey, window levels) is checked by hand. The test host must not touch the live store, Keychain or menu bar.
 
-Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Return; `⌘B`, `⌘I`, `⌘⌥2`, Tab, `⌥↑`; `[] ` then click the checkbox; `⌘N`, `⌘[`, `⌘]`; `⌘F` with arrows and Return, and Recently Deleted after `⌘D`; resize, close and reopen; `⌘P` then click another app; Settings tabs and hotkey recorder.
+Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Return; `⌘B`, `⌘I`, `⌘⌥2`, Tab, `⌥↑`; `[] ` then click the checkbox; `⌘N`, `⌘[`, `⌘]`; `⌘F` with arrows and Return, and Recently Deleted after `⌘D`; resize, close and reopen; `⌘P` then click another app; scroll a long note under the bars; both bar menus, by mouse and keyboard; Settings tabs and hotkey recorder; everything in light and dark.
 
 ## Status
 
@@ -73,6 +74,8 @@ The multi-note app, the `⌘[`/`⌘]` direction fix, the Settings window and too
 
 Nothing here has been verified by hand in the running app, and the Swift test suite has not been run from this status update.
 
-The format bar and footer fade out after 2.5 seconds without mouse movement and return on movement. They stay visible while the search pane is open, and a hidden bar ignores clicks. Menus opened from the footer do not keep it visible, and there is no setting to turn auto-hide off.
+The redesign (ADR 0006) was written without a Mac: it has been syntax-checked only, not built, tested or seen running.
+
+The bars fade out after 2.5 seconds without typing or mouse movement and return on either. They stay visible while the search pane or one of their menus is open, and a hidden bar ignores clicks. There is no setting to turn auto-hide off.
 
 A pinned Panel floats above normal windows. When Settings becomes key over it, Settings floats too, and it returns to the normal level once the Panel is unpinned or closed.

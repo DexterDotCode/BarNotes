@@ -1,11 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// Owns the Settings window: native toolbar tabs, each holding SwiftUI content (ADR-0005).
+/// Owns the Settings window, which holds one SwiftUI view with a sidebar (ADR-0005, ADR-0006).
 ///
-/// StoreKit adds its payment sheet (`NSRemoteView`) to the tab's view. That view is a
-/// plain `NSView` around the SwiftUI content, because AppKit does not support adding
-/// subviews to a hosting controller's view.
+/// StoreKit adds its payment sheet (`NSRemoteView`) to the window's content view. That
+/// view is a plain `NSView` around the SwiftUI content, because AppKit does not support
+/// adding subviews to a hosting controller's view.
 @MainActor
 final class SettingsWindowController: NSObject, SettingsWindowPort, NSWindowDelegate {
     var onBecameKey: (() -> Void)?
@@ -14,7 +14,6 @@ final class SettingsWindowController: NSObject, SettingsWindowPort, NSWindowDele
     private let tipsStore: TipsStore
     private let makeEnvironment: () -> AppEnvironment
     private var window: NSWindow?
-    private var tabs: SettingsTabViewController?
 
     /// - Parameter makeEnvironment: Called when the window is first made. The environment
     ///   holds the Panel session, which in turn needs this controller.
@@ -31,13 +30,14 @@ final class SettingsWindowController: NSObject, SettingsWindowPort, NSWindowDele
         window?.makeKeyAndOrderFront(nil)
     }
 
-    /// Selects `tab`, making the window if needed, and records it in Preferences.
+    /// Selects `tab`, making the window if needed. The content follows Preferences, which
+    /// also remembers the tab.
     func select(_ tab: SettingsTab) {
-        // Recorded before the window is made, which shows the remembered tab first.
         preferences.settingsTab = tab
-        let tabs = tabs ?? makeWindow()
-        tabs.selectedTabViewItemIndex = SettingsTab.allCases.firstIndex(of: tab) ?? 0
-        tabDidChange(to: tab)
+        if window == nil { window = makeWindow() }
+        // Reopening on the Tip Jar retries a failed load; the view itself does so only
+        // when the tab changes.
+        if tab == .tipJar { Task { await tipsStore.loadProducts() } }
     }
 
     func setFloating(_ floating: Bool) {
@@ -50,66 +50,34 @@ final class SettingsWindowController: NSObject, SettingsWindowPort, NSWindowDele
         onBecameKey?()
     }
 
-    private func tabDidChange(to tab: SettingsTab) {
-        preferences.settingsTab = tab
-        // Each visit to the Tip Jar retries a failed load.
-        if tab == .tipJar { Task { await tipsStore.loadProducts() } }
-    }
-
-    private func makeWindow() -> SettingsTabViewController {
-        let environment = makeEnvironment()
-        let tabs = SettingsTabViewController()
-        tabs.tabStyle = .toolbar
-        for tab in SettingsTab.allCases {
-            let content = TabContentViewController(SettingsTabContent(tab: tab).appEnvironment(environment))
-            content.title = tab.title
-            let item = NSTabViewItem(viewController: content)
-            item.label = tab.title
-            item.image = NSImage(systemSymbolName: tab.icon, accessibilityDescription: tab.title)
-            tabs.addTabViewItem(item)
-        }
-        let window = NSWindow(contentViewController: tabs)
-        window.styleMask = [.titled, .closable]
-        window.toolbarStyle = .preference
+    private func makeWindow() -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: SettingsView.size),
+                              styleMask: [.titled, .closable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
+        window.title = String(localized: "BarNotes Settings")
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        // An empty toolbar makes the title bar tall enough to centre the close button
+        // on the heading, inside the sidebar.
+        window.toolbar = NSToolbar()
+        window.toolbarStyle = .unified
+        window.contentView = makeContentView()
+        window.setContentSize(SettingsView.size)
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
-        self.window = window
-        self.tabs = tabs
-        // Set last: adding the first item selects it, which must not overwrite the
-        // remembered tab.
-        tabs.onSelect = { [weak self] index in self?.tabDidChange(to: SettingsTab.allCases[index]) }
-        return tabs
-    }
-}
-
-/// Reports the tab the user picks in the toolbar.
-private final class SettingsTabViewController: NSTabViewController {
-    var onSelect: ((Int) -> Void)?
-
-    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: tabViewItem)
-        guard let tabViewItem else { return }
-        onSelect?(tabView.indexOfTabViewItem(tabViewItem))
-    }
-}
-
-/// A plain view around SwiftUI content.
-private final class TabContentViewController<Content: View>: NSViewController {
-    private let content: Content
-
-    init(_ content: Content) {
-        self.content = content
-        super.init(nibName: nil, bundle: nil)
-        preferredContentSize = SettingsTabContent.size
+        return window
     }
 
-    required init?(coder: NSCoder) { nil }
-
-    override func loadView() {
-        let hosting = NSHostingView(rootView: content)
+    private func makeContentView() -> NSView {
+        let hosting = NSHostingView(rootView: SettingsView().appEnvironment(makeEnvironment()))
+        // The window's size is fixed, so the content must not resize it.
+        hosting.sizingOptions = []
+        // The sidebar runs up behind the close button.
+        hosting.safeAreaRegions = []
         hosting.translatesAutoresizingMaskIntoConstraints = false
-        let container = NSView(frame: NSRect(origin: .zero, size: SettingsTabContent.size))
+        let container = NSView(frame: NSRect(origin: .zero, size: SettingsView.size))
         container.addSubview(hosting)
         NSLayoutConstraint.activate([
             hosting.leadingAnchor.constraint(equalTo: container.leadingAnchor),
@@ -117,6 +85,6 @@ private final class TabContentViewController<Content: View>: NSViewController {
             hosting.topAnchor.constraint(equalTo: container.topAnchor),
             hosting.bottomAnchor.constraint(equalTo: container.bottomAnchor),
         ])
-        view = container
+        return container
     }
 }

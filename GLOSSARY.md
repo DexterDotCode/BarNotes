@@ -24,13 +24,17 @@
 
 **Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
 
-**Format bar**: The slim bar above the editor with heading, bold, italic and list buttons.
+**Format bar**: The capsule floating above the note with text style, bold, italic and list buttons. The text style button opens a menu with the headings, body and text size.
 
-**Settings window**: A separate window with four tabs: Tip Jar, Basic Settings, Keyboard Shortcuts, Credits. It is the only window besides the Panel. The heart button opens it on the Tip Jar tab and the ellipsis on Basic Settings. Over a pinned Panel it floats.
+**Bars**: The format bar, the pin button and the footer. They float over the note, show on typing or mouse movement and fade when idle.
+
+**Note colour**: The paper colour of the Panel, one for all notes: Paper, Butter, Mint, Lilac, Peach, Sky, Rose, Lime or Translucent.
+
+**Settings window**: A separate window with a sidebar of four tabs: Basic, Shortcuts, Tip jar, About. The GitHub build has no Tip jar tab. It is the only window besides the Panel. The heart button opens it on the Tip jar tab (About in the GitHub build) and the ellipsis on Basic. Over a pinned Panel it floats.
 
 **Tip Jar**: Settings tab where the user buys a consumable tip. A purchase ends thanked, cancelled, pending or failed; only thanked and failed show an alert. If the tips fail to load, the tab says so and offers Try Again.
 
-**Preferences**: The owner of the settings the user chooses, their defaults and ranges. Font size, for example, defaults to 13 points and stays within 9 to 32. App state the user never picks, such as the last viewed note, is not a preference and stays with its owner.
+**Preferences**: The owner of the settings the user chooses, their defaults and ranges. Font size, for example, defaults to 15 points and stays within 9 to 32. App state the user never picks, such as the last viewed note, is not a preference and stays with its owner.
 
 **NoteStore**: Test seam owning the note lifecycle: create, edit, soft delete, restore, purge, ordering, search, encryption and legacy migration.
 

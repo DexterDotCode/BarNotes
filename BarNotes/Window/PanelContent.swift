@@ -29,7 +29,8 @@ extension NSView {
         blur.state = .active
         blur.blendingMode = .behindWindow
         blur.wantsLayer = true
-        blur.layer?.cornerRadius = 10
+        blur.layer?.cornerRadius = 18
+        blur.layer?.cornerCurve = .continuous
         blur.layer?.masksToBounds = true
 
         content.translatesAutoresizingMaskIntoConstraints = false
