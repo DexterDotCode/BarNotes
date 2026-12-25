@@ -62,7 +62,16 @@ Manual checklist: open with icon and hotkey; type `# Title`, Return, `- one`, Re
 
 ## Status
 
-The multi-note app, the `⌘[`/`⌘]` direction fix, the Settings window and toolbar auto-hide are on `main`. Nothing here has been verified by hand in the running app.
+The multi-note app, the `⌘[`/`⌘]` direction fix, the Settings window and toolbar auto-hide are on `main`. Recent work on `main` (spec #38, merged 2026-12-23):
+
+- A failed save keeps the edit, shows "Not saved" and retries on the next save. The open note's text is the truth, and a save patches one note instead of reloading all of them.
+- Settings is hosted in an AppKit window (`SettingsWindowController`), and the Tip Jar is a tab in it again. The Tip Jar's state machine is tested behind a shop port (`TipShop`).
+- `PanelSession` routes Panel commands and Esc, so close and pin work even when notes fail to open.
+- Every hosting root gets the same app environment (`AppEnvironment`).
+
+[ADR 0005](adr/0005-host-settings-in-an-appkit-window.md) stays proposed until a sandbox purchase confirms that StoreKit's payment sheet attaches to the Tip Jar tab without AppKit warnings.
+
+Nothing here has been verified by hand in the running app, and the Swift test suite has not been run from this status update.
 
 The format bar and footer fade out after 2.5 seconds without mouse movement and return on movement. They stay visible while the search pane is open, and a hidden bar ignores clicks. Menus opened from the footer do not keep it visible, and there is no setting to turn auto-hide off.
 
