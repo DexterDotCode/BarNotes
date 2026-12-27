@@ -10,11 +10,12 @@ import SwiftUI
 
 
 struct TipJarView: View {
-	@Environment(TipsStore.self) var store
+	@Environment(TipsStore.self) private var store
 	@Environment(StoreKitShop.self) private var shop
 	@Environment(\.purchase) private var purchase
 	
 	var body: some View {
+		@Bindable var store = store
 		VStack(spacing: 16) {
 			header
 			tipList
@@ -23,12 +24,12 @@ struct TipJarView: View {
 		.frame(maxWidth: .infinity)
 		// Each visit retries a failed load.
 		.task { await store.loadProducts() }
-		.alert("Thank you!", isPresented: isThankYouShown) {
+		.alert("Thank you!", isPresented: $store.isThankYouShown) {
 			Button("OK") { }
 		} message: {
 			Text("Your tip went through. It means a lot!")
 		}
-		.alert(isPresented: isErrorShown, error: store.error) { }
+		.alert(isPresented: $store.isErrorShown, error: store.error) { }
 	}
 	
 	private var header: some View {
@@ -97,22 +98,6 @@ struct TipJarView: View {
 		}
 		.padding(.horizontal, 12)
 		.frame(minHeight: 58)
-	}
-	
-	/// Shown while the store is thanked. Dismissing it resets the store.
-	private var isThankYouShown: Binding<Bool> {
-		Binding(
-			get: { store.state == .thanked },
-			set: { if !$0 { store.reset() } }
-		)
-	}
-	
-	/// Shown while the store has an error. Dismissing it resets the store.
-	private var isErrorShown: Binding<Bool> {
-		Binding(
-			get: { store.error != nil },
-			set: { if !$0 { store.reset() } }
-		)
 	}
 }
 
