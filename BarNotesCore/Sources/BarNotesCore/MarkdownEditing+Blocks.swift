@@ -55,39 +55,52 @@ extension MarkdownEditing {
         case bullet, numbered, task
     }
 
-    /// Toggle a heading level (1...3) on the selected lines; level 0, or the level
-    /// the lines already have, returns them to body text.
-    public static func setHeading(_ level: Int, _ edit: TextEdit) -> TextEdit {
-        rewriteMarkers(edit) { lines in
-            let alreadySet = lines.allSatisfy { $0.block == .heading(level) }
-            let marker = level > 0 && !alreadySet ? String(repeating: "#", count: level) + " " : ""
-            return lines.map { _ in marker }
-        }
+    /// What a line is, without its number or checked state. A list is one style
+    /// whatever its numbers are and whichever of its tasks are checked.
+    public enum BlockStyle: Equatable, Sendable {
+        case body
+        /// A heading level, 1...3.
+        case heading(Int)
+        case list(ListKind)
     }
 
-    /// Toggle a list kind on the selected lines. If every line already has it, the
-    /// markers are removed; otherwise every line gets it.
-    public static func toggleList(_ kind: ListKind, _ edit: TextEdit) -> TextEdit {
-        rewriteMarkers(edit) { lines in
-            if lines.allSatisfy({ $0.block.listKind == kind }) { return lines.map { _ in "" } }
-            return lines.enumerated().map { index, line in
-                switch kind {
-                case .bullet: line.block == .bullet ? line.marker : "- "
-                case .numbered: "\(index + 1). "
-                case .task:
+    /// The block style that every selected line has, or `nil` when they are mixed.
+    /// A blank line is body text. A selection that ends at the very start of a line
+    /// does not include that line.
+    public static func blockStyle(of edit: TextEdit) -> BlockStyle? {
+        let styles = selectedLines(edit).map(\.line.block.style)
+        return styles.allSatisfy { $0 == styles[0] } ? styles[0] : nil
+    }
+
+    /// Give every selected line a block style. Nothing changes if they all have it.
+    /// Body text removes heading and list markers.
+    public static func setBlockStyle(_ style: BlockStyle, _ edit: TextEdit) -> TextEdit {
+        if blockStyle(of: edit) == style { return edit }
+        return rewriteMarkers(edit) { lines in
+            lines.enumerated().map { index, line in
+                switch style {
+                case .body: ""
+                case .heading(let level): String(repeating: "#", count: level) + " "
+                case .list(.bullet): line.block == .bullet ? line.marker : "- "
+                case .list(.numbered): "\(index + 1). "
+                case .list(.task):
                     if case .task = line.block { line.marker } else { "- [ ] " }
                 }
             }
         }
     }
 
+    /// Toggle a block style on the selected lines. If every line already has it, they
+    /// return to body text; otherwise every line gets it.
+    public static func toggleBlockStyle(_ style: BlockStyle, _ edit: TextEdit) -> TextEdit {
+        setBlockStyle(blockStyle(of: edit) == style ? .body : style, edit)
+    }
+
     // MARK: Line rewriting
 
-    /// Replaces the marker of each line touched by the selection and carries the
-    /// selection through the change. A position inside a marker lands after the
-    /// new marker, and so does one at the start of a line with no marker, so a
-    /// caret on a blank line ends up after `- `.
-    static func rewriteMarkers(_ edit: TextEdit, _ newMarkers: ([MarkdownLine]) -> [String]) -> TextEdit {
+    /// The lines the selection touches, never empty, each with its range in the text
+    /// (terminator included).
+    private static func selectedLines(_ edit: TextEdit) -> [(range: NSRange, line: MarkdownLine)] {
         let ns = edit.text as NSString
         let range = ns.lineRange(for: edit.selection)
 
@@ -100,7 +113,19 @@ extension MarkdownEditing {
             position = end
         } while position < NSMaxRange(range)
 
-        let lines = lineRanges.map { MarkdownLine(ns.substring(with: $0).trimmingTrailingNewline()) }
+        return lineRanges.map { ($0, MarkdownLine(ns.substring(with: $0).trimmingTrailingNewline())) }
+    }
+
+    /// Replaces the marker of each line touched by the selection and carries the
+    /// selection through the change. A position inside a marker lands after the
+    /// new marker, and so does one at the start of a line with no marker, so a
+    /// caret on a blank line ends up after `- `.
+    static func rewriteMarkers(_ edit: TextEdit, _ newMarkers: ([MarkdownLine]) -> [String]) -> TextEdit {
+        let ns = edit.text as NSString
+        let range = ns.lineRange(for: edit.selection)
+        let selected = selectedLines(edit)
+        let lineRanges = selected.map(\.range)
+        let lines = selected.map(\.line)
         let markers = newMarkers(lines)
 
         var rebuilt = ""
@@ -165,13 +190,18 @@ extension MarkdownEditing {
 }
 
 extension MarkdownBlock {
-    var listKind: MarkdownEditing.ListKind? {
+    var style: MarkdownEditing.BlockStyle {
         switch self {
-        case .bullet: .bullet
-        case .numbered: .numbered
-        case .task: .task
-        case .body, .heading: nil
+        case .body: .body
+        case .heading(let level): .heading(level)
+        case .bullet: .list(.bullet)
+        case .numbered: .list(.numbered)
+        case .task: .list(.task)
         }
+    }
+
+    var listKind: MarkdownEditing.ListKind? {
+        if case .list(let kind) = style { kind } else { nil }
     }
 }
 

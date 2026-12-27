@@ -18,15 +18,15 @@
 
 **Pin**: Keeps the panel open when it loses focus. Not restored on the next open.
 
-**Panel session**: The open, close and pin policy for the Panel. Opening starts unpinned, out of search, with the cursor in the note. Closing saves pending edits. Losing focus closes the Panel unless it is pinned, and a click on the menu bar icon right after that close is ignored. While pinned, other windows such as Settings float in front of it. It also routes Panel commands and Esc: Esc leaves search, else closes the Panel, and is left to the input method while composing. Close and pin work even when notes failed to open. It saves pending edits on close, focus loss, app deactivation and quit.
+**Panel session**: The open, close and pin policy for the Panel. Opening starts unpinned, out of search, with the cursor in the note. Closing saves pending edits and discards the Search pane. Losing focus closes the Panel unless it is pinned, and a click on the menu bar icon right after that close is ignored. While pinned, other windows such as Settings float in front of it. It also routes Panel commands and Esc: Esc leaves search, else closes the Panel, and is left to the input method while composing. Close and pin work even when notes failed to open. It saves pending edits on close, focus loss, app deactivation and quit.
 
-**Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note.
+**Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note. Its query, filter, results, highlight and decrypted notes exist only while it is open: leaving search or closing the Panel discards them.
 
 **Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
 
 **Format bar**: The capsule floating above the note with text style, bold, italic and list buttons. The text style button opens a menu with the headings and body.
 
-**Bars**: The format bar, the pin button and the footer. They float over the note, show on typing or mouse movement and fade when idle.
+**Bars**: The format bar, the pin button and the footer. They float over the note. They show each time the Panel opens and on typing, mouse movement or a move to another note, and fade when idle. They stay while the pointer or keyboard focus is on a Bar, while VoiceOver is on, and while the search pane or a bar menu is open.
 
 **Note colour**: The paper colour of the Panel, one for all notes: Paper, Butter, Mint, Lilac, Peach, Sky, Rose, Lime or Translucent.
 
@@ -38,4 +38,6 @@
 
 **NoteStore**: Test seam owning the note lifecycle: create, edit, soft delete, restore, purge, ordering, search, encryption and legacy migration.
 
-**MarkdownEditing**: Test seam of pure `(text, selection) -> (text, selection)` functions for formatting, list continuation, indent and line move.
+**MarkdownEditing**: Test seam of pure `(text, selection) -> (text, selection)` functions for formatting, list continuation, indent and line move. It also reports the block style of the selected lines, and can set a block style or toggle it.
+
+**Block style**: What a line is: body, heading 1 to 3, or a bulleted, numbered or task list item. A blank line is body. A selection has one block style, or is mixed when its lines differ. The text style menu checks that style, checks nothing when mixed, and sets the chosen style on every selected line. A shortcut or list button toggles: it returns the lines to body only when every one already has the style.

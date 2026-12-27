@@ -15,11 +15,14 @@ import Testing
         ("a\n|b", 1, "a\n# |b"),
         ("«a\nb»", 2, "## «a\n## b»"),
         ("«# a\nb»", 1, "«# a\n# b»"),
+        ("«a\n# b»", 1, "# «a\n# b»"),
+        ("«# a\n\n# b»", 1, "«# a\n# \n# b»"),
+        ("«# a\n»b", 1, "«a\n»b"),
         ("«# a\n# b»", 1, "«a\nb»"),
         ("#### a|", 1, "# #### a|"),
     ])
-    func setHeading(input: String, level: Int, expected: String) {
-        let result = MarkdownEditing.setHeading(level, EditMarkup.parse(input))
+    func toggleHeadingStyle(input: String, level: Int, expected: String) {
+        let result = MarkdownEditing.toggleBlockStyle(level == 0 ? .body : .heading(level), EditMarkup.parse(input))
         #expect(EditMarkup.render(result) == expected)
     }
 
@@ -41,8 +44,61 @@ import Testing
         ("- a|", .task, "- [ ] a|"),
         ("|", .bullet, "- |"),
     ])
-    func toggleList(input: String, kind: MarkdownEditing.ListKind, expected: String) {
-        let result = MarkdownEditing.toggleList(kind, EditMarkup.parse(input))
+    func toggleListStyle(input: String, kind: MarkdownEditing.ListKind, expected: String) {
+        let result = MarkdownEditing.toggleBlockStyle(.list(kind), EditMarkup.parse(input))
+        #expect(EditMarkup.render(result) == expected)
+    }
+
+    @Test(arguments: [
+        ("|", MarkdownEditing.BlockStyle.body),
+        ("a\n|", .body),
+        ("a|\n# b", .body),
+        ("a\n# b|", .heading(1)),
+        ("«a\n\nb»", .body),
+        ("«## a\n## b»", .heading(2)),
+        ("#### a|", .body),
+        ("«- a\n  * b»", .list(.bullet)),
+        ("«1. a\n2. b»", .list(.numbered)),
+        ("«- [ ] a\n- [x] b»", .list(.task)),
+        // A selection that ends at the start of a line does not include it.
+        ("«# a\n»b", .heading(1)),
+        ("# a«\n»b", .heading(1)),
+        // Mixed.
+        ("«# a\nb»", nil),
+        ("«a\n# b»", nil),
+        ("# a«\nb»", nil),
+        ("«# a\n## b»", nil),
+        ("«# a\n\n# b»", nil),
+        ("«- a\n1. b»", nil),
+        ("«- a\n- [ ] b»", nil),
+    ] as [(String, MarkdownEditing.BlockStyle?)])
+    func blockStyle(input: String, expected: MarkdownEditing.BlockStyle?) {
+        #expect(MarkdownEditing.blockStyle(of: EditMarkup.parse(input)) == expected)
+    }
+
+    @Test(arguments: [
+        // One style.
+        ("hel|lo", MarkdownEditing.BlockStyle.heading(1), "# hel|lo"),
+        ("# hel|lo", .heading(1), "# hel|lo"),
+        ("«# a\n# b»", .heading(1), "«# a\n# b»"),
+        ("«## a\n## b»", .heading(1), "«# a\n# b»"),
+        ("«# a\n»b", .heading(2), "«## a\n»b"),
+        ("|", .heading(1), "# |"),
+        ("|", .body, "|"),
+        ("«# a\n# b»", .body, "«a\nb»"),
+        ("«- a\n- b»", .body, "«a\nb»"),
+        ("- [x] a|", .body, "a|"),
+        ("- a|", .list(.bullet), "- a|"),
+        ("«3. a\n4. b»", .list(.numbered), "«3. a\n4. b»"),
+        // Mixed.
+        ("«# a\nb»", .heading(1), "«# a\n# b»"),
+        ("«a\n# b»", .body, "«a\nb»"),
+        ("«# a\n\n- b»", .body, "«a\n\nb»"),
+        ("«# a\n\n# b»", .heading(1), "«# a\n# \n# b»"),
+        ("«- [x] a\nb»", .list(.task), "«- [x] a\n- [ ] b»"),
+    ])
+    func setBlockStyle(input: String, style: MarkdownEditing.BlockStyle, expected: String) {
+        let result = MarkdownEditing.setBlockStyle(style, EditMarkup.parse(input))
         #expect(EditMarkup.render(result) == expected)
     }
 }

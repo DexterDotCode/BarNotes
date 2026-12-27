@@ -6,6 +6,7 @@
 //
 
 import BarNotesCore
+import Combine
 import OSLog
 import SwiftUI
 
@@ -13,6 +14,9 @@ import SwiftUI
 struct ContentView: View {
 	/// Height of the areas the bars float in, above and below the note.
 	private static let barHeight: CGFloat = 56
+	/// Whether VoiceOver is on, now and on each change.
+	private static let voiceOver = NSWorkspace.shared.publisher(for: \.isVoiceOverEnabled)
+		.receive(on: DispatchQueue.main)
 	
 	@Environment(Preferences.self) private var preferences
 	@Environment(PanelSession.self) private var session
@@ -20,37 +24,52 @@ struct ContentView: View {
 	let model: NotesModel
 	@State private var editor = EditorController()
 	@Environment(\.showSettings) private var showSettings
-	@State private var barsVisible = true
-	@State private var isMenuOpen = false
+	@State private var bars: BarsVisibility
+	/// Where each Bar is, in global coordinates.
+	@State private var barFrames: [BarsVisibility.Bar: CGRect] = [:]
+	@FocusState private var focusedBar: BarsVisibility.Bar?
 	@State private var copyAnchor = MenuAnchor()
-	@State private var isCopyMenuOpen = false
-	@State private var idleTimer = IdleTimer(timeout: .seconds(2.5))
-	
-	/// The bars stay visible while searching.
-	private var showBars: Bool { barsVisible || model.isSearching }
 	
 	private var theme: ThemeColors { preferences.theme }
+	
+	init(model: NotesModel, bars: BarsVisibility = BarsVisibility()) {
+		self.model = model
+		_bars = State(initialValue: bars)
+	}
 	
 	var body: some View {
 		note
 			.overlay(alignment: .top) {
 				if !model.isSearching {
-					topBar.barFade(visible: showBars)
+					topBar.barFade(visible: bars.isVisible)
 				}
 			}
 			.overlay(alignment: .bottom) {
-				footer.barFade(visible: showBars || model.isNotSaved)
+				track(.footer, footer).barFade(visible: bars.isVisible || model.isNotSaved)
 			}
 			.background(theme.background)
-			.onContinuousHover { phase in
-				if case .active = phase { revealBars() }
+			// The Bars are found by position, since a hidden Bar gets no hover events.
+			.onContinuousHover(coordinateSpace: .global) { phase in
+				switch phase {
+				case .active(let location):
+					bars.pointerMoved(over: barFrames.first { $0.value.contains(location) }?.key)
+				case .ended:
+					bars.pointerLeftPanel()
+				}
 			}
-			.onAppear(perform: revealBars)
+			// The hosting view outlives each close, so `onAppear` would run only once.
+			.onChange(of: session.isOpen, initial: true) { _, isOpen in
+				if isOpen { bars.panelOpened() }
+			}
+			.onChange(of: model.isSearching, initial: true) { _, isOpen in bars.searchChanged(isOpen: isOpen) }
+			.onChange(of: model.currentID) { bars.activity() }
+			.onChange(of: focusedBar) { _, bar in bars.focusMoved(to: bar) }
+			.onReceive(Self.voiceOver) { bars.voiceOverChanged(isOn: $0) }
 	}
 	
 	@ViewBuilder private var note: some View {
-		if model.isSearching {
-			SearchPane(model: model)
+		if let search = model.search {
+			SearchPane(search: search, openHighlighted: model.openHighlighted)
 				.padding(.horizontal, 12)
 				.padding(.top, 12)
 				.padding(.bottom, Self.barHeight)
@@ -58,8 +77,7 @@ struct ContentView: View {
 			MarkdownEditor(text: Binding(get: { model.currentBody }, set: { edit($0) }),
 						   noteID: model.currentID,
 						   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
-						   textColor: Color(nsColor: .labelColor),
-						   showsHeadingMarkers: showBars,
+						   showsHeadingMarkers: bars.isVisible,
 						   barHeight: Self.barHeight,
 						   controller: editor,
 						   onFontSizeStep: preferences.stepFontSize(by:),
@@ -69,26 +87,30 @@ struct ContentView: View {
 	
 	private func edit(_ text: String) {
 		model.setBody(text)
-		revealBars()
-	}
-	
-	/// Shows the bars and hides them again after 2.5 seconds without typing or mouse
-	/// movement, but not while one of their menus is open. Each call restarts the
-	/// countdown without starting a new task.
-	private func revealBars() {
-		if !barsVisible { barsVisible = true }
-		idleTimer.poke {
-			if isMenuOpen || isCopyMenuOpen { revealBars() } else { barsVisible = false }
-		}
+		bars.activity()
 	}
 	
 	// MARK: Bars
 	
+	/// Reports where a Bar is and whether keyboard focus is inside it.
+	private func track(_ bar: BarsVisibility.Bar, _ content: some View) -> some View {
+		content
+			.focused($focusedBar, equals: bar)
+			.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { barFrames[bar] = $0 }
+	}
+	
+	/// The Bar under the pointer now. A menu swallows pointer movement while it is open, so
+	/// the last hover event is stale once it closes.
+	private func barUnderPointer() -> BarsVisibility.Bar? {
+		guard let location = copyAnchor.pointerLocation else { return nil }
+		return barFrames.first { $0.value.contains(location) }?.key
+	}
+	
 	private var topBar: some View {
 		HStack {
-			FormatBar(controller: editor, isMenuOpen: $isMenuOpen)
+			track(.formatBar, FormatBar(controller: editor, bars: bars, barUnderPointer: barUnderPointer))
 			Spacer()
-			pinButton
+			track(.pin, pinButton)
 		}
 		.padding(.horizontal, 12)
 		.frame(height: Self.barHeight)
@@ -150,13 +172,13 @@ struct ContentView: View {
 	
 	private var copyButton: some View {
 		Button("Copy note", systemImage: "square.on.square") {
-			isCopyMenuOpen = true
+			bars.menuOpened(on: .footer)
 			copyAnchor.openAbove(BarMenu.copy(
 				markdown: { copy(model.currentBody) },
 				plainText: { copy(MarkdownEditing.plainText(model.currentBody)) }))
-			isCopyMenuOpen = false
+			bars.menuClosed(pointerOver: barUnderPointer())
 		}
-		.buttonStyle(BarButtonStyle(isActive: isCopyMenuOpen))
+		.buttonStyle(BarButtonStyle(isActive: bars.openMenu == .footer))
 		.background { MenuAnchorView(anchor: copyAnchor) }
 		.help("Copy")
 	}
@@ -173,42 +195,5 @@ struct ContentView: View {
 		NSPasteboard.general.clearContents()
 		NSPasteboard.general.setString(text, forType: .string)
 		Logger.dataOperations.info("Text copied")
-	}
-}
-
-/// Calls back once activity stops for `timeout`. Each poke only moves the
-/// deadline; a single waiting task runs until the deadline holds.
-@MainActor
-private final class IdleTimer {
-	private let timeout: Duration
-	private var deadline = ContinuousClock.now
-	private var waiting: Task<Void, Never>?
-	/// The closure from the latest poke. It runs once the timer goes idle.
-	private var onIdle: (@MainActor () -> Void)?
-	
-	init(timeout: Duration) {
-		self.timeout = timeout
-	}
-	
-	func poke(onIdle: @escaping @MainActor () -> Void) {
-		deadline = .now + timeout
-		self.onIdle = onIdle
-		guard waiting == nil else { return }
-		waiting = Task {
-			while ContinuousClock.now < deadline {
-				try? await Task.sleep(until: deadline, clock: .continuous)
-			}
-			waiting = nil
-			self.onIdle?()
-		}
-	}
-}
-
-private extension View {
-	/// Fades the view without changing layout. A hidden view ignores clicks.
-	func barFade(visible: Bool) -> some View {
-		opacity(visible ? 1 : 0)
-			.allowsHitTesting(visible)
-			.animation(.easeInOut(duration: 0.25), value: visible)
 	}
 }

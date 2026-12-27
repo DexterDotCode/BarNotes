@@ -22,14 +22,14 @@
 		BBCA9E6D2D946F6C00B3BE9B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E672D946F6C00B3BE9B /* ContentView.swift */; };
 		BBCA9E6E2D946F6C00B3BE9B /* BarNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */; };
 		BBE7D2F02E30F00A00C87CFB /* TipJarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */; };
-		BB61D5000000000000000002 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61D5000000000000000001 /* DesignSystem.swift */; };
+		BB61D5000000000000000002 /* CapsuleButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61D5000000000000000001 /* CapsuleButtonStyle.swift */; };
 		BB61AB000000000000000002 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61AB000000000000000001 /* AboutView.swift */; };
-		BBE7D2F22E30F9DC00C87CFB /* TipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */; };
+		BBE7D2F22E30F9DC00C87CFB /* TipsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipsStore.swift */; };
 		5E7710000000000000000002 /* StoreKitShop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7710000000000000000001 /* StoreKitShop.swift */; };
 		5E7710000000000000000003 /* StoreKitShop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7710000000000000000001 /* StoreKitShop.swift */; };
 		BBE7D2F62E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */; };
 		BBF17E632D9ECFB200679ECC /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E622D9ECFB200679ECC /* AppState.swift */; };
-		BBF17E6B2D9EE0BC00679ECC /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* Settings.swift */; };
+		BBF17E6B2D9EE0BC00679ECC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* SettingsView.swift */; };
 		C16000000000000000000002 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16000000000000000000001 /* Command.swift */; };
 		BBB123FF881D2C2CA4A301BD /* NoteStore+Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */; };
 		BB9D83B0751F8E8E0997DAF3 /* MarkdownStyler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB734A7DDFD5DB10CC28B925 /* MarkdownStyler.swift */; };
@@ -67,15 +67,15 @@
 		C16000000000000000000003 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16000000000000000000001 /* Command.swift */; };
 		BD0000000000000000000017 /* ThemeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB87181E2D96801600918708 /* ThemeColors.swift */; };
 		BD0000000000000000000018 /* TipJarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */; };
-		BD61D5000000000000000003 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61D5000000000000000001 /* DesignSystem.swift */; };
+		BD61D5000000000000000003 /* CapsuleButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61D5000000000000000001 /* CapsuleButtonStyle.swift */; };
 		BD61AB000000000000000003 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB61AB000000000000000001 /* AboutView.swift */; };
-		BD0000000000000000000019 /* TipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */; };
+		BD0000000000000000000019 /* TipsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7D2F12E30F9DC00C87CFB /* TipsStore.swift */; };
 		BD000000000000000000001A /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E622D9ECFB200679ECC /* AppState.swift */; };
 		BD000000000000000000001B /* FontDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3EAD282E38FEBC0009833A /* FontDesign.swift */; };
 		BD000000000000000000001C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E672D946F6C00B3BE9B /* ContentView.swift */; };
 		BD000000000000000000001D /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB7F70792E341063008DC84E /* Constants.swift */; };
 		BD000000000000000000001E /* MenuBarIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3EAD252E38FCA10009833A /* MenuBarIcon.swift */; };
-		BD000000000000000000001F /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* Settings.swift */; };
+		BD000000000000000000001F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF17E6A2D9EE0BC00679ECC /* SettingsView.swift */; };
 		BD0000000000000000000020 /* BarNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */; };
 		BD0000000000000000000022 /* Logger+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5E3A9D2E2C2AB900F53E8B /* Logger+Ext.swift */; };
 		BD0000000000000000000023 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBCA9E642D946F6C00B3BE9B /* Preview Assets.xcassets */; };
@@ -84,6 +84,56 @@
 		BD000000000000000000002A /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000026 /* KeychainAccess */; };
 		BD000000000000000000002B /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000027 /* KeyboardShortcuts */; };
 		BD000000000000000000002C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000028 /* Sparkle */; };
+		2C10CB1A258F02441D255035 /* SearchPaneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CB63306A205D05D45EB560 /* SearchPaneModel.swift */; };
+		2F6FFFD43C45FAE29A8AA379 /* SearchPaneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CB63306A205D05D45EB560 /* SearchPaneModel.swift */; };
+		A70E93DB42DA7B674073276A /* AppComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */; };
+		BEDD6C1F79414665DFC38287 /* AppComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */; };
+		4F287F0EAA99E1B0FDCB8597 /* PanelInputAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */; };
+		B5EFBEF0C1B666E3CD315843 /* PanelInputAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */; };
+		F87CC9300A18A725C5A885F2 /* SettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D2C63E26E30707A87B68E /* SettingsTab.swift */; };
+		AB6646E6DB646DA0F7B9BF79 /* SettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1D2C63E26E30707A87B68E /* SettingsTab.swift */; };
+		054532906B8FEBDDFF3144D2 /* SidebarRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8995480ED588E39677F7C3E /* SidebarRow.swift */; };
+		CB9E8BDA8ED810FCE2D53E25 /* SidebarRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8995480ED588E39677F7C3E /* SidebarRow.swift */; };
+		FCEDF536A489782C6944843A /* SettingsTabContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B463FEE9E45FFF550446E7 /* SettingsTabContent.swift */; };
+		843E94CBB43808D950B53942 /* SettingsTabContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B463FEE9E45FFF550446E7 /* SettingsTabContent.swift */; };
+		E1380BD9BE76C1BEA1EC8F85 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46ABB8D38AC6EB3C3B161ED /* AppVersion.swift */; };
+		7E11CB7763D4FA7503D4709F /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46ABB8D38AC6EB3C3B161ED /* AppVersion.swift */; };
+		2B4B8835A3A3A2392809465A /* BasicSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C671680336E58DB63160B53A /* BasicSettingsView.swift */; };
+		93B7C3A95ABE0AEBBC175F01 /* BasicSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C671680336E58DB63160B53A /* BasicSettingsView.swift */; };
+		6C7F9268BA9C50344F30F6AC /* ColourSwatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24FE9DDC512AF3CFD7670B0 /* ColourSwatch.swift */; };
+		35F9936876C66DAE430404C7 /* ColourSwatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24FE9DDC512AF3CFD7670B0 /* ColourSwatch.swift */; };
+		C9C130ACA93F310BAD7DF2D4 /* NotePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7D4E9F353D06E317C50FAA6 /* NotePreview.swift */; };
+		87E4CC2167BFC9309C5B6A58 /* NotePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7D4E9F353D06E317C50FAA6 /* NotePreview.swift */; };
+		CF0B04FBB04CDE0BBEB00A77 /* KeyboardShortcutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2EF4494ACA1104417F2BF3 /* KeyboardShortcutsView.swift */; };
+		FA988E1F1537FEF5A5DDC4D5 /* KeyboardShortcutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2EF4494ACA1104417F2BF3 /* KeyboardShortcutsView.swift */; };
+		138089FFEE99550092470FBE /* ShortcutList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F367ED65DE0D67FA127E2D /* ShortcutList.swift */; };
+		A867489F44B0252090786EA8 /* ShortcutList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F367ED65DE0D67FA127E2D /* ShortcutList.swift */; };
+		8C8024F73F139AF467A4BD42 /* Color+Muted.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9ED1B8CF551A6E3353C9C0E /* Color+Muted.swift */; };
+		7E4C1ACC73BBD2EDD21904A4 /* Color+Muted.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9ED1B8CF551A6E3353C9C0E /* Color+Muted.swift */; };
+		B3C08D42C88BB3F384326D83 /* View+FloatingBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A74EA431AA9C61D7883CB1 /* View+FloatingBar.swift */; };
+		D44D32AFB583A37B7D1E9FA2 /* View+FloatingBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A74EA431AA9C61D7883CB1 /* View+FloatingBar.swift */; };
+		23C572D51E55CD5307AF3729 /* BarButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4F667D9A072F2271802802 /* BarButtonStyle.swift */; };
+		A53D03027EBF449762F71330 /* BarButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4F667D9A072F2271802802 /* BarButtonStyle.swift */; };
+		8AB35406AE22279632EB1381 /* SettingsGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E476471B831BAB823443EB6D /* SettingsGroup.swift */; };
+		FBE5B3C4F9519DA7378DEA1A /* SettingsGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E476471B831BAB823443EB6D /* SettingsGroup.swift */; };
+		DC36E50B2FFCAD9D60EA585C /* SettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E223EF4D115445C728DFF1 /* SettingsRow.swift */; };
+		E8D2FB49E54B6CC8A0BF9A97 /* SettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E223EF4D115445C728DFF1 /* SettingsRow.swift */; };
+		845D3E3CC36BF13FCDCCF4C4 /* SettingsDivider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E0277CA1889455C3000606 /* SettingsDivider.swift */; };
+		1B19AB0CBE5279334C713410 /* SettingsDivider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E0277CA1889455C3000606 /* SettingsDivider.swift */; };
+		4C93A2FE355014875FD852A0 /* SettingsSectionTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628FE6F8E17679D8DBB0A276 /* SettingsSectionTitle.swift */; };
+		3F0243EF12942C4625730C32 /* SettingsSectionTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628FE6F8E17679D8DBB0A276 /* SettingsSectionTitle.swift */; };
+		43EB917B00A90FEBBEC09B1E /* IconTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F98FDD85C4FAE8645DABDAE /* IconTile.swift */; };
+		B9D76C3D01B9C4333688E824 /* IconTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F98FDD85C4FAE8645DABDAE /* IconTile.swift */; };
+		71BCE064EE3F4E9E89953F6A /* TextSizeStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */; };
+		AE69B42308F204D507EAE11D /* TextSizeStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */; };
+		D842C24EF143307EB003374A /* TaskCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A842E7897873CCF63D81A26E /* TaskCheckbox.swift */; };
+		DBECFB26399A59C00B157330 /* TaskCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A842E7897873CCF63D81A26E /* TaskCheckbox.swift */; };
+		C4A001A14F14E9E04E4D4FBB /* NoteTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91408D0E3757B9727C4833AA /* NoteTypography.swift */; };
+		A077B631949A8C67E5EC7051 /* NoteTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91408D0E3757B9727C4833AA /* NoteTypography.swift */; };
+		5007CE64399844F910250C7E /* BarsVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */; };
+		AFC21E9A44A42062C940514A /* BarsVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */; };
+		D2250E326CDC0A62D84F3238 /* BarFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91F763E073D93BC26E1E630 /* BarFade.swift */; };
+		8438DEFD2C5C4819E255127B /* BarFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91F763E073D93BC26E1E630 /* BarFade.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -111,13 +161,13 @@
 		BBCA9E682D946F6C00B3BE9B /* BarNotes.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BarNotes.entitlements; sourceTree = "<group>"; };
 		BBCA9E692D946F6C00B3BE9B /* BarNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarNotes.swift; sourceTree = "<group>"; };
 		BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarView.swift; sourceTree = "<group>"; };
-		BB61D5000000000000000001 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		BB61D5000000000000000001 /* CapsuleButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapsuleButtonStyle.swift; sourceTree = "<group>"; };
 		BB61AB000000000000000001 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
-		BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipStore.swift; sourceTree = "<group>"; };
+		BBE7D2F12E30F9DC00C87CFB /* TipsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipsStore.swift; sourceTree = "<group>"; };
 		5E7710000000000000000001 /* StoreKitShop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitShop.swift; sourceTree = "<group>"; };
 		BBE7D2F52E31006500C87CFB /* BarNotesStoreKitConfiguration.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = BarNotesStoreKitConfiguration.storekit; sourceTree = "<group>"; };
 		BBF17E622D9ECFB200679ECC /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
-		BBF17E6A2D9EE0BC00679ECC /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		BBF17E6A2D9EE0BC00679ECC /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BB10A0032E40000000A1B2C3 /* BarNotesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BarNotesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C16000000000000000000001 /* Command.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Command.swift; sourceTree = "<group>"; };
 		BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NoteStore+Keychain.swift"; sourceTree = "<group>"; };
@@ -139,6 +189,31 @@
 		BD0000000000000000000004 /* Info-Direct.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Direct.plist"; sourceTree = "<group>"; };
 		BD0000000000000000000005 /* BarNotesDirect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BarNotesDirect.entitlements; sourceTree = "<group>"; };
 		BD000000000000000000002E /* BarNotes Direct.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BarNotes Direct.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		92CB63306A205D05D45EB560 /* SearchPaneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPaneModel.swift; sourceTree = "<group>"; };
+		9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppComposition.swift; sourceTree = "<group>"; };
+		2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelInputAdapter.swift; sourceTree = "<group>"; };
+		4F1D2C63E26E30707A87B68E /* SettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTab.swift; sourceTree = "<group>"; };
+		F8995480ED588E39677F7C3E /* SidebarRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarRow.swift; sourceTree = "<group>"; };
+		D0B463FEE9E45FFF550446E7 /* SettingsTabContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTabContent.swift; sourceTree = "<group>"; };
+		F46ABB8D38AC6EB3C3B161ED /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
+		C671680336E58DB63160B53A /* BasicSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BasicSettingsView.swift; sourceTree = "<group>"; };
+		A24FE9DDC512AF3CFD7670B0 /* ColourSwatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColourSwatch.swift; sourceTree = "<group>"; };
+		F7D4E9F353D06E317C50FAA6 /* NotePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotePreview.swift; sourceTree = "<group>"; };
+		1F2EF4494ACA1104417F2BF3 /* KeyboardShortcutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardShortcutsView.swift; sourceTree = "<group>"; };
+		A7F367ED65DE0D67FA127E2D /* ShortcutList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutList.swift; sourceTree = "<group>"; };
+		C9ED1B8CF551A6E3353C9C0E /* Color+Muted.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Muted.swift"; sourceTree = "<group>"; };
+		16A74EA431AA9C61D7883CB1 /* View+FloatingBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+FloatingBar.swift"; sourceTree = "<group>"; };
+		9C4F667D9A072F2271802802 /* BarButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarButtonStyle.swift; sourceTree = "<group>"; };
+		E476471B831BAB823443EB6D /* SettingsGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsGroup.swift; sourceTree = "<group>"; };
+		65E223EF4D115445C728DFF1 /* SettingsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRow.swift; sourceTree = "<group>"; };
+		81E0277CA1889455C3000606 /* SettingsDivider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDivider.swift; sourceTree = "<group>"; };
+		628FE6F8E17679D8DBB0A276 /* SettingsSectionTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSectionTitle.swift; sourceTree = "<group>"; };
+		4F98FDD85C4FAE8645DABDAE /* IconTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconTile.swift; sourceTree = "<group>"; };
+		5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeStepper.swift; sourceTree = "<group>"; };
+		A842E7897873CCF63D81A26E /* TaskCheckbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCheckbox.swift; sourceTree = "<group>"; };
+		91408D0E3757B9727C4833AA /* NoteTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTypography.swift; sourceTree = "<group>"; };
+		443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarsVisibility.swift; sourceTree = "<group>"; };
+		E91F763E073D93BC26E1E630 /* BarFade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarFade.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -196,7 +271,7 @@
 				BB0617792661287BA8643B1A /* NoteStore+Keychain.swift */,
 				C16000000000000000000001 /* Command.swift */,
 				BBF17E622D9ECFB200679ECC /* AppState.swift */,
-				BBE7D2F12E30F9DC00C87CFB /* TipStore.swift */,
+				BBE7D2F12E30F9DC00C87CFB /* TipsStore.swift */,
 				5E7710000000000000000001 /* StoreKitShop.swift */,
 				BB87181E2D96801600918708 /* ThemeColors.swift */,
 				15F15E000000000000000001 /* Preferences.swift */,
@@ -266,18 +341,47 @@
 		BBE7D2E32E2F2A2800C87CFB /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				4F98FDD85C4FAE8645DABDAE /* IconTile.swift */,
+				9C4F667D9A072F2271802802 /* BarButtonStyle.swift */,
+				16A74EA431AA9C61D7883CB1 /* View+FloatingBar.swift */,
+				C9ED1B8CF551A6E3353C9C0E /* Color+Muted.swift */,
+				E91F763E073D93BC26E1E630 /* BarFade.swift */,
 				BBCA9E672D946F6C00B3BE9B /* ContentView.swift */,
 				BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */,
-				BB61D5000000000000000001 /* DesignSystem.swift */,
+				BB61D5000000000000000001 /* CapsuleButtonStyle.swift */,
 				BB61AB000000000000000001 /* AboutView.swift */,
-				BBF17E6A2D9EE0BC00679ECC /* Settings.swift */,
+				BB5E77000000000000000051 /* Settings */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		BB5E77000000000000000051 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */,
+				628FE6F8E17679D8DBB0A276 /* SettingsSectionTitle.swift */,
+				81E0277CA1889455C3000606 /* SettingsDivider.swift */,
+				65E223EF4D115445C728DFF1 /* SettingsRow.swift */,
+				E476471B831BAB823443EB6D /* SettingsGroup.swift */,
+				A7F367ED65DE0D67FA127E2D /* ShortcutList.swift */,
+				1F2EF4494ACA1104417F2BF3 /* KeyboardShortcutsView.swift */,
+				F7D4E9F353D06E317C50FAA6 /* NotePreview.swift */,
+				A24FE9DDC512AF3CFD7670B0 /* ColourSwatch.swift */,
+				C671680336E58DB63160B53A /* BasicSettingsView.swift */,
+				F46ABB8D38AC6EB3C3B161ED /* AppVersion.swift */,
+				D0B463FEE9E45FFF550446E7 /* SettingsTabContent.swift */,
+				F8995480ED588E39677F7C3E /* SidebarRow.swift */,
+				4F1D2C63E26E30707A87B68E /* SettingsTab.swift */,
+				BBF17E6A2D9EE0BC00679ECC /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		BB415F514BB415941C4393F0 /* Editor */ = {
 			isa = PBXGroup;
 			children = (
+				91408D0E3757B9727C4833AA /* NoteTypography.swift */,
+				A842E7897873CCF63D81A26E /* TaskCheckbox.swift */,
 				BBEA6C540D11D23374A0B547 /* EditorController.swift */,
 				BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */,
 				BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */,
@@ -289,6 +393,8 @@
 		BB6C26371BEB3E8F5E428860 /* Notes */ = {
 			isa = PBXGroup;
 			children = (
+				92CB63306A205D05D45EB560 /* SearchPaneModel.swift */,
+				443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */,
 				BBA5E8303511B119AE8391CF /* SearchPane.swift */,
 				BB820169DCDA413949DCBA7D /* FormatBar.swift */,
 				BB61BA000000000000000001 /* BarMenu.swift */,
@@ -300,6 +406,8 @@
 		BB536A99A61C293D4B629BE7 /* Window */ = {
 			isa = PBXGroup;
 			children = (
+				2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */,
+				9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */,
 				BB242F701073F2887D0DC80D /* AppDelegate.swift */,
 				BB85BF5F484F36CEE057968D /* PanelContent.swift */,
 				5E7720000000000000000001 /* AppEnvironment.swift */,
@@ -461,6 +569,31 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2C10CB1A258F02441D255035 /* SearchPaneModel.swift in Sources */,
+				4F287F0EAA99E1B0FDCB8597 /* PanelInputAdapter.swift in Sources */,
+				A70E93DB42DA7B674073276A /* AppComposition.swift in Sources */,
+				71BCE064EE3F4E9E89953F6A /* TextSizeStepper.swift in Sources */,
+				43EB917B00A90FEBBEC09B1E /* IconTile.swift in Sources */,
+				4C93A2FE355014875FD852A0 /* SettingsSectionTitle.swift in Sources */,
+				845D3E3CC36BF13FCDCCF4C4 /* SettingsDivider.swift in Sources */,
+				DC36E50B2FFCAD9D60EA585C /* SettingsRow.swift in Sources */,
+				8AB35406AE22279632EB1381 /* SettingsGroup.swift in Sources */,
+				23C572D51E55CD5307AF3729 /* BarButtonStyle.swift in Sources */,
+				B3C08D42C88BB3F384326D83 /* View+FloatingBar.swift in Sources */,
+				8C8024F73F139AF467A4BD42 /* Color+Muted.swift in Sources */,
+				138089FFEE99550092470FBE /* ShortcutList.swift in Sources */,
+				CF0B04FBB04CDE0BBEB00A77 /* KeyboardShortcutsView.swift in Sources */,
+				C9C130ACA93F310BAD7DF2D4 /* NotePreview.swift in Sources */,
+				6C7F9268BA9C50344F30F6AC /* ColourSwatch.swift in Sources */,
+				2B4B8835A3A3A2392809465A /* BasicSettingsView.swift in Sources */,
+				E1380BD9BE76C1BEA1EC8F85 /* AppVersion.swift in Sources */,
+				FCEDF536A489782C6944843A /* SettingsTabContent.swift in Sources */,
+				054532906B8FEBDDFF3144D2 /* SidebarRow.swift in Sources */,
+				F87CC9300A18A725C5A885F2 /* SettingsTab.swift in Sources */,
+				C4A001A14F14E9E04E4D4FBB /* NoteTypography.swift in Sources */,
+				D842C24EF143307EB003374A /* TaskCheckbox.swift in Sources */,
+				D2250E326CDC0A62D84F3238 /* BarFade.swift in Sources */,
+				5007CE64399844F910250C7E /* BarsVisibility.swift in Sources */,
 				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
 				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
 				5E7720000000000000000002 /* AppEnvironment.swift in Sources */,
@@ -480,16 +613,16 @@
 				BB87181F2D96801600918708 /* ThemeColors.swift in Sources */,
 				15F15E000000000000000002 /* Preferences.swift in Sources */,
 				BBE7D2F02E30F00A00C87CFB /* TipJarView.swift in Sources */,
-				BB61D5000000000000000002 /* DesignSystem.swift in Sources */,
+				BB61D5000000000000000002 /* CapsuleButtonStyle.swift in Sources */,
 				BB61AB000000000000000002 /* AboutView.swift in Sources */,
-				BBE7D2F22E30F9DC00C87CFB /* TipStore.swift in Sources */,
+				BBE7D2F22E30F9DC00C87CFB /* TipsStore.swift in Sources */,
 				5E7710000000000000000002 /* StoreKitShop.swift in Sources */,
 				BBF17E632D9ECFB200679ECC /* AppState.swift in Sources */,
 				BB3EAD292E38FEBC0009833A /* FontDesign.swift in Sources */,
 				BBCA9E6D2D946F6C00B3BE9B /* ContentView.swift in Sources */,
 				BB7F707A2E341063008DC84E /* Constants.swift in Sources */,
 				BB3EAD262E38FCA10009833A /* MenuBarIcon.swift in Sources */,
-				BBF17E6B2D9EE0BC00679ECC /* Settings.swift in Sources */,
+				BBF17E6B2D9EE0BC00679ECC /* SettingsView.swift in Sources */,
 				BBCA9E6E2D946F6C00B3BE9B /* BarNotes.swift in Sources */,
 				BB5E3A9E2E2C2AB900F53E8B /* Logger+Ext.swift in Sources */,
 				BD0000000000000000000002 /* AppUpdater.swift in Sources */,
@@ -507,6 +640,31 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2F6FFFD43C45FAE29A8AA379 /* SearchPaneModel.swift in Sources */,
+				B5EFBEF0C1B666E3CD315843 /* PanelInputAdapter.swift in Sources */,
+				BEDD6C1F79414665DFC38287 /* AppComposition.swift in Sources */,
+				AE69B42308F204D507EAE11D /* TextSizeStepper.swift in Sources */,
+				B9D76C3D01B9C4333688E824 /* IconTile.swift in Sources */,
+				3F0243EF12942C4625730C32 /* SettingsSectionTitle.swift in Sources */,
+				1B19AB0CBE5279334C713410 /* SettingsDivider.swift in Sources */,
+				E8D2FB49E54B6CC8A0BF9A97 /* SettingsRow.swift in Sources */,
+				FBE5B3C4F9519DA7378DEA1A /* SettingsGroup.swift in Sources */,
+				A53D03027EBF449762F71330 /* BarButtonStyle.swift in Sources */,
+				D44D32AFB583A37B7D1E9FA2 /* View+FloatingBar.swift in Sources */,
+				7E4C1ACC73BBD2EDD21904A4 /* Color+Muted.swift in Sources */,
+				A867489F44B0252090786EA8 /* ShortcutList.swift in Sources */,
+				FA988E1F1537FEF5A5DDC4D5 /* KeyboardShortcutsView.swift in Sources */,
+				87E4CC2167BFC9309C5B6A58 /* NotePreview.swift in Sources */,
+				35F9936876C66DAE430404C7 /* ColourSwatch.swift in Sources */,
+				93B7C3A95ABE0AEBBC175F01 /* BasicSettingsView.swift in Sources */,
+				7E11CB7763D4FA7503D4709F /* AppVersion.swift in Sources */,
+				843E94CBB43808D950B53942 /* SettingsTabContent.swift in Sources */,
+				CB9E8BDA8ED810FCE2D53E25 /* SidebarRow.swift in Sources */,
+				AB6646E6DB646DA0F7B9BF79 /* SettingsTab.swift in Sources */,
+				A077B631949A8C67E5EC7051 /* NoteTypography.swift in Sources */,
+				DBECFB26399A59C00B157330 /* TaskCheckbox.swift in Sources */,
+				8438DEFD2C5C4819E255127B /* BarFade.swift in Sources */,
+				AFC21E9A44A42062C940514A /* BarsVisibility.swift in Sources */,
 				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
 				BD0000000000000000000008 /* PanelContent.swift in Sources */,
 				5E7720000000000000000003 /* AppEnvironment.swift in Sources */,
@@ -526,16 +684,16 @@
 				BD0000000000000000000017 /* ThemeColors.swift in Sources */,
 				15F15E000000000000000003 /* Preferences.swift in Sources */,
 				BD0000000000000000000018 /* TipJarView.swift in Sources */,
-				BD61D5000000000000000003 /* DesignSystem.swift in Sources */,
+				BD61D5000000000000000003 /* CapsuleButtonStyle.swift in Sources */,
 				BD61AB000000000000000003 /* AboutView.swift in Sources */,
-				BD0000000000000000000019 /* TipStore.swift in Sources */,
+				BD0000000000000000000019 /* TipsStore.swift in Sources */,
 				5E7710000000000000000003 /* StoreKitShop.swift in Sources */,
 				BD000000000000000000001A /* AppState.swift in Sources */,
 				BD000000000000000000001B /* FontDesign.swift in Sources */,
 				BD000000000000000000001C /* ContentView.swift in Sources */,
 				BD000000000000000000001D /* Constants.swift in Sources */,
 				BD000000000000000000001E /* MenuBarIcon.swift in Sources */,
-				BD000000000000000000001F /* Settings.swift in Sources */,
+				BD000000000000000000001F /* SettingsView.swift in Sources */,
 				BD0000000000000000000020 /* BarNotes.swift in Sources */,
 				BD0000000000000000000022 /* Logger+Ext.swift in Sources */,
 				BD0000000000000000000003 /* AppUpdater.swift in Sources */,

@@ -11,7 +11,7 @@ import Testing
     }
 
     private func styler(_ showsHeadingMarkers: Bool) -> MarkdownStyler {
-        MarkdownStyler(fontSize: 15, design: nil, textColor: .black, showsHeadingMarkers: showsHeadingMarkers)
+        MarkdownStyler(typography: NoteTypography(fontSize: 15, design: .system), textColor: .black, showsHeadingMarkers: showsHeadingMarkers)
     }
 
     private func color(_ storage: NSTextStorage, at index: Int) -> NSColor? {
@@ -22,7 +22,8 @@ import Testing
     func taskBracketsAreClearAndMarkedForTheCheckbox(text: String, checked: Bool) {
         let storage = styled(text)
         var range = NSRange()
-        #expect(storage.attribute(.taskCheckbox, at: 2, effectiveRange: &range) as? Bool == checked)
+        let whole = NSRange(location: 0, length: storage.length)
+        #expect(storage.attribute(.taskCheckbox, at: 2, longestEffectiveRange: &range, in: whole) as? Bool == checked)
         #expect(range == NSRange(location: 2, length: 3))
         #expect(color(storage, at: 2) == .clear)
         #expect(storage.attribute(.taskCheckbox, at: 6, effectiveRange: nil) == nil)
@@ -45,5 +46,23 @@ import Testing
         #expect(color(storage, at: 2) == title)
         #expect(color(storage, at: 9) == body)
         #expect(storage.string == "# Title\nbody")
+    }
+
+    /// The text, muted text and dimmed markers must follow a switch to dark mode without
+    /// the note being styled again.
+    @Test(arguments: [0, 2, 7, 13])
+    func colorsFollowTheAppearance(index: Int) throws {
+        let storage = NSTextStorage(string: "# One\n- two\n**b**")
+        MarkdownStyler(typography: NoteTypography(fontSize: 15, design: .system)).apply(to: storage)
+        let color = try #require(color(storage, at: index))
+        func brightness(_ name: NSAppearance.Name) throws -> CGFloat {
+            var brightness: CGFloat?
+            try #require(NSAppearance(named: name)).performAsCurrentDrawingAppearance {
+                brightness = color.usingColorSpace(.sRGB)?.brightnessComponent
+            }
+            return try #require(brightness)
+        }
+        #expect(try brightness(.aqua) == 0)
+        #expect(try brightness(.darkAqua) == 1)
     }
 }

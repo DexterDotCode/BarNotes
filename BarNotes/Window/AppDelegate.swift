@@ -8,8 +8,8 @@ extension KeyboardShortcuts.Name {
     static let toggleBarNotes = Self("toggleBarNotes", initial: .init(.b, modifiers: [.option, .command]))
 }
 
-/// Owns the menu bar icon and the global hotkey, and wires the Panel window to its
-/// `PanelSession`, which decides when it opens and closes.
+/// Owns the menu bar icon and the global hotkey, and connects the Panel window to
+/// the `AppComposition`, whose `PanelSession` decides when it opens and closes.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let appState = AppState()
@@ -21,9 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem?
     private var panel: NotesPanel?
-    private var session: PanelSession?
-    private var settingsController: SettingsWindowController?
-    private var environment: AppEnvironment?
+    private var composition: AppComposition?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test bundle runs inside the app. Keep tests away from the user's real
@@ -40,11 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidResignActive(_ notification: Notification) {
-        session?.appDeactivated()
+        composition?.session.appDeactivated()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        session?.appWillTerminate()
+        composition?.session.appWillTerminate()
     }
 
     // MARK: Notes
@@ -77,15 +75,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func statusItemClicked() {
-        session?.iconClicked()
+        composition?.session.iconClicked()
     }
 
     // MARK: Panel
 
     private func makePanel() {
         let panel = NotesPanel()
-        let (session, environment) = makeSession()
-        let root = PanelContent(model: model, errorMessage: startupError, environment: environment)
+        let composition = AppComposition(model: model, appState: appState, preferences: preferences,
+                                         tipsStore: tipsStore, shop: shop,
+                                         showWindow: { [weak self] in self?.showPanel() },
+                                         hideWindow: { [weak self] in self?.panel?.orderOut(nil) })
+        let root = PanelContent(model: model, errorMessage: startupError, environment: composition.environment)
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
         panel.contentView = NSView.panelBackground(hosting: hosting)
@@ -93,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated { self?.handle(event) ?? false }
         }
         self.panel = panel
+        self.composition = composition
 
         let center = NotificationCenter.default
         center.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
@@ -101,25 +103,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         center.addObserver(forName: NSWindow.didEndLiveResizeNotification, object: panel, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.saveSize() }
         }
-    }
-
-    /// Makes the Settings window controller, the Panel session and the environment
-    /// every window's content receives.
-    private func makeSession() -> (PanelSession, AppEnvironment) {
-        let settings = SettingsWindowController(preferences: preferences, tipsStore: tipsStore) { [unowned self] in
-            // Set below, before anything can show Settings.
-            environment!
-        }
-        let session = PanelSession(model: model, settings: settings,
-                                   showWindow: { [weak self] in self?.showPanel() },
-                                   hideWindow: { [weak self] in self?.panel?.orderOut(nil) })
-        let environment = AppEnvironment(appState: appState, preferences: preferences,
-                                         tipsStore: tipsStore, shop: shop, session: session,
-                                         showSettings: ShowSettingsAction { [weak settings] in settings?.show($0) })
-        settingsController = settings
-        self.session = session
-        self.environment = environment
-        return (session, environment)
     }
 
     private func showPanel() {
@@ -146,13 +129,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preferences.panelSize = size
     }
 
-    /// Reports focus loss once the key change has settled, so a Panel that only
-    /// passed key status around and got it back does not count as losing focus.
     private func panelResignedKey() {
-        DispatchQueue.main.async { [weak self] in
-            guard let self, NSApp.keyWindow !== panel else { return }
-            session?.focusLost()
-        }
+        guard let panel else { return }
+        composition?.panelInput.resignedKey(panel)
     }
 
     // MARK: Hotkey
@@ -166,28 +145,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func hotkeyPressed() {
-        session?.toggle()
+        composition?.session.toggle()
     }
 
     // MARK: Keys
 
-    /// App-wide shortcuts. They are handled here, at the window, so they work whichever
-    /// view has focus. This only turns the event into a `PanelInput`; the Panel session
-    /// routes it. Commands match by character.
     private func handle(_ event: NSEvent) -> Bool {
-        guard event.type == .keyDown, let session else { return false }
-        if isEscape(event) {
-            let isComposing = (panel?.firstResponder as? NSTextView)?.hasMarkedText() == true
-            return session.handle(.escape(isComposing: isComposing))
-        }
-        guard let command = Command.matching(event, in: .panel) else { return false }
-        return session.handle(.command(command))
-    }
-
-    /// Esc with no modifiers. It is not a Command because it is not a user-assignable
-    /// shortcut.
-    private func isEscape(_ event: NSEvent) -> Bool {
-        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        return flags.isEmpty && event.charactersIgnoringModifiers == "\u{1b}"
+        guard let panel, let composition else { return false }
+        return composition.panelInput.handle(event, in: panel)
     }
 }

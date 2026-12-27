@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The app objects every window's SwiftUI content receives. Built by the app delegate.
+/// The app objects every window's SwiftUI content receives. Built by `AppComposition`.
 struct AppEnvironment {
     let appState: AppState
     let preferences: Preferences

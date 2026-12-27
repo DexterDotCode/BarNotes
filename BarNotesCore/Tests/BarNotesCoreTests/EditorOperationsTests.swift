@@ -30,26 +30,6 @@ import Testing
         #expect(render(MarkdownEditing.autoConvertTask(EditMarkup.parse(input))) == expected)
     }
 
-    /// Expected marks the checkbox range as a selection.
-    @Test(arguments: [
-        ("- [ ] a|", "- «[ ]» a"),
-        ("|- [x] a", "- «[x]» a"),
-        ("  - [X] a|", "  - «[X]» a"),
-        ("a\n- [ ] b|", "a\n- «[ ]» b"),
-        ("- [ ] a\n|b", "nil"),
-        ("😀\n- [ ] é|", "😀\n- «[ ]» é"),
-        ("- [ ] |", "- «[ ]» "),
-        ("- a|", "nil"),
-        ("a|", "nil"),
-        ("[ ] a|", "nil"),
-        ("", "nil"),
-    ])
-    func checkboxRange(input: String, expected: String) {
-        let edit = EditMarkup.parse(input)
-        let range = MarkdownEditing.checkboxRange(edit)
-        #expect(render(range.map { TextEdit(text: edit.text, selection: $0) }) == expected)
-    }
-
     @Test(arguments: [
         ("see https://a.com/x| now", "https://a.com/x"),
         ("see |https://a.com/x now", "https://a.com/x"),

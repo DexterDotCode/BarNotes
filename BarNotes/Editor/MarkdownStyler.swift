@@ -4,9 +4,6 @@ import BarNotesCore
 extension NSAttributedString.Key {
     /// Marks a heading's `# `, which shows only while the bars do.
     static let headingMarker = Self("BarNotes.headingMarker")
-    /// Marks a task's `[ ]` or `[x]`; the value is whether it is checked. The text view
-    /// draws a checkbox there, and the characters themselves are clear.
-    static let taskCheckbox = Self("BarNotes.taskCheckbox")
 }
 
 /// Applies live Markdown styling to a text storage: scaled headings with hanging markers,
@@ -14,30 +11,39 @@ extension NSAttributedString.Key {
 /// links. It only changes attributes, never the text.
 @MainActor
 struct MarkdownStyler {
-    var fontSize: CGFloat
-    var design: NSFontDescriptor.SystemDesign?
-    var textColor: NSColor
-    var showsHeadingMarkers = true
+    let typography: NoteTypography
+    let textColor: NSColor
+    let showsHeadingMarkers: Bool
+    private let muted: NSColor
+    /// For markers that stay visible but should not draw the eye.
+    private let dimmed: NSColor
 
-    /// Heading 3 is a small muted label, smaller than body text.
-    private static let headings: [(scale: CGFloat, weight: NSFont.Weight)] =
-        [(22 / 15, .bold), (18 / 15, .semibold), (13 / 15, .semibold)]
+    init(typography: NoteTypography, textColor: NSColor = .labelColor, showsHeadingMarkers: Bool = true) {
+        self.typography = typography
+        self.textColor = textColor
+        self.showsHeadingMarkers = showsHeadingMarkers
+        muted = Self.faded(textColor, to: 0.65)
+        dimmed = Self.faded(textColor, to: 0.45)
+    }
+
+    /// `withAlphaComponent` fixes a system colour to the appearance of the moment, so the
+    /// alpha is applied each time the colour is drawn, and follows light and dark mode.
+    nonisolated private static func faded(_ color: NSColor, to alpha: CGFloat) -> NSColor {
+        NSColor(name: nil) { appearance in
+            var faded = color
+            appearance.performAsCurrentDrawingAppearance { faded = color.withAlphaComponent(alpha) }
+            return faded
+        }
+    }
+
+    private var fontSize: CGFloat { typography.fontSize }
 
     /// The margin left of the text, where heading markers hang.
     private var gutter: CGFloat { fontSize * 1.2 }
-    /// The width a checkbox and the gap after it take, whatever `[ ]` or `[x]` measures.
-    private var checkboxAdvance: CGFloat { fontSize * 1.4 }
 
-    private var muted: NSColor { textColor.withAlphaComponent(0.65) }
-    private var headingMarkerColor: NSColor { showsHeadingMarkers ? textColor.withAlphaComponent(0.45) : .clear }
+    private var headingMarkerColor: NSColor { showsHeadingMarkers ? dimmed : .clear }
 
-    private func font(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
-        let font = NSFont.systemFont(ofSize: size, weight: weight)
-        guard let design, let descriptor = font.fontDescriptor.withDesign(design) else { return font }
-        return NSFont(descriptor: descriptor, size: size) ?? font
-    }
-
-    var baseFont: NSFont { font(size: fontSize) }
+    var baseFont: NSFont { typography.bodyFont() }
 
     var baseAttributes: [NSAttributedString.Key: Any] {
         [.font: baseFont, .foregroundColor: textColor, .paragraphStyle: paragraph()]
@@ -90,12 +96,11 @@ struct MarkdownStyler {
 
         switch line.block {
         case .heading(let level):
-            let heading = Self.headings[level - 1]
-            storage.addAttribute(.font, value: font(size: fontSize * heading.scale, weight: heading.weight), range: contentRange)
+            storage.addAttribute(.font, value: typography.font(for: line.block), range: contentRange)
             if level == 3 { storage.addAttribute(.foregroundColor, value: muted, range: contentRange) }
             // The marker shrinks to fit the margin, so every heading lines up with the text.
             let natural = width(line.marker, baseFont)
-            let markerFont = font(size: fontSize * min(1, gutter / natural))
+            let markerFont = typography.bodyFont(scale: min(1, gutter / natural))
             storage.addAttributes([.font: markerFont, .foregroundColor: headingMarkerColor, .headingMarker: true],
                                   range: markerRange)
             let hang = max(0, gutter - indent - width(line.marker, markerFont))
@@ -106,8 +111,8 @@ struct MarkdownStyler {
             storage.addAttribute(.paragraphStyle, value: paragraph(hanging: indent + width(line.marker, baseFont)),
                                  range: paragraphRange)
         case .task(let checked):
-            styleTask(checked: checked, marker: markerRange, in: storage)
-            let hanging = indent + checkboxAdvance + width(" ", baseFont)
+            TaskCheckbox.reserveRoom(for: line, at: range.location, font: baseFont, in: storage)
+            let hanging = indent + TaskCheckbox.advance(fontSize: fontSize) + width(" ", baseFont)
             storage.addAttribute(.paragraphStyle, value: paragraph(hanging: hanging), range: paragraphRange)
             if checked {
                 storage.addAttributes([.foregroundColor: muted,
@@ -122,18 +127,6 @@ struct MarkdownStyler {
         emphasize(MarkdownPattern.italic, markers: 1, in: contentRange, storage, traits: .italicFontMask)
     }
 
-    /// Hides `- [ ] ` and leaves room for the checkbox. The dash takes no width, so the
-    /// box sits on the brackets, which are what a click toggles.
-    private func styleTask(checked: Bool, marker: NSRange, in storage: NSTextStorage) {
-        let dash = NSRange(location: marker.location, length: 2)
-        let box = NSRange(location: marker.location + 2, length: 3)
-        storage.addAttribute(.foregroundColor, value: NSColor.clear, range: marker)
-        storage.addAttribute(.font, value: NSFont.systemFont(ofSize: 0.01), range: dash)
-        storage.addAttribute(.taskCheckbox, value: checked, range: box)
-        let natural = width((storage.string as NSString).substring(with: box), baseFont)
-        storage.addAttribute(.kern, value: checkboxAdvance - natural, range: NSRange(location: NSMaxRange(box) - 1, length: 1))
-    }
-
     private func emphasize(_ regex: NSRegularExpression, markers: Int, in range: NSRange,
                            _ storage: NSTextStorage, traits: NSFontTraitMask) {
         for match in regex.matches(in: storage.string, range: range) {
@@ -145,7 +138,7 @@ struct MarkdownStyler {
             }
             for marker in [NSRange(location: whole.location, length: markers),
                            NSRange(location: NSMaxRange(whole) - markers, length: markers)] {
-                storage.addAttribute(.foregroundColor, value: textColor.withAlphaComponent(0.45), range: marker)
+                storage.addAttribute(.foregroundColor, value: dimmed, range: marker)
             }
         }
     }

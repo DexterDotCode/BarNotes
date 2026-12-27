@@ -7,6 +7,14 @@ import SwiftUI
 final class MenuAnchor {
     fileprivate weak var view: NSView?
 
+    /// Where the pointer is now, from the top left of the window's content, as SwiftUI's
+    /// global coordinates are.
+    var pointerLocation: CGPoint? {
+        guard let window = view?.window, let content = window.contentView else { return nil }
+        let point = content.convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        return CGPoint(x: point.x, y: content.isFlipped ? point.y : content.bounds.height - point.y)
+    }
+
     /// Opens `menu` just below the button, and returns once it closes.
     func openBelow(_ menu: NSMenu) {
         guard let view else { return }
@@ -52,27 +60,28 @@ final class ActionMenuItem: NSMenuItem {
 /// the Panel does not see focus loss while one is open.
 @MainActor
 enum BarMenu {
-    /// Heading 1 to 3 and Body, each in its own look.
+    /// Heading 1 to 3 and Body, each in its own look. A checkmark shows the style of the
+    /// selected lines; a mixed selection has none.
     static func textStyle(controller: EditorController) -> NSMenu {
         let menu = NSMenu()
-        let current = controller.currentBlock
-        let styles: [(command: Command, size: CGFloat, weight: NSFont.Weight, isCurrent: Bool)] = [
-            (.heading1, 20, .bold, current == .heading(1)),
-            (.heading2, 16, .semibold, current == .heading(2)),
-            (.heading3, 13, .semibold, current == .heading(3)),
-            (.body, 13, .regular, current == .body),
+        let current = controller.blockStyle
+        let styles: [(command: Command, size: CGFloat, weight: NSFont.Weight, style: MarkdownEditing.BlockStyle)] = [
+            (.heading1, 20, .bold, .heading(1)),
+            (.heading2, 16, .semibold, .heading(2)),
+            (.heading3, 13, .semibold, .heading(3)),
+            (.body, 13, .regular, .body),
         ]
         for style in styles {
             let item = ActionMenuItem(style.command.label) {
-                // Choosing the style a line already has would toggle it off.
-                if !style.isCurrent { controller.perform(style.command) }
+                // Set, not toggle: choosing the checked style must not turn it off.
+                controller.setBlockStyle(style.style)
             }
             item.attributedTitle = NSAttributedString(
                 string: style.command.label,
                 attributes: [.font: NSFont.systemFont(ofSize: style.size, weight: style.weight)])
             item.keyEquivalent = String(style.command.key)
             item.keyEquivalentModifierMask = style.command.modifiers
-            item.state = style.isCurrent ? .on : .off
+            item.state = style.style == current ? .on : .off
             menu.addItem(item)
         }
         return menu

@@ -22,14 +22,14 @@ import StoreKit
     }
 
     func updates() -> AsyncStream<TipOutcome> {
-        AsyncStream { continuation in
-            let listener = Task {
-                for await result in Transaction.updates {
-                    continuation.yield(await outcome(of: result))
-                }
+        let (stream, continuation) = AsyncStream.makeStream(of: TipOutcome.self)
+        let listener = Task {
+            for await result in Transaction.updates {
+                continuation.yield(await outcome(of: result))
             }
-            continuation.onTermination = { _ in listener.cancel() }
         }
+        continuation.onTermination = { _ in listener.cancel() }
+        return stream
     }
 
     /// Buys `tip` through `purchase`, SwiftUI's `@Environment(\.purchase)`. That action

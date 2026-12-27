@@ -37,7 +37,8 @@ final class PanelSession {
     @ObservationIgnored private let model: NotesModel?
     @ObservationIgnored private let showWindow: () -> Void
     @ObservationIgnored private let hideWindow: () -> Void
-    @ObservationIgnored private let settings: any SettingsWindowPort
+    /// Weak, because the Settings window's content holds this session.
+    @ObservationIgnored private weak var settings: (any SettingsWindowPort)?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var lastFocusLossClose = Date.distantPast
     @ObservationIgnored private var settingsRaised = false
@@ -62,13 +63,13 @@ final class PanelSession {
     private func settingsBecameKey() {
         guard floatsOtherWindows else { return }
         settingsRaised = true
-        settings.setFloating(true)
+        settings?.setFloating(true)
     }
 
     private func lowerSettings() {
         guard settingsRaised else { return }
         settingsRaised = false
-        settings.setFloating(false)
+        settings?.setFloating(false)
     }
 
     /// Opens unpinned, out of search, with the cursor in the note.
@@ -79,10 +80,11 @@ final class PanelSession {
         showWindow()
     }
 
-    /// Saves pending edits and hides the Panel.
+    /// Saves pending edits, discards the Search pane and hides the Panel.
     func close() {
         guard isOpen else { return }
         model?.flush()
+        model?.panelDidClose()
         isOpen = false
         lowerSettings()
         hideWindow()

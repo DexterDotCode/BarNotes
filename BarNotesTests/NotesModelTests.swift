@@ -6,7 +6,7 @@ import Testing
 @testable import BarNotes
 
 @MainActor
-@Suite final class NotesModelTests {
+@Suite(.timeLimit(.minutes(1))) final class NotesModelTests {
     final class Clock {
         var now = Date(timeIntervalSince1970: 1_700_000_000)
         func tick() { now = now.addingTimeInterval(60) }
@@ -75,10 +75,7 @@ import Testing
     @Test func editIsSavedAfterTheSaveDelayWithoutFlush() async throws {
         model.setBody("typed")
         #expect(try store.activeNotes().map(\.body) == [""])
-        for _ in 0..<200 where try store.activeNotes().first?.body != "typed" {
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        #expect(try store.activeNotes().map(\.body) == ["typed"])
+        try await waitUntil { try store.activeNotes().first?.body == "typed" }
     }
 
     @Test func flushSavesAtOnce() throws {
@@ -92,16 +89,16 @@ import Testing
     @Test func searchShowsEditsTypedBeforeItOpened() {
         model.setBody("unsaved apple")
         model.startSearch()
-        model.query = "apple"
-        #expect(model.results.map(\.body) == ["unsaved apple"])
+        model.search?.query = "apple"
+        #expect(model.search?.results.map(\.body) == ["unsaved apple"])
     }
 
     @Test func typingASearchQueryReusesTheNotesReadWhenSearchOpened() throws {
         write("apple pie")
         model.startSearch()
         _ = try store.create(body: "apple tart")
-        model.query = "apple"
-        #expect(model.results.map(\.body) == ["apple pie"])
+        model.search?.query = "apple"
+        #expect(model.search?.results.map(\.body) == ["apple pie"])
     }
 
     @Test func openingARecentlyDeletedResultRestoresAndShowsIt() throws {
@@ -112,9 +109,9 @@ import Testing
         model.deleteCurrent()
 
         model.startSearch()
-        model.filter = .deleted
-        model.query = " back "
-        #expect(model.results.map(\.id) == [deleted])
+        model.search?.filter = .deleted
+        model.search?.query = " back "
+        #expect(model.search?.results.map(\.id) == [deleted])
         model.openHighlighted()
 
         #expect(model.currentID == deleted)
@@ -319,12 +316,23 @@ import Testing
         #expect(!model.flush())
     }
 
+    @Test func closingAndReopeningThePanelKeepsAnEditThatFailedToSave() throws {
+        let (model, directory) = try readOnlyModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        model.setBody("newer, edited")
+        #expect(!model.flush())
+        model.panelDidClose()
+        model.panelDidOpen()
+        #expect(model.currentBody == "newer, edited")
+        #expect(model.isNotSaved)
+    }
+
     @Test func aDeletedNoteThatCannotBeRestoredIsNotOpened() throws {
         let (model, directory) = try readOnlyModel()
         defer { try? FileManager.default.removeItem(at: directory) }
         let id = model.currentID
         model.startSearch()
-        model.filter = .deleted
+        model.search?.filter = .deleted
         model.openHighlighted()
         #expect(model.currentID == id)
         #expect(model.currentBody == "newer")

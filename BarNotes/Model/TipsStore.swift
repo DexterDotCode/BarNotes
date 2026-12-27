@@ -1,5 +1,5 @@
 //
-//  TipStore.swift
+//  TipsStore.swift
 //  BarNotes
 //
 //  Created by Tanish Mittal on 23/07/25.
@@ -78,14 +78,29 @@ enum TipLoadState: Equatable {
 	private(set) var tips = [Tip]()
 	private(set) var state = TipJarState.idle
 	private(set) var loadState = TipLoadState.loading
+	/// Kept apart from `state`, which a transaction update can change during a purchase.
+	private(set) var isPurchasing = false
 	
 	@ObservationIgnored private let shop: any TipShop
 	@ObservationIgnored private var listener: Task<Void, Never>?
 	@ObservationIgnored private var isLoading = false
+	@ObservationIgnored private var wasCalledWhileLoading = false
 	
 	var error: TipsError? {
 		if case .failed(let err) = state { return err }
 		return nil
+	}
+	
+	/// For the thank-you alert. Dismissing it resets the store.
+	var isThankYouShown: Bool {
+		get { state == .thanked }
+		set { if !newValue, isThankYouShown { reset() } }
+	}
+	
+	/// For the error alert. Dismissing it resets the store.
+	var isErrorShown: Bool {
+		get { error != nil }
+		set { if !newValue, isErrorShown { reset() } }
 	}
 	
 	init(shop: any TipShop) {
@@ -104,24 +119,42 @@ enum TipLoadState: Equatable {
 	}
 	
 	/// Fetches the tips unless they are already here. Call again to retry a failure.
+	/// A cancelled load counts as not loaded yet.
 	func loadProducts() async {
-		guard loadState != .loaded, !isLoading else { return }
+		guard loadState != .loaded else { return }
+		guard !isLoading else {
+			wasCalledWhileLoading = true
+			return
+		}
 		isLoading = true
+		wasCalledWhileLoading = false
 		defer { isLoading = false }
 		loadState = .loading
 		do {
 			tips = try await shop.products().sorted { $0.price < $1.price }
 			// StoreKit returns no products, without an error, when it can't find any.
+			if tips.isEmpty, Task.isCancelled { return loadWasCancelled() }
 			loadState = tips.isEmpty ? .failed : .loaded
 		} catch {
+			// StoreKit may report a cancelled task as an error of its own.
+			if error is CancellationError || Task.isCancelled { return loadWasCancelled() }
 			Logger.storeKit.error("Loading tip products failed: \(error.localizedDescription, privacy: .public)")
 			loadState = .failed
 		}
 	}
 	
+	/// Leaves `loadState` at `.loading`. A call that came during the cancelled load returned
+	/// at once, so its load starts here, or the Tip Jar would wait for one that never comes.
+	private func loadWasCancelled() {
+		if wasCalledWhileLoading { Task { await loadProducts() } }
+	}
+	
 	/// Buys `tip` through `buy`, which the view supplies so StoreKit's payment sheet
-	/// attaches to the view's window.
+	/// attaches to the view's window. Does nothing while another purchase is under way.
 	func purchase(_ tip: Tip, using buy: (Tip) async throws -> TipOutcome) async {
+		guard !isPurchasing else { return }
+		isPurchasing = true
+		defer { isPurchasing = false }
 		state = .purchasing
 		do {
 			apply(try await buy(tip))
@@ -140,7 +173,8 @@ enum TipLoadState: Equatable {
 		switch outcome {
 			case .thanked: state = .thanked
 			case .unverified: state = .failed(.failedVerification)
-			case .pending, .cancelled: state = .idle
+			// Leaves a thank-you or an error from an update that came during the purchase.
+			case .pending, .cancelled: if state == .purchasing { state = .idle }
 		}
 	}
 }

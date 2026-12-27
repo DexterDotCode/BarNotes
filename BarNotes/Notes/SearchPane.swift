@@ -3,14 +3,16 @@ import SwiftUI
 
 /// The list-and-search pane that replaces the editor on ⌘F.
 struct SearchPane: View {
-    @Bindable var model: NotesModel
+    @Bindable var search: SearchPaneModel
+    /// Opens the highlighted result.
+    let openHighlighted: () -> Void
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
         VStack(spacing: 8) {
             searchField
             filterPicker
-            if model.results.isEmpty {
+            if search.results.isEmpty {
                 emptyState
             } else {
                 resultsList
@@ -24,21 +26,21 @@ struct SearchPane: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Color.mutedInk)
                 .accessibilityHidden(true)
-            TextField("Search notes", text: $model.query)
+            TextField("Search notes", text: $search.query)
                 .textFieldStyle(.plain)
                 .focused($fieldFocused)
-                .onSubmit { model.openHighlighted() }
-                .onKeyPress(.downArrow) { model.moveHighlight(1); return .handled }
-                .onKeyPress(.upArrow) { model.moveHighlight(-1); return .handled }
+                .onSubmit { openHighlighted() }
+                .onKeyPress(.downArrow) { search.moveHighlight(1); return .handled }
+                .onKeyPress(.upArrow) { search.moveHighlight(-1); return .handled }
         }
         .padding(.horizontal, 9)
         .floatingBar()
     }
 
     private var filterPicker: some View {
-        Picker("Show", selection: $model.filter) {
-            Text("Notes").tag(NotesModel.Filter.notes)
-            Text("Recently Deleted").tag(NotesModel.Filter.deleted)
+        Picker("Show", selection: $search.filter) {
+            Text("Notes").tag(SearchPaneModel.Filter.notes)
+            Text("Recently Deleted").tag(SearchPaneModel.Filter.deleted)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -46,7 +48,7 @@ struct SearchPane: View {
 
     @ViewBuilder private var emptyState: some View {
         Spacer()
-        Text(model.query.isEmpty ? "No notes" : "No matches")
+        Text(search.query.isEmpty ? "No notes" : "No matches")
             .foregroundStyle(Color.mutedInk)
         Spacer()
     }
@@ -55,22 +57,22 @@ struct SearchPane: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 2) {
-                    ForEach(Array(model.results.enumerated()), id: \.element.id) { index, note in
+                    ForEach(Array(search.results.enumerated()), id: \.element.id) { index, note in
                         resultButton(note, at: index)
                     }
                 }
             }
-            .onChange(of: model.highlighted) { _, index in
-                if model.results.indices.contains(index) { proxy.scrollTo(model.results[index].id) }
+            .onChange(of: search.highlighted) { _, index in
+                if search.results.indices.contains(index) { proxy.scrollTo(search.results[index].id) }
             }
         }
     }
 
     private func resultButton(_ note: NoteContent, at index: Int) -> some View {
-        let isHighlighted = index == model.highlighted
+        let isHighlighted = index == search.highlighted
         return Button {
-            model.highlighted = index
-            model.openHighlighted()
+            search.highlighted = index
+            openHighlighted()
         } label: {
             row(note, highlighted: isHighlighted)
         }

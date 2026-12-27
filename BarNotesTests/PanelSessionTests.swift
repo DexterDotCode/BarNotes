@@ -34,10 +34,11 @@ import Testing
     let session: PanelSession
 
     init() throws {
-        store = NoteStore(container: try NoteStore.makeContainer(inMemory: true), key: SymmetricKey(size: .bits256))
+        let window = window, clock = clock
+        store = NoteStore(container: try NoteStore.makeContainer(inMemory: true), key: SymmetricKey(size: .bits256),
+                          now: { clock.now })
         model = NotesModel(store: store, defaults: UserDefaults(suiteName: suiteName)!, saveDelay: .seconds(60))
         model.load()
-        let window = window, clock = clock
         session = PanelSession(model: model,
                                settings: settings,
                                showWindow: { window.isVisible = true; window.shows += 1 },
@@ -99,6 +100,45 @@ import Testing
         #expect(!session.isPinned)
         #expect(!model.isSearching)
         #expect(model.focusRequest == focusBefore + 1)
+    }
+
+    enum ClosePath: CaseIterable { case command, hotkey, icon, focusLoss }
+
+    @Test(arguments: ClosePath.allCases)
+    func closingFromSearchDiscardsTheSearchPaneAndReopensOnTheNote(path: ClosePath) throws {
+        model.setBody("secret")
+        session.open()
+        let id = model.currentID
+        #expect(session.handle(.command(.search)))
+        model.search?.query = "secret"
+        #expect(model.search?.results.count == 1)
+        weak let search = model.search
+
+        switch path {
+        case .command: #expect(session.handle(.command(.close)))
+        case .hotkey: session.toggle()
+        case .icon: session.iconClicked()
+        case .focusLoss: session.focusLost()
+        }
+        // Released at close, not at the next open.
+        #expect(!session.isOpen)
+        #expect(search == nil)
+        #expect(!model.isSearching)
+
+        session.open()
+        #expect(!model.isSearching)
+        #expect(model.currentID == id)
+        #expect(model.currentBody == "secret")
+        model.startSearch()
+        #expect(model.search?.query == "")
+    }
+
+    @Test func aPinnedPanelKeepsTheSearchPaneOnFocusLoss() {
+        session.open()
+        session.isPinned = true
+        model.startSearch()
+        session.focusLost()
+        #expect(model.isSearching)
     }
 
     @Test func closingSavesPendingEdits() throws {
@@ -207,10 +247,29 @@ import Testing
         #expect(!session.isPinned)
     }
 
-    @Test func noteCommandsActOnTheNotes() {
+    /// Starts on the second of three notes, where every command has a different result.
+    @Test(arguments: [
+        (Command.newNote, "", "4 / 4", false),
+        (.previousNote, "first", "1 / 3", false),
+        (.nextNote, "third", "3 / 3", false),
+        (.search, "second", "2 / 3", true),
+        (.delete, "third", "2 / 2", false),
+    ])
+    func noteCommandsActOnTheNotes(command: Command, body: String, position: String, isSearching: Bool) {
+        model.setBody("first")
+        for body in ["second", "third"] {
+            clock.advance(60)
+            model.newNote()
+            model.setBody(body)
+        }
+        model.previousNote()
         session.open()
-        #expect(session.handle(.command(.search)))
-        #expect(model.isSearching)
+
+        #expect(session.handle(.command(command)))
+        #expect(model.currentBody == body)
+        #expect(model.positionLabel == position)
+        #expect(model.isSearching == isSearching)
+        #expect(session.isOpen)
     }
 
     private func sessionWithoutNotes() -> PanelSession {

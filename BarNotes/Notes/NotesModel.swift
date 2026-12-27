@@ -8,19 +8,15 @@ import OSLog
 @MainActor
 @Observable
 final class NotesModel {
-    typealias Filter = NoteStore.SearchFilter
-
     private(set) var notes: [NoteContent] = []
     private(set) var currentID: UUID?
     private(set) var currentBody = ""
     /// The last save failed: the edit is only in memory until a retry succeeds.
     private(set) var isNotSaved = false
 
-    var isSearching = false
-    var query = "" { didSet { refreshResults() } }
-    var filter: Filter = .notes { didSet { refreshResults() } }
-    private(set) var results: [NoteContent] = []
-    var highlighted = 0
+    /// The Search pane, held only while it is open: it owns decrypted notes.
+    private(set) var search: SearchPaneModel?
+    var isSearching: Bool { search != nil }
 
     /// Bumped to ask the editor to take keyboard focus.
     private(set) var focusRequest = 0
@@ -31,8 +27,6 @@ final class NotesModel {
     @ObservationIgnored private let saveDelay: Duration
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     @ObservationIgnored private var dirty = false
-    /// Notes decrypted when the search pane opened, so typing does not decrypt them again.
-    @ObservationIgnored private var searchSession: NoteStore.SearchSession?
 
     private static let lastViewedKey = "lastViewedNoteID"
 
@@ -98,10 +92,16 @@ final class NotesModel {
         }
     }
 
-    /// The window opened: back to the editor, with the cursor in the note.
+    /// The Panel opened: back to the editor, with the cursor in the note.
     func panelDidOpen() {
-        isSearching = false
+        search = nil
         focusRequest += 1
+    }
+
+    /// The Panel closed: drops the Search pane, so no decrypted search notes stay in
+    /// memory while the Panel is closed. A pending edit is kept.
+    func panelDidClose() {
+        search = nil
     }
 
     // MARK: Editing
@@ -199,31 +199,17 @@ final class NotesModel {
 
     func startSearch() {
         guard flush() else { return }
-        isSearching = true
-        do { searchSession = try store.searchSession() } catch {
-            searchSession = nil
-            Logger.dataOperations.error("Search failed: \(error.localizedDescription)")
-        }
-        filter = .notes
-        query = ""
-        refreshResults()
+        search = SearchPaneModel(store: store)
     }
 
     func leaveSearch() {
-        isSearching = false
-        searchSession = nil
+        search = nil
         focusRequest += 1
-    }
-
-    func moveHighlight(_ offset: Int) {
-        guard !results.isEmpty else { return }
-        highlighted = min(max(highlighted + offset, 0), results.count - 1)
     }
 
     /// Opens the highlighted result; a deleted note is restored first.
     func openHighlighted() {
-        guard results.indices.contains(highlighted) else { return }
-        let note = results[highlighted]
+        guard let note = search?.highlightedNote else { return }
         if note.deletedAt != nil, !restore(note.id) { return }
         open(note.id)
     }
@@ -234,8 +220,7 @@ final class NotesModel {
         do {
             try store.restore(id: id)
             reload()
-            if searchSession != nil { searchSession = try? store.searchSession() }
-            refreshResults()
+            search?.reload()
             return true
         } catch {
             Logger.dataOperations.error("Restore failed: \(error.localizedDescription)")
@@ -256,10 +241,5 @@ final class NotesModel {
 
     private func reload() {
         notes = (try? store.notesByNumber()) ?? notes
-    }
-
-    private func refreshResults() {
-        results = searchSession?.search(query, in: filter) ?? []
-        highlighted = 0
     }
 }
