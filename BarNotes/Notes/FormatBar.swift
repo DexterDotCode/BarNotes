@@ -4,8 +4,8 @@ import SwiftUI
 /// same Command as its keyboard shortcut.
 struct FormatBar: View {
     let controller: EditorController
-    /// Whether the text style menu is open, which keeps the bars visible.
-    @Binding var isMenuOpen: Bool
+    /// Told when the text style menu is open, which keeps the Bars visible.
+    let bars: BarsVisibility
 
     @State private var anchor = MenuAnchor()
 
@@ -27,9 +27,9 @@ struct FormatBar: View {
 
     private var styleButton: some View {
         Button {
-            isMenuOpen = true
+            bars.menuOpened(on: .formatBar)
             anchor.openBelow(BarMenu.textStyle(controller: controller))
-            isMenuOpen = false
+            bars.menuClosed()
         } label: {
             HStack(spacing: 4) {
                 Text("Aa").fontWeight(.medium)
@@ -37,7 +37,7 @@ struct FormatBar: View {
             }
             .padding(.horizontal, 8)
         }
-        .buttonStyle(BarButtonStyle(isActive: isMenuOpen))
+        .buttonStyle(BarButtonStyle(isActive: bars.openMenu == .formatBar))
         .background { MenuAnchorView(anchor: anchor) }
         .accessibilityLabel("Text style")
         .help("Text style (\(Self.headings.map(\.displayString).joined(separator: " ")))")

@@ -26,7 +26,7 @@
 
 **Format bar**: The capsule floating above the note with text style, bold, italic and list buttons. The text style button opens a menu with the headings and body.
 
-**Bars**: The format bar, the pin button and the footer. They float over the note, show on typing or mouse movement and fade when idle.
+**Bars**: The format bar, the pin button and the footer. They float over the note. They show each time the Panel opens and on typing, mouse movement or a move to another note, and fade when idle. They stay while the pointer or keyboard focus is on a Bar, while VoiceOver is on, and while the search pane or a bar menu is open.
 
 **Note colour**: The paper colour of the Panel, one for all notes: Paper, Butter, Mint, Lilac, Peach, Sky, Rose, Lime or Translucent.
 

@@ -53,9 +53,10 @@ Pure logic is tested with Swift Testing at these seams:
 - `PanelPlacement`: default and minimum sizes and keeping the Panel on screen.
 - `PanelSession`: open, close, pin, focus loss, discarding the Search pane on close, saving on deactivation and quit, routing Esc and Panel commands, the icon click debounce and raising Settings over a pinned Panel.
 - `PanelInputAdapter`: turning key events into Panel session input (Esc, Esc with modifiers, Esc while an input method is composing, Panel commands), and lost key status into focus loss once the change has settled.
+- `BarsVisibility`, on a fake clock: when the Bars show, what holds them and when they fade.
 - `TipsStore`, over a fake shop: purchase and load states.
 - `MarkdownStyler`: checkbox and heading marker attributes.
-- Hosting roots, app-hosted in an offscreen window: the editor's undo across notes, releasing the Search pane when the Panel closes, and every window's content building with the shared environment.
+- Hosting roots, app-hosted in an offscreen window: the editor's undo across notes, releasing the Search pane when the Panel closes, every window's content building with the shared environment, and the Bars showing on each open and taking keyboard focus while hidden.
 - `AppComposition`, the one place that builds the app's object graph. The app delegate and the app-hosted tests both use it; tests give it an in-memory store, their own `UserDefaults` suite and stand-ins for the Panel window (`TestApp`).
 
 `NoteStore`, `MarkdownEditing`, the Markdown line parser and note content live in the local `BarNotesCore` package. Their tests run with no app host, through `swift test` in `BarNotesCore/` or the `BarNotes` scheme's test action, which also runs the app-hosted tests.
@@ -79,6 +80,6 @@ Nothing here has been verified by hand in the running app, and the Swift test su
 
 The redesign (ADR 0006) was written without a Mac: it has been syntax-checked only, not built, tested or seen running.
 
-The bars fade out after 2.5 seconds without typing or mouse movement and return on either. They stay visible while the search pane or one of their menus is open, and a hidden bar ignores clicks. There is no setting to turn auto-hide off.
+The Bars show each time the Panel opens and fade out after 2.5 seconds without typing, mouse movement or a move to another note; any of these brings them back. They stay visible while the pointer rests on a Bar, keyboard focus is inside one, VoiceOver is on, or the search pane or one of their menus is open. When the last of these ends, the 2.5 seconds start again. The footer also stays while a note is not saved. A hidden Bar ignores clicks, but keyboard focus can move into it, which reveals the Bars. There is no setting to turn auto-hide off.
 
 A pinned Panel floats above normal windows. When Settings becomes key over it, Settings floats too, and it returns to the normal level once the Panel is unpinned or closed.

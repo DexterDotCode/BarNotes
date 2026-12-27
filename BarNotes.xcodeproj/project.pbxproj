@@ -130,6 +130,10 @@
 		DBECFB26399A59C00B157330 /* TaskCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A842E7897873CCF63D81A26E /* TaskCheckbox.swift */; };
 		C4A001A14F14E9E04E4D4FBB /* NoteTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91408D0E3757B9727C4833AA /* NoteTypography.swift */; };
 		A077B631949A8C67E5EC7051 /* NoteTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91408D0E3757B9727C4833AA /* NoteTypography.swift */; };
+		5007CE64399844F910250C7E /* BarsVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */; };
+		AFC21E9A44A42062C940514A /* BarsVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */; };
+		D2250E326CDC0A62D84F3238 /* BarFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91F763E073D93BC26E1E630 /* BarFade.swift */; };
+		8438DEFD2C5C4819E255127B /* BarFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = E91F763E073D93BC26E1E630 /* BarFade.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -208,6 +212,8 @@
 		5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeStepper.swift; sourceTree = "<group>"; };
 		A842E7897873CCF63D81A26E /* TaskCheckbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCheckbox.swift; sourceTree = "<group>"; };
 		91408D0E3757B9727C4833AA /* NoteTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTypography.swift; sourceTree = "<group>"; };
+		443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarsVisibility.swift; sourceTree = "<group>"; };
+		E91F763E073D93BC26E1E630 /* BarFade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarFade.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -339,6 +345,7 @@
 				9C4F667D9A072F2271802802 /* BarButtonStyle.swift */,
 				16A74EA431AA9C61D7883CB1 /* View+FloatingBar.swift */,
 				C9ED1B8CF551A6E3353C9C0E /* Color+Muted.swift */,
+				E91F763E073D93BC26E1E630 /* BarFade.swift */,
 				BBCA9E672D946F6C00B3BE9B /* ContentView.swift */,
 				BBE7D2EF2E30F00A00C87CFB /* TipJarView.swift */,
 				BB61D5000000000000000001 /* CapsuleButtonStyle.swift */,
@@ -387,6 +394,7 @@
 			isa = PBXGroup;
 			children = (
 				92CB63306A205D05D45EB560 /* SearchPaneModel.swift */,
+				443D5CD3A1B6E9837A8D1437 /* BarsVisibility.swift */,
 				BBA5E8303511B119AE8391CF /* SearchPane.swift */,
 				BB820169DCDA413949DCBA7D /* FormatBar.swift */,
 				BB61BA000000000000000001 /* BarMenu.swift */,
@@ -584,6 +592,8 @@
 				F87CC9300A18A725C5A885F2 /* SettingsTab.swift in Sources */,
 				C4A001A14F14E9E04E4D4FBB /* NoteTypography.swift in Sources */,
 				D842C24EF143307EB003374A /* TaskCheckbox.swift in Sources */,
+				D2250E326CDC0A62D84F3238 /* BarFade.swift in Sources */,
+				5007CE64399844F910250C7E /* BarsVisibility.swift in Sources */,
 				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
 				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
 				5E7720000000000000000002 /* AppEnvironment.swift in Sources */,
@@ -653,6 +663,8 @@
 				AB6646E6DB646DA0F7B9BF79 /* SettingsTab.swift in Sources */,
 				A077B631949A8C67E5EC7051 /* NoteTypography.swift in Sources */,
 				DBECFB26399A59C00B157330 /* TaskCheckbox.swift in Sources */,
+				8438DEFD2C5C4819E255127B /* BarFade.swift in Sources */,
+				AFC21E9A44A42062C940514A /* BarsVisibility.swift in Sources */,
 				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
 				BD0000000000000000000008 /* PanelContent.swift in Sources */,
 				5E7720000000000000000003 /* AppEnvironment.swift in Sources */,
