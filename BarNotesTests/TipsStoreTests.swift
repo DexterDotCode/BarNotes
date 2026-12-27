@@ -3,7 +3,7 @@ import Testing
 @testable import BarNotes
 
 @MainActor
-@Suite struct TipsStoreTests {
+@Suite(.timeLimit(.minutes(1))) struct TipsStoreTests {
     final class FakeShop: TipShop {
         struct Offline: Error {}
         var catalog: [Tip] = []
@@ -104,12 +104,11 @@ import Testing
         (TipOutcome.thanked, TipJarState.thanked),
         (.unverified, .failed(.failedVerification)),
     ])
-    func anUpdateReachesTheSameState(outcome: TipOutcome, state: TipJarState) async throws {
+    func anUpdateReachesTheSameState(outcome: TipOutcome, state: TipJarState) async {
         store.start()
-        for _ in 0..<200 where shop.subscriptions == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(shop.subscriptions == 1)
         shop.send(outcome)
-        for _ in 0..<200 where store.state != state { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(store.state == state)
+        await waitUntil { store.state == state }
     }
 
     @Test func tipsAreListedCheapestFirst() async {
@@ -145,9 +144,9 @@ import Testing
 
     /// StoreKit may report a cancelled task as an error of its own, or as no products.
     @Test(arguments: [true, false])
-    func aLoadWhoseTaskIsCancelledIsNotAFailure(throwsAnError: Bool) async throws {
+    func aLoadWhoseTaskIsCancelledIsNotAFailure(throwsAnError: Bool) async {
         shop.fails = throwsAnError
-        let load = try await startLoadThatWaitsForCancellation()
+        let load = await startLoadThatWaitsForCancellation()
         load.cancel()
         await load.value
         #expect(store.loadState == .loading)
@@ -155,9 +154,9 @@ import Testing
 
     /// Leaving the Tip Jar cancels its load. Coming back before that load has ended must
     /// still load the tips.
-    @Test func aCallDuringALoadThatGetsCancelledStillLoads() async throws {
+    @Test func aCallDuringALoadThatGetsCancelledStillLoads() async {
         shop.fails = true
-        let load = try await startLoadThatWaitsForCancellation()
+        let load = await startLoadThatWaitsForCancellation()
         load.cancel()
         await store.loadProducts()
         #expect(shop.loads == 1)
@@ -166,15 +165,15 @@ import Testing
         shop.catalog = []
         shop.duringLoad = { [shop, small] in shop.catalog = [small] }
         await load.value
-        for _ in 0..<200 where store.loadState != .loaded { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { store.loadState == .loaded }
         #expect(store.tips == [small])
         #expect(shop.loads == 2)
     }
 
-    private func startLoadThatWaitsForCancellation() async throws -> Task<Void, Never> {
+    private func startLoadThatWaitsForCancellation() async -> Task<Void, Never> {
         shop.duringLoad = { try? await Task.sleep(for: .seconds(60)) }
         let load = Task { await store.loadProducts() }
-        for _ in 0..<200 where shop.loads == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        await waitUntil { shop.loads == 1 }
         return load
     }
 

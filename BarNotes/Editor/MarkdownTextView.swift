@@ -7,6 +7,8 @@ import BarNotesCore
 final class MarkdownTextView: NSTextView {
     /// Called with +1 or -1 for ⌘+ and ⌘-.
     var onFontSizeStep: ((Int) -> Void)?
+    /// Opens the link at the caret for ⌘↩. Tests replace it.
+    var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
 
     private var currentEdit: TextEdit { TextEdit(text: string, selection: selectedRange()) }
 
@@ -117,6 +119,6 @@ final class MarkdownTextView: NSTextView {
     }
 
     private func openLinkAtCaret() {
-        if let url = MarkdownEditing.link(at: currentEdit) { NSWorkspace.shared.open(url) }
+        if let url = MarkdownEditing.link(at: currentEdit) { openURL(url) }
     }
 }

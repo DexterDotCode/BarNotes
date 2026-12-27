@@ -4,7 +4,7 @@ import Testing
 
 /// The fade rule of the Bars, on a clock that moves only when a test moves it.
 @MainActor
-@Suite struct BarsVisibilityTests {
+@Suite(.timeLimit(.minutes(1))) struct BarsVisibilityTests {
     private let clock = FakeClock()
     private let bars: BarsVisibility
 
@@ -12,33 +12,27 @@ import Testing
         bars = BarsVisibility(clock: clock)
     }
 
-    /// Lets waiting tasks run until the condition holds. The limit only stops a broken
-    /// rule from hanging the test.
-    private func settle(until condition: () -> Bool) async {
-        let limit = ContinuousClock.now + .seconds(10)
-        while !condition(), ContinuousClock.now < limit { await Task.yield() }
-        #expect(condition())
+    private func countdownRuns(sourceLocation: SourceLocation = #_sourceLocation) async {
+        await waitUntil(sourceLocation: sourceLocation) { clock.sleeperCount == 1 }
     }
 
-    private func countdownRuns() async { await settle { clock.sleeperCount == 1 } }
-
     /// Checks that the Bars fade 2.5 seconds from now, and not earlier.
-    private func expectFade() async {
-        await countdownRuns()
+    private func expectFade(sourceLocation: SourceLocation = #_sourceLocation) async {
+        await countdownRuns(sourceLocation: sourceLocation)
         clock.advance(by: .milliseconds(2400))
-        #expect(clock.sleeperCount == 1)
-        #expect(bars.isVisible)
+        #expect(clock.sleeperCount == 1, sourceLocation: sourceLocation)
+        #expect(bars.isVisible, sourceLocation: sourceLocation)
         clock.advance(by: .milliseconds(100))
-        await settle { !bars.isVisible }
+        await waitUntil(sourceLocation: sourceLocation) { !bars.isVisible }
     }
 
     /// Checks that no countdown runs, so no amount of time can hide the Bars.
-    private func expectHeld() async {
-        await settle { clock.sleeperCount == 0 }
+    private func expectHeld(sourceLocation: SourceLocation = #_sourceLocation) async {
+        await waitUntil(sourceLocation: sourceLocation) { clock.sleeperCount == 0 }
         clock.advance(by: .seconds(60))
         for _ in 0..<50 { await Task.yield() }
-        #expect(clock.sleeperCount == 0)
-        #expect(bars.isVisible)
+        #expect(clock.sleeperCount == 0, sourceLocation: sourceLocation)
+        #expect(bars.isVisible, sourceLocation: sourceLocation)
     }
 
     @Test func openingThePanelShowsTheBarsEachTimeThenTheyFade() async {
@@ -59,7 +53,7 @@ import Testing
         await countdownRuns()
         #expect(bars.isVisible)
         clock.advance(by: .milliseconds(100))
-        await settle { !bars.isVisible }
+        await waitUntil { !bars.isVisible }
         bars.activity()
         #expect(bars.isVisible)
     }

@@ -3,7 +3,7 @@ import Testing
 @testable import BarNotes
 
 @MainActor
-@Suite struct AppCompositionTests {
+@Suite(.timeLimit(.minutes(1))) struct AppCompositionTests {
     @Test func theSessionShowsAndHidesThePanelWindow() throws {
         let app = try TestApp()
         app.composition.session.toggle()
@@ -42,8 +42,6 @@ import Testing
             settings = app.composition.settings
             #expect(session != nil && settings != nil)
         }
-        for _ in 0..<200 where session != nil || settings != nil { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(settings == nil)
-        #expect(session == nil)
+        await waitUntil { session == nil && settings == nil }
     }
 }

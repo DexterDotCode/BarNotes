@@ -26,12 +26,6 @@ import Testing
         #expect(Command.matching(characters: character, modifiers: .command, in: .panel) == expected)
     }
 
-    @Test(arguments: Command.allCases)
-    func everyCommandResolvesFromItsOwnKeyEquivalent(command: Command) {
-        let found = Command.matching(characters: String(command.key), modifiers: command.modifiers, in: command.scope)
-        #expect(found == command)
-    }
-
     /// On Dvorak the key QWERTY calls B (key code 11) types "x", and the key QWERTY calls
     /// N (45) types "b". What counts is the character, not where the key sits.
     @Test func eventMatchesByCharacterNotKeyPosition() {

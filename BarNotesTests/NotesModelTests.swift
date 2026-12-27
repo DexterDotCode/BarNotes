@@ -6,7 +6,7 @@ import Testing
 @testable import BarNotes
 
 @MainActor
-@Suite final class NotesModelTests {
+@Suite(.timeLimit(.minutes(1))) final class NotesModelTests {
     final class Clock {
         var now = Date(timeIntervalSince1970: 1_700_000_000)
         func tick() { now = now.addingTimeInterval(60) }
@@ -75,10 +75,7 @@ import Testing
     @Test func editIsSavedAfterTheSaveDelayWithoutFlush() async throws {
         model.setBody("typed")
         #expect(try store.activeNotes().map(\.body) == [""])
-        for _ in 0..<200 where try store.activeNotes().first?.body != "typed" {
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        #expect(try store.activeNotes().map(\.body) == ["typed"])
+        try await waitUntil { try store.activeNotes().first?.body == "typed" }
     }
 
     @Test func flushSavesAtOnce() throws {

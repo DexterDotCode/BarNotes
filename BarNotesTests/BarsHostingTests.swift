@@ -7,7 +7,7 @@ import Testing
 
 /// The Bars in an offscreen window: what SwiftUI must report to `BarsVisibility`.
 @MainActor
-@Suite struct BarsHostingTests {
+@Suite(.timeLimit(.minutes(1))) struct BarsHostingTests {
     /// Counts as the key window without taking focus from the user's app.
     private final class KeyWindow: NSWindow {
         override var isKeyWindow: Bool { true }
@@ -23,9 +23,15 @@ import Testing
         return window
     }
 
-    private func expectSoon(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
-        for _ in 0..<400 where !condition() { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(condition(), sourceLocation: sourceLocation)
+    /// Reports each open and close of the Panel once SwiftUI has delivered it to the views.
+    private struct OpenReporter: ViewModifier {
+        let session: PanelSession
+        let report: (Bool) -> Void
+
+        func body(content: Content) -> some View {
+            // `initial`, because the Panel may open before the first update.
+            content.onChange(of: session.isOpen, initial: true) { report($1) }
+        }
     }
 
     /// The hosting view outlives each close, so every open must be reported, not only the first.
@@ -52,34 +58,37 @@ import Testing
         environment = shared
         let clock = FakeClock()
         let bars = BarsVisibility(clock: clock)
-        window = offscreenWindow(ContentView(model: model, bars: bars).appEnvironment(shared))
+        var isOpenInViews = false
+        window = offscreenWindow(ContentView(model: model, bars: bars).appEnvironment(shared)
+            .modifier(OpenReporter(session: session) { isOpenInViews = $0 }))
         defer { window?.close() }
 
-        func fade() async throws {
-            try await expectSoon { clock.sleeperCount == 1 }
+        func fade(sourceLocation: SourceLocation = #_sourceLocation) async {
+            await waitUntil(sourceLocation: sourceLocation) { clock.sleeperCount == 1 }
             clock.advance(by: .seconds(10))
-            try await expectSoon { !bars.isVisible }
+            await waitUntil(sourceLocation: sourceLocation) { !bars.isVisible }
         }
 
         for _ in 0..<3 {
             session.open()
-            try await expectSoon { bars.isVisible }
-            try await fade()
+            await waitUntil { bars.isVisible && isOpenInViews }
+            await fade()
             session.close()
-            try await Task.sleep(for: .milliseconds(50))
+            // Opening again before the views see the close would look like no change.
+            await waitUntil { !isOpenInViews }
         }
 
         session.open()
-        try await expectSoon { bars.isVisible }
-        try await fade()
+        await waitUntil { bars.isVisible }
+        await fade()
         model.previousNote()
-        try await expectSoon { bars.isVisible }
-        try await fade()
+        await waitUntil { bars.isVisible }
+        await fade()
 
         model.startSearch()
-        try await expectSoon { bars.isVisible && clock.sleeperCount == 0 }
+        await waitUntil { bars.isVisible && clock.sleeperCount == 0 }
         model.leaveSearch()
-        try await fade()
+        await fade()
     }
 
     private struct FocusProbe: View {
@@ -98,16 +107,15 @@ import Testing
         }
     }
 
-    @Test func keyboardFocusCanMoveIntoAHiddenBar() async throws {
-        var isBarFocused = false
-        let window = offscreenWindow(FocusProbe { isBarFocused = $0 })
+    @Test func keyboardFocusCanMoveIntoAHiddenBar() async {
+        var barGotFocus = false
+        let window = offscreenWindow(FocusProbe { if $0 { barGotFocus = true } })
         defer { window.close() }
-        try await Task.sleep(for: .milliseconds(100))
-        window.recalculateKeyViewLoop()
-        for _ in 0..<5 where !isBarFocused {
+        // Each check tabs on once more, also past views that SwiftUI has yet to make.
+        await waitUntil {
+            window.recalculateKeyViewLoop()
             window.selectNextKeyView(nil)
-            try await Task.sleep(for: .milliseconds(50))
+            return barGotFocus
         }
-        #expect(isBarFocused)
     }
 }

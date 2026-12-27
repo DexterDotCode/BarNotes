@@ -4,7 +4,7 @@ import Testing
 
 /// The editor's "show this state" step, on a text view without SwiftUI.
 @MainActor
-@Suite struct MarkdownEditorTests {
+@Suite(.timeLimit(.minutes(1))) struct MarkdownEditorTests {
     private let coordinator = MarkdownEditor.Coordinator()
     private var textView: MarkdownTextView { coordinator.textView }
 

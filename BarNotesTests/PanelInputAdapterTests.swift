@@ -4,7 +4,7 @@ import Testing
 
 /// Key events and lost key status reaching the Panel session through the app's wiring.
 @MainActor
-@Suite struct PanelInputAdapterTests {
+@Suite(.timeLimit(.minutes(1))) struct PanelInputAdapterTests {
     let app: TestApp
     let panel = NotesPanel()
     var session: PanelSession { app.composition.session }
