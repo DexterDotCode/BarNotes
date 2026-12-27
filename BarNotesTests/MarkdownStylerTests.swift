@@ -11,7 +11,7 @@ import Testing
     }
 
     private func styler(_ showsHeadingMarkers: Bool) -> MarkdownStyler {
-        MarkdownStyler(fontSize: 15, design: nil, textColor: .black, showsHeadingMarkers: showsHeadingMarkers)
+        MarkdownStyler(typography: NoteTypography(fontSize: 15, design: .system), textColor: .black, showsHeadingMarkers: showsHeadingMarkers)
     }
 
     private func color(_ storage: NSTextStorage, at index: Int) -> NSColor? {

@@ -15,7 +15,7 @@ import Testing
 
     private func show(_ text: String, in view: MarkdownTextView) {
         view.string = text
-        MarkdownStyler(fontSize: 15, design: nil, textColor: .black).apply(to: view.textStorage!)
+        MarkdownStyler(typography: NoteTypography(fontSize: 15, design: .system), textColor: .black).apply(to: view.textStorage!)
     }
 
     /// Every box, asked for with a large area because the view shrinks to its text only

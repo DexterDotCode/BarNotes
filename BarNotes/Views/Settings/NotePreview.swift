@@ -4,12 +4,16 @@ import SwiftUI
 struct NotePreview: View {
 	@Environment(Preferences.self) private var preferences
 	
+	private var typography: NoteTypography {
+		NoteTypography(fontSize: preferences.fontSize, design: preferences.fontDesign)
+	}
+	
 	var body: some View {
 		VStack(alignment: .leading, spacing: 2) {
 			Text("Thursday planning")
-				.font(.system(size: preferences.fontSize * 22 / 15, weight: .bold, design: preferences.fontDesign.fontDesign))
+				.font(Font(typography.font(for: .heading(1))))
 			Text("Ship 2.0 before the holidays. Keep the panel tiny.")
-				.font(.system(size: preferences.fontSize, design: preferences.fontDesign.fontDesign))
+				.font(Font(typography.font(for: .body)))
 		}
 		.lineLimit(1)
 		.frame(maxWidth: .infinity, alignment: .leading)

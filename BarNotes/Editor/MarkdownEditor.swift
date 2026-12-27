@@ -134,7 +134,7 @@ struct MarkdownEditor: NSViewRepresentable {
         }
 
         private var styler: MarkdownStyler {
-            MarkdownStyler(fontSize: parent.fontSize, design: parent.fontDesign.systemDesign,
+            MarkdownStyler(typography: NoteTypography(fontSize: parent.fontSize, design: parent.fontDesign),
                            textColor: NSColor(parent.textColor), showsHeadingMarkers: parent.showsHeadingMarkers)
         }
     }

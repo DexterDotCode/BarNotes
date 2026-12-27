@@ -11,14 +11,11 @@ extension NSAttributedString.Key {
 /// links. It only changes attributes, never the text.
 @MainActor
 struct MarkdownStyler {
-    var fontSize: CGFloat
-    var design: NSFontDescriptor.SystemDesign?
+    var typography: NoteTypography
     var textColor: NSColor
     var showsHeadingMarkers = true
 
-    /// Heading 3 is a small muted label, smaller than body text.
-    private static let headings: [(scale: CGFloat, weight: NSFont.Weight)] =
-        [(22 / 15, .bold), (18 / 15, .semibold), (13 / 15, .semibold)]
+    private var fontSize: CGFloat { typography.fontSize }
 
     /// The margin left of the text, where heading markers hang.
     private var gutter: CGFloat { fontSize * 1.2 }
@@ -26,13 +23,7 @@ struct MarkdownStyler {
     private var muted: NSColor { textColor.withAlphaComponent(0.65) }
     private var headingMarkerColor: NSColor { showsHeadingMarkers ? textColor.withAlphaComponent(0.45) : .clear }
 
-    private func font(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
-        let font = NSFont.systemFont(ofSize: size, weight: weight)
-        guard let design, let descriptor = font.fontDescriptor.withDesign(design) else { return font }
-        return NSFont(descriptor: descriptor, size: size) ?? font
-    }
-
-    var baseFont: NSFont { font(size: fontSize) }
+    var baseFont: NSFont { typography.bodyFont() }
 
     var baseAttributes: [NSAttributedString.Key: Any] {
         [.font: baseFont, .foregroundColor: textColor, .paragraphStyle: paragraph()]
@@ -85,12 +76,11 @@ struct MarkdownStyler {
 
         switch line.block {
         case .heading(let level):
-            let heading = Self.headings[level - 1]
-            storage.addAttribute(.font, value: font(size: fontSize * heading.scale, weight: heading.weight), range: contentRange)
+            storage.addAttribute(.font, value: typography.font(for: line.block), range: contentRange)
             if level == 3 { storage.addAttribute(.foregroundColor, value: muted, range: contentRange) }
             // The marker shrinks to fit the margin, so every heading lines up with the text.
             let natural = width(line.marker, baseFont)
-            let markerFont = font(size: fontSize * min(1, gutter / natural))
+            let markerFont = typography.bodyFont(scale: min(1, gutter / natural))
             storage.addAttributes([.font: markerFont, .foregroundColor: headingMarkerColor, .headingMarker: true],
                                   range: markerRange)
             let hang = max(0, gutter - indent - width(line.marker, markerFont))
