@@ -10,14 +10,8 @@ final class MarkdownTextView: NSTextView {
 
     private var currentEdit: TextEdit { TextEdit(text: string, selection: selectedRange()) }
 
-    /// The block style of the line holding the caret or the start of the selection.
-    var currentBlock: MarkdownBlock {
-        let ns = string as NSString
-        var start = 0, contentsEnd = 0
-        ns.getLineStart(&start, end: nil, contentsEnd: &contentsEnd,
-                        for: NSRange(location: min(selectedRange().location, ns.length), length: 0))
-        return MarkdownLine(ns.substring(with: NSRange(location: start, length: contentsEnd - start))).block
-    }
+    /// The block style of the selected lines, or `nil` when they are mixed.
+    var blockStyle: MarkdownEditing.BlockStyle? { MarkdownEditing.blockStyle(of: currentEdit) }
 
     // MARK: Checkboxes
 
@@ -82,19 +76,20 @@ final class MarkdownTextView: NSTextView {
 
     // MARK: Commands
 
-    /// Performs an editor command. Shortcuts and the Format bar both come here, so an
-    /// edit is the same however the user triggers it. Panel commands are ignored.
+    /// Performs an editor command. Shortcuts and the Format bar's buttons both come
+    /// here, so an edit is the same however the user triggers it. The text style menu
+    /// uses `setBlockStyle` instead. Panel commands are ignored.
     func perform(_ command: Command) {
         switch command {
         case .bold: apply(MarkdownEditing.toggleBold(currentEdit))
         case .italic: apply(MarkdownEditing.toggleItalic(currentEdit))
-        case .heading1: apply(MarkdownEditing.setHeading(1, currentEdit))
-        case .heading2: apply(MarkdownEditing.setHeading(2, currentEdit))
-        case .heading3: apply(MarkdownEditing.setHeading(3, currentEdit))
-        case .body: apply(MarkdownEditing.setHeading(0, currentEdit))
-        case .bulletedList: apply(MarkdownEditing.toggleList(.bullet, currentEdit))
-        case .numberedList: apply(MarkdownEditing.toggleList(.numbered, currentEdit))
-        case .taskList: apply(MarkdownEditing.toggleList(.task, currentEdit))
+        case .heading1: apply(MarkdownEditing.toggleBlockStyle(.heading(1), currentEdit))
+        case .heading2: apply(MarkdownEditing.toggleBlockStyle(.heading(2), currentEdit))
+        case .heading3: apply(MarkdownEditing.toggleBlockStyle(.heading(3), currentEdit))
+        case .body: apply(MarkdownEditing.setBlockStyle(.body, currentEdit))
+        case .bulletedList: apply(MarkdownEditing.toggleBlockStyle(.list(.bullet), currentEdit))
+        case .numberedList: apply(MarkdownEditing.toggleBlockStyle(.list(.numbered), currentEdit))
+        case .taskList: apply(MarkdownEditing.toggleBlockStyle(.list(.task), currentEdit))
         case .textSizeUp: onFontSizeStep?(1)
         case .textSizeDown: onFontSizeStep?(-1)
         case .openLink: openLinkAtCaret()
@@ -102,6 +97,11 @@ final class MarkdownTextView: NSTextView {
         case .moveLineDown: apply(MarkdownEditing.moveLinesDown(currentEdit))
         case .newNote, .previousNote, .nextNote, .search, .delete, .pin, .close: break
         }
+    }
+
+    /// Gives every selected line a block style, where a shortcut would toggle it.
+    func setBlockStyle(_ style: MarkdownEditing.BlockStyle) {
+        apply(MarkdownEditing.setBlockStyle(style, currentEdit))
     }
 
     // MARK: Keys

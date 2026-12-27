@@ -38,4 +38,6 @@
 
 **NoteStore**: Test seam owning the note lifecycle: create, edit, soft delete, restore, purge, ordering, search, encryption and legacy migration.
 
-**MarkdownEditing**: Test seam of pure `(text, selection) -> (text, selection)` functions for formatting, list continuation, indent and line move.
+**MarkdownEditing**: Test seam of pure `(text, selection) -> (text, selection)` functions for formatting, list continuation, indent and line move. It also reports the block style of the selected lines, and can set a block style or toggle it.
+
+**Block style**: What a line is: body, heading 1 to 3, or a bulleted, numbered or task list item. A blank line is body. A selection has one block style, or is mixed when its lines differ. The text style menu checks that style, checks nothing when mixed, and sets the chosen style on every selected line. A shortcut or list button toggles: it returns the lines to body only when every one already has the style.
