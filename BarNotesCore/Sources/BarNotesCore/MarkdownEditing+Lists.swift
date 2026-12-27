@@ -208,15 +208,6 @@ extension MarkdownEditing {
 
     // MARK: Task toggle
 
-    /// The `[ ]` or `[x]` of the task on the line holding the selection start, as a
-    /// range in the whole text; `nil` if the line is not a task.
-    public static func checkboxRange(_ edit: TextEdit) -> NSRange? {
-        let doc = LineDoc(edit.text)
-        let p = doc.point(at: edit.selection.location)
-        guard let columns = MarkdownLine(doc.lines[p.line]).checkboxColumns else { return nil }
-        return NSRange(location: doc.offset(of: .init(line: p.line, column: columns.location)), length: columns.length)
-    }
-
     /// Check or uncheck the task on the line holding the selection start; `nil` if the
     /// line is not a task.
     public static func toggleTask(_ edit: TextEdit) -> TextEdit? {
@@ -233,7 +224,7 @@ extension MarkdownEditing {
 extension MarkdownLine {
     /// The UTF-16 columns of the `[ ]` or `[x]` in a task line's `- [ ] ` marker; `nil`
     /// for any other line. The only place that knows where a task's checkbox sits.
-    var checkboxColumns: NSRange? {
+    public var checkboxColumns: NSRange? {
         guard case .task = block else { return nil }
         return NSRange(location: indent + 2, length: 3)
     }

@@ -4,9 +4,6 @@ import BarNotesCore
 extension NSAttributedString.Key {
     /// Marks a heading's `# `, which shows only while the bars do.
     static let headingMarker = Self("BarNotes.headingMarker")
-    /// Marks a task's `[ ]` or `[x]`; the value is whether it is checked. The text view
-    /// draws a checkbox there, and the characters themselves are clear.
-    static let taskCheckbox = Self("BarNotes.taskCheckbox")
 }
 
 /// Applies live Markdown styling to a text storage: scaled headings with hanging markers,
@@ -25,8 +22,6 @@ struct MarkdownStyler {
 
     /// The margin left of the text, where heading markers hang.
     private var gutter: CGFloat { fontSize * 1.2 }
-    /// The width a checkbox and the gap after it take, whatever `[ ]` or `[x]` measures.
-    private var checkboxAdvance: CGFloat { fontSize * 1.4 }
 
     private var muted: NSColor { textColor.withAlphaComponent(0.65) }
     private var headingMarkerColor: NSColor { showsHeadingMarkers ? textColor.withAlphaComponent(0.45) : .clear }
@@ -106,8 +101,8 @@ struct MarkdownStyler {
             storage.addAttribute(.paragraphStyle, value: paragraph(hanging: indent + width(line.marker, baseFont)),
                                  range: paragraphRange)
         case .task(let checked):
-            styleTask(checked: checked, marker: markerRange, in: storage)
-            let hanging = indent + checkboxAdvance + width(" ", baseFont)
+            TaskCheckbox.reserveRoom(for: line, at: range.location, font: baseFont, in: storage)
+            let hanging = indent + TaskCheckbox.advance(fontSize: fontSize) + width(" ", baseFont)
             storage.addAttribute(.paragraphStyle, value: paragraph(hanging: hanging), range: paragraphRange)
             if checked {
                 storage.addAttributes([.foregroundColor: muted,
@@ -120,18 +115,6 @@ struct MarkdownStyler {
         emphasize(MarkdownPattern.boldItalic, markers: 3, in: contentRange, storage, traits: [.boldFontMask, .italicFontMask])
         emphasize(MarkdownPattern.bold, markers: 2, in: contentRange, storage, traits: .boldFontMask)
         emphasize(MarkdownPattern.italic, markers: 1, in: contentRange, storage, traits: .italicFontMask)
-    }
-
-    /// Hides `- [ ] ` and leaves room for the checkbox. The dash takes no width, so the
-    /// box sits on the brackets, which are what a click toggles.
-    private func styleTask(checked: Bool, marker: NSRange, in storage: NSTextStorage) {
-        let dash = NSRange(location: marker.location, length: 2)
-        let box = NSRange(location: marker.location + 2, length: 3)
-        storage.addAttribute(.foregroundColor, value: NSColor.clear, range: marker)
-        storage.addAttribute(.font, value: NSFont.systemFont(ofSize: 0.01), range: dash)
-        storage.addAttribute(.taskCheckbox, value: checked, range: box)
-        let natural = width((storage.string as NSString).substring(with: box), baseFont)
-        storage.addAttribute(.kern, value: checkboxAdvance - natural, range: NSRange(location: NSMaxRange(box) - 1, length: 1))
     }
 
     private func emphasize(_ regex: NSRegularExpression, markers: Int, in range: NSRange,

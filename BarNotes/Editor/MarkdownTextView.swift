@@ -15,50 +15,17 @@ final class MarkdownTextView: NSTextView {
 
     // MARK: Checkboxes
 
-    /// Draws a checkbox over each task's clear `[ ]`. This needs the TextKit 1 layout
-    /// manager, which `MarkdownEditor` asks for.
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        guard let storage = textStorage, let layout = layoutManager, let container = textContainer else { return }
-        let origin = textContainerOrigin
-        let glyphs = layout.glyphRange(forBoundingRect: dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y), in: container)
-        let characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-        storage.enumerateAttribute(.taskCheckbox, in: characters) { value, range, _ in
-            guard let checked = value as? Bool,
-                  let font = storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont else { return }
-            let glyph = layout.glyphIndexForCharacter(at: range.location)
-            let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
-            let position = layout.location(forGlyphAt: glyph)
-            let side = (font.pointSize * 16 / 15).rounded()
-            let middle = origin.y + line.minY + position.y - font.capHeight / 2
-            Self.drawCheckbox(checked, in: NSRect(x: origin.x + line.minX + position.x, y: (middle - side / 2).rounded(),
-                                                  width: side, height: side))
-        }
+        for checkbox in TaskCheckbox.touching(dirtyRect, in: self) { checkbox.draw() }
     }
 
-    private static func drawCheckbox(_ checked: Bool, in rect: NSRect) {
-        let radius = rect.width * 0.28
-        if checked {
-            NSColor.controlAccentColor.setFill()
-            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
-            // The view is flipped, so y grows downwards.
-            let tick = NSBezierPath()
-            tick.move(to: NSPoint(x: rect.minX + rect.width * 0.30, y: rect.minY + rect.height * 0.53))
-            tick.line(to: NSPoint(x: rect.minX + rect.width * 0.44, y: rect.minY + rect.height * 0.67))
-            tick.line(to: NSPoint(x: rect.minX + rect.width * 0.70, y: rect.minY + rect.height * 0.33))
-            tick.lineWidth = rect.width * 0.11
-            tick.lineCapStyle = .round
-            tick.lineJoinStyle = .round
-            NSColor.white.setStroke()
-            tick.stroke()
-        } else {
-            let isDark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            let path = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: radius, yRadius: radius)
-            NSColor.white.withAlphaComponent(isDark ? 0.12 : 0.55).setFill()
-            path.fill()
-            NSColor.labelColor.withAlphaComponent(isDark ? 0.4 : 0.3).setStroke()
-            path.stroke()
-        }
+    /// Toggles the task whose drawn checkbox holds `point`; `false` if there is none.
+    func toggleTask(at point: NSPoint) -> Bool {
+        guard let checkbox = TaskCheckbox.at(point, in: self), let toggled = MarkdownEditing.toggleTask(
+            TextEdit(text: string, selection: checkbox.range)) else { return false }
+        apply(TextEdit(text: toggled.text, selection: selectedRange()))
+        return true
     }
 
     // MARK: Applying edits
@@ -143,15 +110,9 @@ final class MarkdownTextView: NSTextView {
 
     // MARK: Mouse and links
 
-    /// A click on a task's `[ ]` or `[x]` toggles it instead of placing the caret.
+    /// A click on a task's checkbox toggles it instead of placing the caret.
     override func mouseDown(with event: NSEvent) {
-        let index = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
-        let click = TextEdit(text: string, selection: NSRange(location: min(index, (string as NSString).length), length: 0))
-        if let box = MarkdownEditing.checkboxRange(click), (box.location...NSMaxRange(box)).contains(index),
-           let toggled = MarkdownEditing.toggleTask(click) {
-            apply(TextEdit(text: toggled.text, selection: selectedRange()))
-            return
-        }
+        if toggleTask(at: convert(event.locationInWindow, from: nil)) { return }
         super.mouseDown(with: event)
     }
 

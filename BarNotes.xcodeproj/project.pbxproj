@@ -126,6 +126,8 @@
 		B9D76C3D01B9C4333688E824 /* IconTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F98FDD85C4FAE8645DABDAE /* IconTile.swift */; };
 		71BCE064EE3F4E9E89953F6A /* TextSizeStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */; };
 		AE69B42308F204D507EAE11D /* TextSizeStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */; };
+		D842C24EF143307EB003374A /* TaskCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A842E7897873CCF63D81A26E /* TaskCheckbox.swift */; };
+		DBECFB26399A59C00B157330 /* TaskCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A842E7897873CCF63D81A26E /* TaskCheckbox.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -202,6 +204,7 @@
 		628FE6F8E17679D8DBB0A276 /* SettingsSectionTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSectionTitle.swift; sourceTree = "<group>"; };
 		4F98FDD85C4FAE8645DABDAE /* IconTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconTile.swift; sourceTree = "<group>"; };
 		5DAAD300D6B6A73E15902F55 /* TextSizeStepper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeStepper.swift; sourceTree = "<group>"; };
+		A842E7897873CCF63D81A26E /* TaskCheckbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCheckbox.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -367,6 +370,7 @@
 		BB415F514BB415941C4393F0 /* Editor */ = {
 			isa = PBXGroup;
 			children = (
+				A842E7897873CCF63D81A26E /* TaskCheckbox.swift */,
 				BBEA6C540D11D23374A0B547 /* EditorController.swift */,
 				BBFD3413921B22A669ECF78C /* MarkdownEditor.swift */,
 				BB159F9902F6FF541BFB4D5C /* MarkdownTextView.swift */,
@@ -574,6 +578,7 @@
 				FCEDF536A489782C6944843A /* SettingsTabContent.swift in Sources */,
 				054532906B8FEBDDFF3144D2 /* SidebarRow.swift in Sources */,
 				F87CC9300A18A725C5A885F2 /* SettingsTab.swift in Sources */,
+				D842C24EF143307EB003374A /* TaskCheckbox.swift in Sources */,
 				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
 				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
 				5E7720000000000000000002 /* AppEnvironment.swift in Sources */,
@@ -641,6 +646,7 @@
 				843E94CBB43808D950B53942 /* SettingsTabContent.swift in Sources */,
 				CB9E8BDA8ED810FCE2D53E25 /* SidebarRow.swift in Sources */,
 				AB6646E6DB646DA0F7B9BF79 /* SettingsTab.swift in Sources */,
+				DBECFB26399A59C00B157330 /* TaskCheckbox.swift in Sources */,
 				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
 				BD0000000000000000000008 /* PanelContent.swift in Sources */,
 				5E7720000000000000000003 /* AppEnvironment.swift in Sources */,
