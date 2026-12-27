@@ -86,6 +86,10 @@
 		BD000000000000000000002C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000028 /* Sparkle */; };
 		2C10CB1A258F02441D255035 /* SearchPaneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CB63306A205D05D45EB560 /* SearchPaneModel.swift */; };
 		2F6FFFD43C45FAE29A8AA379 /* SearchPaneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CB63306A205D05D45EB560 /* SearchPaneModel.swift */; };
+		A70E93DB42DA7B674073276A /* AppComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */; };
+		BEDD6C1F79414665DFC38287 /* AppComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */; };
+		4F287F0EAA99E1B0FDCB8597 /* PanelInputAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */; };
+		B5EFBEF0C1B666E3CD315843 /* PanelInputAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -142,6 +146,8 @@
 		BD0000000000000000000005 /* BarNotesDirect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BarNotesDirect.entitlements; sourceTree = "<group>"; };
 		BD000000000000000000002E /* BarNotes Direct.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BarNotes Direct.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		92CB63306A205D05D45EB560 /* SearchPaneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPaneModel.swift; sourceTree = "<group>"; };
+		9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppComposition.swift; sourceTree = "<group>"; };
+		2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelInputAdapter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -304,6 +310,8 @@
 		BB536A99A61C293D4B629BE7 /* Window */ = {
 			isa = PBXGroup;
 			children = (
+				2A1197C9B9AEB8153A9130B8 /* PanelInputAdapter.swift */,
+				9B4C5AD6B4DDF27E90A2B7F7 /* AppComposition.swift */,
 				BB242F701073F2887D0DC80D /* AppDelegate.swift */,
 				BB85BF5F484F36CEE057968D /* PanelContent.swift */,
 				5E7720000000000000000001 /* AppEnvironment.swift */,
@@ -466,6 +474,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				2C10CB1A258F02441D255035 /* SearchPaneModel.swift in Sources */,
+				4F287F0EAA99E1B0FDCB8597 /* PanelInputAdapter.swift in Sources */,
+				A70E93DB42DA7B674073276A /* AppComposition.swift in Sources */,
 				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
 				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
 				5E7720000000000000000002 /* AppEnvironment.swift in Sources */,
@@ -513,6 +523,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				2F6FFFD43C45FAE29A8AA379 /* SearchPaneModel.swift in Sources */,
+				B5EFBEF0C1B666E3CD315843 /* PanelInputAdapter.swift in Sources */,
+				BEDD6C1F79414665DFC38287 /* AppComposition.swift in Sources */,
 				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
 				BD0000000000000000000008 /* PanelContent.swift in Sources */,
 				5E7720000000000000000003 /* AppEnvironment.swift in Sources */,

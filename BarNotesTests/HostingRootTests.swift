@@ -80,23 +80,10 @@ import Testing
     /// A missing environment object crashes the view that reads it, so building every
     /// root is the test.
     @Test func everyHostingRootBuildsWithTheSharedEnvironment() async throws {
-        let suiteName = "HostingRootTests-\(UUID())"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let preferences = Preferences(defaults: defaults)
-        let shop = StoreKitShop()
-        let tipsStore = TipsStore(shop: TipsStoreTests.FakeShop())
-        let model = NotesModel(store: NoteStore(container: try NoteStore.makeContainer(inMemory: true),
-                                                key: SymmetricKey(size: .bits256)), defaults: defaults)
-        model.load()
-        var environment: AppEnvironment?
-        let settings = SettingsWindowController(preferences: preferences, tipsStore: tipsStore) { environment! }
-        let session = PanelSession(model: model, settings: settings, showWindow: {}, hideWindow: {})
-        let shared = AppEnvironment(appState: AppState(), preferences: preferences, tipsStore: tipsStore,
-                                    shop: shop, session: session, showSettings: ShowSettingsAction { _ in })
-        environment = shared
+        let app = try TestApp()
+        let shared = app.composition.environment
 
-        var roots = [AnyView(PanelContent(model: model, errorMessage: nil, environment: shared))]
+        var roots = [AnyView(PanelContent(model: app.model, errorMessage: nil, environment: shared))]
         roots.append(AnyView(SettingsView().appEnvironment(shared)))
         roots += SettingsTab.allCases.map { AnyView(SettingsTabContent(tab: $0).appEnvironment(shared)) }
         for root in roots {
@@ -143,21 +130,11 @@ import Testing
     }
 
     @Test func openingSettingsOnATabRecordsThatTab() throws {
-        let suiteName = "HostingRootTests-\(UUID())"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let preferences = Preferences(defaults: defaults)
-        let tipsStore = TipsStore(shop: TipsStoreTests.FakeShop())
-        var environment: AppEnvironment?
-        let settings = SettingsWindowController(preferences: preferences, tipsStore: tipsStore) { environment! }
-        let session = PanelSession(model: nil, settings: settings, showWindow: {}, hideWindow: {})
-        environment = AppEnvironment(appState: AppState(), preferences: preferences, tipsStore: tipsStore,
-                                     shop: StoreKitShop(), session: session,
-                                     showSettings: ShowSettingsAction { _ in })
+        let app = try TestApp()
 
-        settings.select(.about)
-        #expect(preferences.settingsTab == .about)
-        settings.select(.shortcuts)
-        #expect(preferences.settingsTab == .shortcuts)
+        app.composition.settings.select(.about)
+        #expect(app.preferences.settingsTab == .about)
+        app.composition.settings.select(.shortcuts)
+        #expect(app.preferences.settingsTab == .shortcuts)
     }
 }
