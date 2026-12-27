@@ -130,6 +130,17 @@ import Testing
         await expectFade()
     }
 
+    /// A menu swallows pointer movement, so the hover from before it opened is stale.
+    @Test func closingAMenuUsesWhereThePointerIsThen() async {
+        bars.pointerMoved(over: .formatBar)
+        bars.menuOpened(on: .formatBar)
+        bars.menuClosed(pointerOver: .formatBar)
+        await expectHeld()
+        bars.menuOpened(on: .formatBar)
+        bars.menuClosed(pointerOver: nil)
+        await expectFade()
+    }
+
     @Test func theOpenMenuNamesItsBar() {
         #expect(bars.openMenu == nil)
         bars.menuOpened(on: .footer)

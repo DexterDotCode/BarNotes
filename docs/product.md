@@ -56,6 +56,10 @@ Pure logic is tested with Swift Testing at these seams:
 - `BarsVisibility`, on a fake clock: when the Bars show, what holds them and when they fade.
 - `TipsStore`, over a fake shop: purchase and load states.
 - `MarkdownStyler`: checkbox and heading marker attributes.
+- `NoteTypography`: the font of each block.
+- `TaskCheckbox`, over an offscreen layout manager: where the box is drawn and which clicks hit it.
+- `MarkdownEditor.Coordinator`, on a bare text view: loading, restyling, recolouring and focus.
+- `BarMenu`: the text style menu's checkmark and choices.
 - Hosting roots, app-hosted in an offscreen window: the editor's undo across notes, releasing the Search pane when the Panel closes, every window's content building with the shared environment, and the Bars showing on each open and taking keyboard focus while hidden.
 - `AppComposition`, the one place that builds the app's object graph. The app delegate and the app-hosted tests both use it; tests give it an in-memory store, their own `UserDefaults` suite and stand-ins for the Panel window (`TestApp`).
 

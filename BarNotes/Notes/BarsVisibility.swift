@@ -88,8 +88,12 @@ final class BarsVisibility {
         updateHolds { openMenu = bar }
     }
 
-    func menuClosed() {
-        updateHolds { openMenu = nil }
+    /// The bar menu closed, with the pointer over a Bar or not (`nil`).
+    func menuClosed(pointerOver bar: Bar? = nil) {
+        updateHolds {
+            openMenu = nil
+            pointerBar = bar
+        }
     }
 
     // MARK: Rule

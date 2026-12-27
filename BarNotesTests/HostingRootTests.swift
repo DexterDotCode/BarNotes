@@ -1,6 +1,4 @@
 import AppKit
-import BarNotesCore
-import CryptoKit
 import SwiftUI
 import Testing
 @testable import BarNotes
@@ -92,27 +90,15 @@ import Testing
 
     /// The views must not keep the Search pane's decrypted notes alive behind a hidden Panel.
     @Test func closingThePanelReleasesTheSearchPaneFromItsViews() async throws {
-        let suiteName = "HostingRootTests-\(UUID())"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let preferences = Preferences(defaults: defaults)
-        let tipsStore = TipsStore(shop: TipsStoreTests.FakeShop())
-        let model = NotesModel(store: NoteStore(container: try NoteStore.makeContainer(inMemory: true),
-                                                key: SymmetricKey(size: .bits256)), defaults: defaults)
-        model.load()
+        let app = try TestApp()
+        let model = app.model
+        let session = app.composition.session
         model.setBody("secret")
-        var environment: AppEnvironment?
-        var window: NSWindow?
-        let settings = SettingsWindowController(preferences: preferences, tipsStore: tipsStore) { environment! }
-        let session = PanelSession(model: model, settings: settings,
-                                   showWindow: { window?.orderFrontRegardless() },
-                                   hideWindow: { window?.orderOut(nil) })
-        let shared = AppEnvironment(appState: AppState(), preferences: preferences, tipsStore: tipsStore,
-                                    shop: StoreKitShop(), session: session, showSettings: ShowSettingsAction { _ in })
-        environment = shared
-        let hosting = NSHostingView(rootView: PanelContent(model: model, errorMessage: nil, environment: shared))
-        window = offscreenWindow(hosting)
-        defer { window?.close() }
+        let hosting = NSHostingView(rootView: PanelContent(model: model, errorMessage: nil,
+                                                           environment: app.composition.environment))
+        let window = offscreenWindow(hosting)
+        app.windows.panel = window
+        defer { window.close() }
 
         session.open()
         model.startSearch()

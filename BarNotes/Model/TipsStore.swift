@@ -1,5 +1,5 @@
 //
-//  TipStore.swift
+//  TipsStore.swift
 //  BarNotes
 //
 //  Created by Tanish Mittal on 23/07/25.
@@ -78,6 +78,8 @@ enum TipLoadState: Equatable {
 	private(set) var tips = [Tip]()
 	private(set) var state = TipJarState.idle
 	private(set) var loadState = TipLoadState.loading
+	/// Kept apart from `state`, which a transaction update can change during a purchase.
+	private(set) var isPurchasing = false
 	
 	@ObservationIgnored private let shop: any TipShop
 	@ObservationIgnored private var listener: Task<Void, Never>?
@@ -150,7 +152,9 @@ enum TipLoadState: Equatable {
 	/// Buys `tip` through `buy`, which the view supplies so StoreKit's payment sheet
 	/// attaches to the view's window. Does nothing while another purchase is under way.
 	func purchase(_ tip: Tip, using buy: (Tip) async throws -> TipOutcome) async {
-		guard state != .purchasing else { return }
+		guard !isPurchasing else { return }
+		isPurchasing = true
+		defer { isPurchasing = false }
 		state = .purchasing
 		do {
 			apply(try await buy(tip))
@@ -169,7 +173,8 @@ enum TipLoadState: Equatable {
 		switch outcome {
 			case .thanked: state = .thanked
 			case .unverified: state = .failed(.failedVerification)
-			case .pending, .cancelled: state = .idle
+			// Leaves a thank-you or an error from an update that came during the purchase.
+			case .pending, .cancelled: if state == .purchasing { state = .idle }
 		}
 	}
 }

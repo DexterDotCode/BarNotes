@@ -92,13 +92,13 @@ final class NotesModel {
         }
     }
 
-    /// The window opened: back to the editor, with the cursor in the note.
+    /// The Panel opened: back to the editor, with the cursor in the note.
     func panelDidOpen() {
         search = nil
         focusRequest += 1
     }
 
-    /// The window closed: drops the Search pane, so no decrypted search notes stay in
+    /// The Panel closed: drops the Search pane, so no decrypted search notes stay in
     /// memory while the Panel is closed. A pending edit is kept.
     func panelDidClose() {
         search = nil

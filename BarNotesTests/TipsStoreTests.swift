@@ -93,6 +93,26 @@ import Testing
         #expect(store.state == .thanked)
     }
 
+    /// An earlier tip can be approved while a payment sheet is open.
+    @Test func anUpdateDuringABuyNeitherAllowsASecondBuyNorIsLost() async {
+        store.start()
+        await waitUntil { shop.subscriptions == 1 }
+        var secondBuys = 0
+        await store.purchase(small) { _ in
+            shop.send(.thanked)
+            await waitUntil { store.state == .thanked }
+            #expect(store.isPurchasing)
+            await store.purchase(small) { _ in
+                secondBuys += 1
+                return .thanked
+            }
+            return .cancelled
+        }
+        #expect(secondBuys == 0)
+        #expect(store.state == .thanked)
+        #expect(!store.isPurchasing)
+    }
+
     @Test(arguments: [TipOutcome.thanked, .unverified])
     func resetReturnsToIdle(outcome: TipOutcome) async {
         await store.purchase(small) { _ in outcome }

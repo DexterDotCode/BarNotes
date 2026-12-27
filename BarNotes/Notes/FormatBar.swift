@@ -1,11 +1,15 @@
 import SwiftUI
 
 /// The capsule of formatting buttons that floats above the note. Each button performs the
-/// same Command as its keyboard shortcut.
+/// same Command as its keyboard shortcut. The text style menu sets a style instead of
+/// toggling it.
 struct FormatBar: View {
     let controller: EditorController
     /// Told when the text style menu is open, which keeps the Bars visible.
     let bars: BarsVisibility
+
+    /// Finds the Bar under the pointer once the menu closes.
+    let barUnderPointer: () -> BarsVisibility.Bar?
 
     @State private var anchor = MenuAnchor()
 
@@ -29,7 +33,7 @@ struct FormatBar: View {
         Button {
             bars.menuOpened(on: .formatBar)
             anchor.openBelow(BarMenu.textStyle(controller: controller))
-            bars.menuClosed()
+            bars.menuClosed(pointerOver: barUnderPointer())
         } label: {
             HStack(spacing: 4) {
                 Text("Aa").fontWeight(.medium)

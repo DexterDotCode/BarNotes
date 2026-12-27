@@ -93,7 +93,7 @@ struct TipJarView: View {
 				Text(tip.displayPrice).monospacedDigit().frame(minWidth: 36)
 			}
 			.buttonStyle(CapsuleButtonStyle())
-			.disabled(store.state == .purchasing)
+			.disabled(store.isPurchasing)
 			.accessibilityLabel("Tip \(tip.displayPrice), \(tip.name)")
 		}
 		.padding(.horizontal, 12)

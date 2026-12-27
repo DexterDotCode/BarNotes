@@ -62,7 +62,7 @@ struct ContentView: View {
 				if isOpen { bars.panelOpened() }
 			}
 			.onChange(of: model.isSearching, initial: true) { _, isOpen in bars.searchChanged(isOpen: isOpen) }
-			.onChange(of: model.positionLabel) { bars.activity() }
+			.onChange(of: model.currentID) { bars.activity() }
 			.onChange(of: focusedBar) { _, bar in bars.focusMoved(to: bar) }
 			.onReceive(Self.voiceOver) { bars.voiceOverChanged(isOn: $0) }
 	}
@@ -77,7 +77,7 @@ struct ContentView: View {
 			MarkdownEditor(text: Binding(get: { model.currentBody }, set: { edit($0) }),
 						   noteID: model.currentID,
 						   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
-showsHeadingMarkers: bars.isVisible,
+						   showsHeadingMarkers: bars.isVisible,
 						   barHeight: Self.barHeight,
 						   controller: editor,
 						   onFontSizeStep: preferences.stepFontSize(by:),
@@ -99,9 +99,16 @@ showsHeadingMarkers: bars.isVisible,
 			.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { barFrames[bar] = $0 }
 	}
 	
+	/// The Bar under the pointer now. A menu swallows pointer movement while it is open, so
+	/// the last hover event is stale once it closes.
+	private func barUnderPointer() -> BarsVisibility.Bar? {
+		guard let location = copyAnchor.pointerLocation else { return nil }
+		return barFrames.first { $0.value.contains(location) }?.key
+	}
+	
 	private var topBar: some View {
 		HStack {
-			track(.formatBar, FormatBar(controller: editor, bars: bars))
+			track(.formatBar, FormatBar(controller: editor, bars: bars, barUnderPointer: barUnderPointer))
 			Spacer()
 			track(.pin, pinButton)
 		}
@@ -169,7 +176,7 @@ showsHeadingMarkers: bars.isVisible,
 			copyAnchor.openAbove(BarMenu.copy(
 				markdown: { copy(model.currentBody) },
 				plainText: { copy(MarkdownEditing.plainText(model.currentBody)) }))
-			bars.menuClosed()
+			bars.menuClosed(pointerOver: barUnderPointer())
 		}
 		.buttonStyle(BarButtonStyle(isActive: bars.openMenu == .footer))
 		.background { MenuAnchorView(anchor: copyAnchor) }

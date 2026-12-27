@@ -13,6 +13,8 @@ final class TestApp {
     final class Windows {
         var panelIsVisible = false
         var key: NSWindow?
+        /// Set to show and hide a real window with the Panel.
+        weak var panel: NSWindow?
     }
 
     let windows = Windows()
@@ -21,16 +23,24 @@ final class TestApp {
     let composition: AppComposition
     private let suiteName = "TestApp-\(UUID())"
 
-    init() throws {
+    /// - Parameter bodies: The text of each note to start with, oldest first.
+    init(bodies: [String] = []) throws {
         let defaults = UserDefaults(suiteName: suiteName)!
         preferences = Preferences(defaults: defaults)
-        model = NotesModel(store: NoteStore(container: try NoteStore.makeContainer(inMemory: true),
-                                            key: SymmetricKey(size: .bits256)), defaults: defaults)
+        let store = NoteStore(container: try NoteStore.makeContainer(inMemory: true), key: SymmetricKey(size: .bits256))
+        for body in bodies { _ = try store.update(id: store.create().id, body: body) }
+        model = NotesModel(store: store, defaults: defaults)
         model.load()
         composition = AppComposition(model: model, appState: AppState(), preferences: preferences,
                                      tipsStore: TipsStore(shop: TipsStoreTests.FakeShop()), shop: StoreKitShop(),
-                                     showWindow: { [windows] in windows.panelIsVisible = true },
-                                     hideWindow: { [windows] in windows.panelIsVisible = false },
+                                     showWindow: { [windows] in
+                                         windows.panelIsVisible = true
+                                         windows.panel?.orderFrontRegardless()
+                                     },
+                                     hideWindow: { [windows] in
+                                         windows.panelIsVisible = false
+                                         windows.panel?.orderOut(nil)
+                                     },
                                      keyWindow: { [windows] in windows.key })
     }
 

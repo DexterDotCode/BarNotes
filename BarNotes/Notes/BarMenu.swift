@@ -7,6 +7,14 @@ import SwiftUI
 final class MenuAnchor {
     fileprivate weak var view: NSView?
 
+    /// Where the pointer is now, from the top left of the window's content, as SwiftUI's
+    /// global coordinates are.
+    var pointerLocation: CGPoint? {
+        guard let window = view?.window, let content = window.contentView else { return nil }
+        let point = content.convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        return CGPoint(x: point.x, y: content.isFlipped ? point.y : content.bounds.height - point.y)
+    }
+
     /// Opens `menu` just below the button, and returns once it closes.
     func openBelow(_ menu: NSMenu) {
         guard let view else { return }
