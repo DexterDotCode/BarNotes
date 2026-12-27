@@ -18,9 +18,9 @@
 
 **Pin**: Keeps the panel open when it loses focus. Not restored on the next open.
 
-**Panel session**: The open, close and pin policy for the Panel. Opening starts unpinned, out of search, with the cursor in the note. Closing saves pending edits. Losing focus closes the Panel unless it is pinned, and a click on the menu bar icon right after that close is ignored. While pinned, other windows such as Settings float in front of it. It also routes Panel commands and Esc: Esc leaves search, else closes the Panel, and is left to the input method while composing. Close and pin work even when notes failed to open. It saves pending edits on close, focus loss, app deactivation and quit.
+**Panel session**: The open, close and pin policy for the Panel. Opening starts unpinned, out of search, with the cursor in the note. Closing saves pending edits and discards the Search pane. Losing focus closes the Panel unless it is pinned, and a click on the menu bar icon right after that close is ignored. While pinned, other windows such as Settings float in front of it. It also routes Panel commands and Esc: Esc leaves search, else closes the Panel, and is left to the input method while composing. Close and pin work even when notes failed to open. It saves pending edits on close, focus loss, app deactivation and quit.
 
-**Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note.
+**Search pane**: The `⌘F` list-and-search view that replaces the editor. It shows title (first line) and a snippet per note. Its query, filter, results, highlight and decrypted notes exist only while it is open: leaving search or closing the Panel discards them.
 
 **Command**: A user-invokable action with its shortcut, label and scope (Panel or editor). Shortcuts match the character a key types, so they follow the keyboard layout.
 

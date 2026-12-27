@@ -101,6 +101,45 @@ import Testing
         #expect(model.focusRequest == focusBefore + 1)
     }
 
+    enum ClosePath: CaseIterable { case command, hotkey, icon, focusLoss }
+
+    @Test(arguments: ClosePath.allCases)
+    func closingFromSearchDiscardsTheSearchPaneAndReopensOnTheNote(path: ClosePath) throws {
+        model.setBody("secret")
+        session.open()
+        let id = model.currentID
+        #expect(session.handle(.command(.search)))
+        model.search?.query = "secret"
+        #expect(model.search?.results.count == 1)
+        weak let search = model.search
+
+        switch path {
+        case .command: #expect(session.handle(.command(.close)))
+        case .hotkey: session.toggle()
+        case .icon: session.iconClicked()
+        case .focusLoss: session.focusLost()
+        }
+        // Released at close, not at the next open.
+        #expect(!session.isOpen)
+        #expect(search == nil)
+        #expect(!model.isSearching)
+
+        session.open()
+        #expect(!model.isSearching)
+        #expect(model.currentID == id)
+        #expect(model.currentBody == "secret")
+        model.startSearch()
+        #expect(model.search?.query == "")
+    }
+
+    @Test func aPinnedPanelKeepsTheSearchPaneOnFocusLoss() {
+        session.open()
+        session.isPinned = true
+        model.startSearch()
+        session.focusLost()
+        #expect(model.isSearching)
+    }
+
     @Test func closingSavesPendingEdits() throws {
         session.open()
         model.setBody("unsaved")

@@ -79,10 +79,11 @@ final class PanelSession {
         showWindow()
     }
 
-    /// Saves pending edits and hides the Panel.
+    /// Saves pending edits, discards the Search pane and hides the Panel.
     func close() {
         guard isOpen else { return }
         model?.flush()
+        model?.panelDidClose()
         isOpen = false
         lowerSettings()
         hideWindow()

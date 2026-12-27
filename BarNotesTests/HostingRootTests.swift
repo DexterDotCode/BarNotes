@@ -106,6 +106,42 @@ import Testing
         }
     }
 
+    /// The views must not keep the Search pane's decrypted notes alive behind a hidden Panel.
+    @Test func closingThePanelReleasesTheSearchPaneFromItsViews() async throws {
+        let suiteName = "HostingRootTests-\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let preferences = Preferences(defaults: defaults)
+        let tipsStore = TipsStore(shop: TipsStoreTests.FakeShop())
+        let model = NotesModel(store: NoteStore(container: try NoteStore.makeContainer(inMemory: true),
+                                                key: SymmetricKey(size: .bits256)), defaults: defaults)
+        model.load()
+        model.setBody("secret")
+        var environment: AppEnvironment?
+        var window: NSWindow?
+        let settings = SettingsWindowController(preferences: preferences, tipsStore: tipsStore) { environment! }
+        let session = PanelSession(model: model, settings: settings,
+                                   showWindow: { window?.orderFrontRegardless() },
+                                   hideWindow: { window?.orderOut(nil) })
+        let shared = AppEnvironment(appState: AppState(), preferences: preferences, tipsStore: tipsStore,
+                                    shop: StoreKitShop(), session: session, showSettings: ShowSettingsAction { _ in })
+        environment = shared
+        let hosting = NSHostingView(rootView: PanelContent(model: model, errorMessage: nil, environment: shared))
+        window = offscreenWindow(hosting)
+        defer { window?.close() }
+
+        session.open()
+        model.startSearch()
+        weak let search = model.search
+        try await wait { textView(in: hosting) == nil }
+        #expect(textView(in: hosting) == nil)
+        #expect(search != nil)
+
+        session.close()
+        try await wait { search == nil }
+        #expect(search == nil)
+    }
+
     @Test func openingSettingsOnATabRecordsThatTab() throws {
         let suiteName = "HostingRootTests-\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suiteName))

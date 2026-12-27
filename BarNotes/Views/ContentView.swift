@@ -49,8 +49,8 @@ struct ContentView: View {
 	}
 	
 	@ViewBuilder private var note: some View {
-		if model.isSearching {
-			SearchPane(model: model)
+		if let search = model.search {
+			SearchPane(search: search, openHighlighted: model.openHighlighted)
 				.padding(.horizontal, 12)
 				.padding(.top, 12)
 				.padding(.bottom, Self.barHeight)

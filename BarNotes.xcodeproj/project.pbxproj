@@ -84,6 +84,8 @@
 		BD000000000000000000002A /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000026 /* KeychainAccess */; };
 		BD000000000000000000002B /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000027 /* KeyboardShortcuts */; };
 		BD000000000000000000002C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BD0000000000000000000028 /* Sparkle */; };
+		2C10CB1A258F02441D255035 /* SearchPaneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CB63306A205D05D45EB560 /* SearchPaneModel.swift */; };
+		2F6FFFD43C45FAE29A8AA379 /* SearchPaneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CB63306A205D05D45EB560 /* SearchPaneModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -139,6 +141,7 @@
 		BD0000000000000000000004 /* Info-Direct.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Direct.plist"; sourceTree = "<group>"; };
 		BD0000000000000000000005 /* BarNotesDirect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BarNotesDirect.entitlements; sourceTree = "<group>"; };
 		BD000000000000000000002E /* BarNotes Direct.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BarNotes Direct.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		92CB63306A205D05D45EB560 /* SearchPaneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPaneModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -289,6 +292,7 @@
 		BB6C26371BEB3E8F5E428860 /* Notes */ = {
 			isa = PBXGroup;
 			children = (
+				92CB63306A205D05D45EB560 /* SearchPaneModel.swift */,
 				BBA5E8303511B119AE8391CF /* SearchPane.swift */,
 				BB820169DCDA413949DCBA7D /* FormatBar.swift */,
 				BB61BA000000000000000001 /* BarMenu.swift */,
@@ -461,6 +465,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2C10CB1A258F02441D255035 /* SearchPaneModel.swift in Sources */,
 				BB1D81FBFED3A359162AA666 /* AppDelegate.swift in Sources */,
 				BBF53D198F5BCA6C509DBEAF /* PanelContent.swift in Sources */,
 				5E7720000000000000000002 /* AppEnvironment.swift in Sources */,
@@ -507,6 +512,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2F6FFFD43C45FAE29A8AA379 /* SearchPaneModel.swift in Sources */,
 				BD0000000000000000000007 /* AppDelegate.swift in Sources */,
 				BD0000000000000000000008 /* PanelContent.swift in Sources */,
 				5E7720000000000000000003 /* AppEnvironment.swift in Sources */,
