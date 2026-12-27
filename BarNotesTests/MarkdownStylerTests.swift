@@ -22,7 +22,8 @@ import Testing
     func taskBracketsAreClearAndMarkedForTheCheckbox(text: String, checked: Bool) {
         let storage = styled(text)
         var range = NSRange()
-        #expect(storage.attribute(.taskCheckbox, at: 2, effectiveRange: &range) as? Bool == checked)
+        let whole = NSRange(location: 0, length: storage.length)
+        #expect(storage.attribute(.taskCheckbox, at: 2, longestEffectiveRange: &range, in: whole) as? Bool == checked)
         #expect(range == NSRange(location: 2, length: 3))
         #expect(color(storage, at: 2) == .clear)
         #expect(storage.attribute(.taskCheckbox, at: 6, effectiveRange: nil) == nil)
