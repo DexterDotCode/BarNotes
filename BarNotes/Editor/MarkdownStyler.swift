@@ -11,17 +11,37 @@ extension NSAttributedString.Key {
 /// links. It only changes attributes, never the text.
 @MainActor
 struct MarkdownStyler {
-    var typography: NoteTypography
-    var textColor: NSColor
-    var showsHeadingMarkers = true
+    let typography: NoteTypography
+    let textColor: NSColor
+    let showsHeadingMarkers: Bool
+    private let muted: NSColor
+    /// For markers that stay visible but should not draw the eye.
+    private let dimmed: NSColor
+
+    init(typography: NoteTypography, textColor: NSColor = .labelColor, showsHeadingMarkers: Bool = true) {
+        self.typography = typography
+        self.textColor = textColor
+        self.showsHeadingMarkers = showsHeadingMarkers
+        muted = Self.faded(textColor, to: 0.65)
+        dimmed = Self.faded(textColor, to: 0.45)
+    }
+
+    /// `withAlphaComponent` fixes a system colour to the appearance of the moment, so the
+    /// alpha is applied each time the colour is drawn, and follows light and dark mode.
+    nonisolated private static func faded(_ color: NSColor, to alpha: CGFloat) -> NSColor {
+        NSColor(name: nil) { appearance in
+            var faded = color
+            appearance.performAsCurrentDrawingAppearance { faded = color.withAlphaComponent(alpha) }
+            return faded
+        }
+    }
 
     private var fontSize: CGFloat { typography.fontSize }
 
     /// The margin left of the text, where heading markers hang.
     private var gutter: CGFloat { fontSize * 1.2 }
 
-    private var muted: NSColor { textColor.withAlphaComponent(0.65) }
-    private var headingMarkerColor: NSColor { showsHeadingMarkers ? textColor.withAlphaComponent(0.45) : .clear }
+    private var headingMarkerColor: NSColor { showsHeadingMarkers ? dimmed : .clear }
 
     var baseFont: NSFont { typography.bodyFont() }
 
@@ -118,7 +138,7 @@ struct MarkdownStyler {
             }
             for marker in [NSRange(location: whole.location, length: markers),
                            NSRange(location: NSMaxRange(whole) - markers, length: markers)] {
-                storage.addAttribute(.foregroundColor, value: textColor.withAlphaComponent(0.45), range: marker)
+                storage.addAttribute(.foregroundColor, value: dimmed, range: marker)
             }
         }
     }

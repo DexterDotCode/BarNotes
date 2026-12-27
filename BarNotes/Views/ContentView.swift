@@ -58,7 +58,6 @@ struct ContentView: View {
 			MarkdownEditor(text: Binding(get: { model.currentBody }, set: { edit($0) }),
 						   noteID: model.currentID,
 						   fontSize: preferences.fontSize, fontDesign: preferences.fontDesign,
-						   textColor: Color(nsColor: .labelColor),
 						   showsHeadingMarkers: showBars,
 						   barHeight: Self.barHeight,
 						   controller: editor,

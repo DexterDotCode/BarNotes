@@ -47,4 +47,22 @@ import Testing
         #expect(color(storage, at: 9) == body)
         #expect(storage.string == "# Title\nbody")
     }
+
+    /// The text, muted text and dimmed markers must follow a switch to dark mode without
+    /// the note being styled again.
+    @Test(arguments: [0, 2, 7, 13])
+    func colorsFollowTheAppearance(index: Int) throws {
+        let storage = NSTextStorage(string: "# One\n- two\n**b**")
+        MarkdownStyler(typography: NoteTypography(fontSize: 15, design: .system)).apply(to: storage)
+        let color = try #require(color(storage, at: index))
+        func brightness(_ name: NSAppearance.Name) throws -> CGFloat {
+            var brightness: CGFloat?
+            try #require(NSAppearance(named: name)).performAsCurrentDrawingAppearance {
+                brightness = color.usingColorSpace(.sRGB)?.brightnessComponent
+            }
+            return try #require(brightness)
+        }
+        #expect(try brightness(.aqua) == 0)
+        #expect(try brightness(.darkAqua) == 1)
+    }
 }

@@ -32,7 +32,7 @@ import Testing
 
     private func editor(_ note: Note) -> MarkdownEditor {
         MarkdownEditor(text: Binding(get: { note.text }, set: { note.text = $0 }), noteID: note.id,
-                       fontSize: 13, fontDesign: .system, textColor: .primary)
+                       fontSize: 13, fontDesign: .system)
     }
 
     @Test func typingKeepsUndoAndAnotherNoteWithTheSameTextClearsIt() async throws {
