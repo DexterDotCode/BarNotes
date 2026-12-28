@@ -1,0 +1,136 @@
+---
+import { Search } from '@lucide/astro';
+import { sampleNotes } from '../data/site';
+import { renderNote, summary } from '../lib/markdown';
+const rows = sampleNotes.map((note, index) => ({ index, ...summary(note) })).reverse();
+const last = sampleNotes.length - 1;
+---
+<section class="section find">
+  <div class="wide layout">
+    <div class="text">
+      <h2>Find a note by any&nbsp;word.</h2>
+      <p class="lead">Press ⌘F and start typing. Step through notes with ⌘[ and ⌘]. Deleted ones wait 30&nbsp;days in case you change your mind.</p>
+    </div>
+    <div class="window pane">
+      <label class="capsule field"><Search size={15} aria-hidden="true" /><span class="sr">Search the sample notes</span>
+        <input id="query" type="search" placeholder="Try “Friday”" autocomplete="off" spellcheck="false" aria-controls="results" /></label>
+      <div class="filter" role="group" aria-label="Show">
+        <button type="button" data-filter="notes" aria-pressed="true">Notes</button>
+        <button type="button" data-filter="deleted" aria-pressed="false">Recently Deleted</button>
+      </div>
+      <ul id="results">
+        {rows.map((row, place) => (
+          <li><button type="button" data-row={place} aria-pressed={place === 0 ? 'true' : 'false'}><b>{row.title}</b><span>{row.snippet}</span></button></li>
+        ))}
+      </ul>
+      <p id="results-status" class="sr" role="status"></p>
+    </div>
+    <div class="window opened" aria-label="Chosen note" role="region">
+      <div id="opened" class="note-text" set:html={renderNote(sampleNotes[last])} />
+      <p id="opened-place">{last + 1} / {sampleNotes.length}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .find { background: var(--ground); transition: background-color 300ms ease; }
+  .layout { display: grid; grid-template-columns: 1.15fr minmax(0, 360px) minmax(0, 360px); gap: 24px; align-items: end; }
+  .text { padding-right: 24px; align-self: start; }
+  .text h2 { font-size: clamp(2.25rem, 4.4vw, 4.25rem); }
+  .lead { margin-top: 20px; }
+  .window { height: 440px; padding: 12px; }
+  .pane { display: flex; flex-direction: column; gap: 8px; }
+  .opened { position: relative; padding: 24px 14px 44px 6px; overflow: hidden; margin-bottom: 56px; }
+  .opened p { position: absolute; right: 16px; bottom: 14px; font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; opacity: .8; }
+  .field { display: flex; gap: 7px; padding-inline: 12px; flex: none; }
+  .field:focus-within { outline: 3px solid var(--link); outline-offset: 1px; }
+  input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: 15px; appearance: none; }
+  input::placeholder { color: inherit; opacity: .72; }
+  .filter { display: grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: 8px; background: rgb(from var(--ink) r g b / .09); flex: none; }
+  .filter button { min-height: 28px; border-radius: 6px; font-size: 13px; }
+  .filter button[aria-pressed="true"] { background: var(--raised); box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
+  ul { overflow-y: auto; display: grid; gap: 2px; align-content: start; flex: 1; }
+  ul :global(button) { display: grid; gap: 1px; width: 100%; padding: 8px 12px; border-radius: 10px; text-align: left; font-size: 14px; }
+  ul :global(button[aria-pressed="true"]) { background: rgb(from var(--ink) r g b / .1); }
+  ul :global(b) { font-weight: 640; }
+  ul :global(span) { font-size: 12.5px; letter-spacing: 0; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ul :global(.none) { padding: 72px 12px; text-align: center; font-size: 14px; }
+  @media (pointer: coarse) { input { font-size: 16px; } .filter button { min-height: 40px; } }
+  @media (max-width: 1160px) { .layout { grid-template-columns: 1fr 1fr; } .text { grid-column: 1 / -1; padding: 0 0 24px; } }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; gap: 14px; } .window { height: 370px; } .opened { height: 230px; margin: 0; } .text { padding-bottom: 12px; } }
+</style>
+
+<script>
+  import { deletedNotes, sampleNotes } from '../data/site';
+  import { plainText, renderNote, summary } from '../lib/markdown';
+
+  const query = document.querySelector<HTMLInputElement>('#query')!;
+  const list = document.querySelector<HTMLElement>('#results')!;
+  const status = document.querySelector<HTMLElement>('#results-status')!;
+  const opened = document.querySelector<HTMLElement>('#opened')!;
+  const place = document.querySelector<HTMLElement>('#opened-place')!;
+  const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  let source = sampleNotes;
+  let found: number[] = [];
+  let chosen = 0;
+
+  function choose(row: number) {
+    chosen = row;
+    list.querySelectorAll('button').forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === row));
+      if (index === row) button.scrollIntoView({ block: 'nearest' });
+    });
+    const note = found[row];
+    opened.innerHTML = note === undefined ? '' : renderNote(source[note]);
+    place.textContent = note === undefined ? '' : source === sampleNotes ? `${note + 1} / ${source.length}` : 'Deleted';
+  }
+
+  function search() {
+    const text = query.value.trim().toLocaleLowerCase();
+    found = source.map((_, index) => index).reverse().filter((index) => plainText(source[index]).toLocaleLowerCase().includes(text));
+    list.replaceChildren(...found.map((index) => {
+      const { title, snippet } = summary(source[index]);
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      const name = document.createElement('b');
+      const rest = document.createElement('span');
+      button.type = 'button';
+      name.textContent = title;
+      rest.textContent = snippet;
+      button.append(name, rest);
+      item.append(button);
+      return item;
+    }));
+    if (!found.length) {
+      const none = document.createElement('li');
+      none.className = 'none';
+      none.textContent = 'No matches';
+      list.append(none);
+    }
+    status.textContent = found.length === 1 ? '1 note' : `${found.length} notes`;
+    chosen = 0;
+    const buttons = list.querySelectorAll('button');
+    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === 0)));
+    const first = found[0];
+    opened.innerHTML = first === undefined ? '' : renderNote(source[first]);
+    place.textContent = first === undefined ? '' : source === sampleNotes ? `${first + 1} / ${source.length}` : 'Deleted';
+  }
+
+  found = source.map((_, index) => index).reverse();
+  query.addEventListener('input', search);
+  query.addEventListener('keydown', (event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step || !found.length) return;
+    event.preventDefault();
+    choose(Math.min(found.length - 1, Math.max(0, chosen + step)));
+  });
+  list.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('button');
+    if (button) choose(Array.from(list.querySelectorAll('button')).indexOf(button));
+  });
+  for (const filter of filters) filter.addEventListener('click', () => {
+    source = filter.dataset.filter === 'notes' ? sampleNotes : deletedNotes;
+    for (const other of filters) other.setAttribute('aria-pressed', String(other === filter));
+    search();
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../assets/app-icon.png';
+import badge from '../assets/app-store-badge.svg?url';
+import { links, release } from '../data/site';
+---
+<section id="download" class="section download">
+  <div class="wide layout">
+    <Image src={icon} alt="" width={360} height={360} densities={[1, 2]} loading="lazy" />
+    <div>
+      <h2>Put a pencil in your menu&nbsp;bar.</h2>
+      <a class="badge" href={links.appStore}><img src={badge} alt="Download on the Mac App Store" width="203" height="52" loading="lazy" /></a>
+      <p class="lead">Free, for macOS&nbsp;14 or later.</p>
+      <p>Can’t use the App Store? <a href={links.directDownload}>Get version {release.onGitHub} from GitHub</a>. It doesn’t update itself.</p>
+      {!release.isShipped && <p>This page shows version {release.shown}, which isn’t out yet. The App Store has {release.inAppStore}, so it will look different and have fewer features for now.</p>}
+    </div>
+  </div>
+</section>
+<footer>
+  <p>BarNotes is made by <a href="https://github.com/DexterDotCode">DexterDotCode</a>.</p>
+  <a href="#top">Back to top</a>
+</footer>
+
+<style>
+  .download, footer { background: var(--ground); transition: background-color 300ms ease; }
+  .layout { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: clamp(32px, 7vw, 112px); align-items: center; }
+  .layout > :global(img) { width: 100%; height: auto; }
+  .badge { display: inline-block; margin: 32px 0 20px; border-radius: 10px; }
+  .badge img { height: 56px; width: auto; }
+  p:not(.lead) { margin-top: 12px; max-width: 34em; }
+  .download a, footer a { color: inherit; }
+  footer { padding: 24px var(--gutter) 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: .9375rem; }
+  footer p { margin: 0; }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } .layout > :global(img) { width: 160px; } }
+</style>

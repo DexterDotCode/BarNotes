@@ -1,0 +1,67 @@
+---
+import { marks } from '../data/site';
+import { renderLine } from '../lib/markdown';
+---
+<section id="writing" class="section">
+  <div class="wide">
+    <h2>Type the mark, get the&nbsp;style.</h2>
+    <p class="lead">Notes are plain Markdown, styled as you write. Press Return and a list carries on. Pick a mark to see it typed.</p>
+    <div class="stage"><div id="mark-line" class="note-text" aria-live="polite" set:html={renderLine(marks[0].source)} /></div>
+    <div class="marks" role="group" aria-label="Markdown marks">
+      {marks.map((mark, index) => (
+        <button type="button" data-mark={index} aria-pressed={index === 0 ? 'true' : 'false'}>
+          <code>{mark.type.trim()}</code><span>{mark.name}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .lead { margin-top: 20px; color: var(--soft); }
+  .stage { margin-top: clamp(40px, 6vw, 88px); min-height: clamp(110px, 14vw, 210px); display: flex; align-items: center; }
+  #mark-line { --fs: clamp(26px, 6.3vw, 92px); line-height: 1.15; letter-spacing: -.035em; margin-left: calc(var(--fs) * -1.2); }
+  #mark-line :global(.ln) { padding-block: 0; }
+  #mark-line :global(.raw) { padding-left: calc(var(--fs) * 1.2); }
+  .marks { margin-top: 24px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  button { display: grid; gap: 6px; padding: 16px 18px; border-radius: 16px; text-align: left; background: var(--quiet); transition: background-color 160ms, transform 160ms var(--out); }
+  button:active { transform: scale(.98); }
+  button[aria-pressed="true"] { background: var(--ground); }
+  code { font: 500 1.75rem/1.1 var(--mono); }
+  span { font-size: .9375rem; }
+  @media (hover: hover) and (pointer: fine) { button:not([aria-pressed="true"]):hover { background: var(--line); } }
+  @media (max-width: 900px) { .marks { grid-template-columns: repeat(3, 1fr); } button { padding: 13px 14px; } code { font-size: 1.375rem; } }
+</style>
+
+<script>
+  import { marks } from '../data/site';
+  import { renderLine } from '../lib/markdown';
+
+  const line = document.querySelector<HTMLElement>('#mark-line')!;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mark]'));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let run = 0;
+
+  async function show(index: number) {
+    const mark = marks[index];
+    const id = ++run;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button === buttons[index]));
+    if (!still.matches) {
+      // Type the mark into the plain line, then let the style take over.
+      const raw = document.createElement('div');
+      raw.className = 'raw';
+      for (let typed = 0; typed <= mark.type.length; typed++) {
+        raw.textContent = mark.before + mark.type.slice(0, typed) + mark.after;
+        if (!typed) line.replaceChildren(raw);
+        await new Promise((done) => setTimeout(done, typed ? 110 : 90));
+        // A newer choice wins at once.
+        if (id !== run) return;
+      }
+    }
+    line.innerHTML = renderLine(mark.source);
+  }
+  buttons.forEach((button, index) => button.addEventListener('click', () => show(index)));
+  line.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('.ln-task .md-marker')) line.firstElementChild!.classList.toggle('is-checked');
+  });
+</script>

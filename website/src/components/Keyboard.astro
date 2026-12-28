@@ -1,0 +1,70 @@
+---
+import { shortcuts } from '../data/site';
+type Key = [id: string, cap: string, width?: number];
+const plain = (text: string): Key[] => [...text].map((key) => [key, key.toUpperCase()]);
+const rows: Key[][] = [
+  [['esc', 'esc', 1.5], ...Array.from({ length: 13 }, (_, i): Key => [`f${i}`, ''])],
+  [...plain('`1234567890-='), ['delete', 'delete', 1.5]],
+  [['tab', 'tab', 1.5], ...plain('qwertyuiop[]\\')],
+  [['caps', 'caps', 1.75], ...plain("asdfghjkl;'"), ['return', 'return', 1.75]],
+  [['shift', '⇧', 2.25], ...plain('zxcvbnm,./'), ['rshift', '⇧', 2.25]],
+  [['fn', 'fn'], ['ctrl', '⌃'], ['opt', '⌥'], ['cmd', '⌘', 1.25], ['space', '', 5], ['rcmd', '⌘', 1.25], ['ropt', '⌥'], ['left', '←'], ['up', '↑'], ['down', '↓']],
+];
+const first = shortcuts[0].items[0].codes.split(' ');
+---
+<section id="shortcuts" class="section">
+  <div class="wide">
+    <h2>Keep your hands on the&nbsp;keys.</h2>
+    <p class="lead">⌥⌘B works in every app, and you can change it in Settings. Choose a shortcut to find it on the keyboard.</p>
+    <div class="board" aria-hidden="true">
+      {rows.map((row) => <div>{row.map(([id, cap, width = 1]) => <i data-key={id} style={`--w:${width}`} class:list={{ lit: first.includes(id), word: cap.length > 1 }}>{cap}</i>)}</div>)}
+    </div>
+    <div class="groups">
+      {shortcuts.map((group) => (
+        <div>
+          <h3>{group.title}</h3>
+          <ul>
+            {group.items.map((item) => (
+              <li><button type="button" data-codes={item.codes} aria-pressed={item.label === shortcuts[0].items[0].label ? 'true' : 'false'}><span>{item.label}</span><kbd>{item.keys}</kbd></button></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .lead { margin-top: 20px; color: var(--soft); }
+  .board { container-type: inline-size; margin-top: clamp(36px, 5vw, 64px); padding: clamp(8px, 1.3vw, 18px); border-radius: clamp(12px, 2vw, 26px); background: var(--quiet); display: grid; gap: clamp(3px, .55vw, 8px); }
+  .board > div { display: flex; gap: clamp(3px, .55vw, 8px); }
+  .board > div:first-child i { height: 3.6cqi; }
+  .board i {
+    flex: var(--w) 1 0; min-width: 0; height: 5.6cqi; display: grid; place-items: center; border-radius: clamp(4px, .8vw, 11px);
+    font: 450 clamp(0px, 1.55cqi, 20px)/1 var(--system); letter-spacing: 0; color: var(--soft);
+    background: var(--raised); box-shadow: 0 1px 2px rgb(10 10 50 / .16); transition: background-color 160ms, color 160ms, transform 160ms var(--out);
+  }
+  .board i.word { font-size: 1.15cqi; }
+  .board i.lit { background: var(--indigo); color: #fff; transform: translateY(1px); box-shadow: none; transition-duration: 60ms; }
+  .groups { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(20px, 3vw, 48px); }
+  h3 { margin: 0 0 8px 12px; font-size: 1.1875rem; font-weight: 640; letter-spacing: -.015em; }
+  button { display: flex; justify-content: space-between; gap: 16px; width: 100%; min-height: 40px; align-items: center; padding: 6px 12px; border-radius: 10px; text-align: left; }
+  button[aria-pressed="true"] { background: var(--ground); }
+  kbd { font: inherit; font-weight: 600; letter-spacing: .06em; white-space: nowrap; }
+  @media (max-width: 900px) { .groups { grid-template-columns: 1fr; } .board { position: sticky; top: calc(var(--menubar) + 8px); z-index: 2; box-shadow: 0 0 0 10px var(--canvas); } button { min-height: 44px; } .board i:not(.lit) { color: transparent; } .board i.lit { font-size: 2.6cqi; } }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-codes]'));
+  const keys = Array.from(document.querySelectorAll<HTMLElement>('[data-key]'));
+  function light(button: HTMLButtonElement) {
+    const codes = button.dataset.codes!.split(' ');
+    for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+    for (const key of keys) key.classList.toggle('lit', codes.includes(key.dataset.key!));
+  }
+  for (const button of buttons) {
+    button.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') light(button); });
+    button.addEventListener('focus', () => light(button));
+    button.addEventListener('click', () => light(button));
+  }
+</script>

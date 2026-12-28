@@ -1,0 +1,86 @@
+---
+import { Bold, Copy, Italic, List, ListChecks, ListOrdered, Pin } from '@lucide/astro';
+import { openingNote } from '../data/site';
+import { renderNote, wordCount } from '../lib/markdown';
+const icon = { size: 15, 'stroke-width': 2, 'aria-hidden': 'true' } as const;
+---
+<!--
+  The headline and the app are one object. At the top of the page this note fills the
+  screen; scrolling pulls back until it is a real-size BarNotes panel under the pencil.
+-->
+<aside id="panel" class="panel" aria-label="Working BarNotes note">
+  <div class="inner" id="panel-inner">
+    <div class="scroll" id="panel-scroll">
+      <div id="editor" class="note-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text"
+        spellcheck="false" translate="no" set:html={renderNote(openingNote)} />
+    </div>
+    <div class="bars top">
+      <div class="capsule" role="group" aria-label="Format">
+        <button type="button" data-format="h1" aria-label="Heading 1" class="aa">Aa</button>
+        <i></i>
+        <button type="button" data-format="bold" aria-label="Bold"><Bold {...icon} /></button>
+        <button type="button" data-format="italic" aria-label="Italic"><Italic {...icon} /></button>
+        <i></i>
+        <button type="button" data-format="bullet" aria-label="Bulleted list"><List {...icon} /></button>
+        <button type="button" data-format="number" aria-label="Numbered list"><ListOrdered {...icon} /></button>
+        <button type="button" data-format="task" aria-label="Task list"><ListChecks {...icon} /></button>
+      </div>
+      <div class="capsule"><button type="button" id="pin" aria-label="Pin note" aria-pressed="false"><Pin {...icon} /></button></div>
+    </div>
+    <div class="bars bottom">
+      <div class="capsule"><button type="button" id="copy" aria-label="Copy note"><Copy {...icon} /></button></div>
+      <p><span id="words">{wordCount(openingNote)}</span><span class="dot"></span>1 / 1</p>
+    </div>
+  </div>
+  <p id="panel-status" class="sr" role="status"></p>
+</aside>
+
+<style>
+  .panel {
+    --rest: 1;
+    position: absolute; z-index: 40; top: calc(var(--menubar) + 6px); right: var(--gutter); width: 420px; max-width: calc(100% - 24px); height: 500px;
+    overflow: hidden; border-radius: 18px; background: var(--note); transform-origin: var(--from, 50%) 0;
+  }
+  .panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px rgb(10 10 50 / .25); pointer-events: none; opacity: var(--rest); }
+  :global(.js) .panel { position: fixed; inset: 0; width: auto; max-width: none; height: auto; border-radius: 0; transition: opacity 200ms var(--out), transform 200ms var(--out), visibility 200ms; }
+  :global(.js) .panel:not(:global(.is-ready)) .inner { opacity: 0; }
+  .panel:global(.is-real) { box-shadow: 0 24px 60px rgb(5 5 40 / .38); -webkit-backdrop-filter: blur(40px) saturate(1.6); backdrop-filter: blur(40px) saturate(1.6); }
+  .panel:global(.is-closed) { opacity: 0; transform: scale(.94); visibility: hidden; transition-duration: 150ms; }
+  .panel:global(.is-instant) { transition: none !important; }
+
+  .inner { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+  .scroll { height: 100%; overflow: hidden; overscroll-behavior: contain; scrollbar-width: none; }
+  .panel:global(.is-real) .scroll { overflow-y: auto; }
+  #editor { min-height: 100%; padding: 62px 18px 60px 8px; outline: none; caret-color: var(--blue); }
+  .panel:global(.is-real):has(#editor:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+
+  /* Two lines, up close and at real size. */
+  #editor :global(.ln-h1:first-child) { max-width: 236px; }
+
+  /* Everything but the headline waits until the note is small enough to read as an app. */
+  #editor :global(.ln:not(:first-child)), #editor :global(.ln-h1:first-child .md-marker), .bars { opacity: var(--rest); }
+  #editor :global(.ln-h1:first-child .md-marker) { opacity: calc(var(--rest) * .5); }
+  .panel:not(:global(.is-real)) .bars { pointer-events: none; }
+  /* The caret at the end of the headline, until there is a real one. */
+  .panel:not(:has(#editor:focus)) #editor :global(.ln:first-child .md-text)::after {
+    content: ""; display: inline-block; width: .055em; height: .92em; margin-left: .06em; vertical-align: -.1em; border-radius: 1em; background: var(--blue);
+    opacity: calc(1 - var(--rest)); 
+  }
+
+  .bars { position: absolute; inset-inline: 0; height: 56px; padding-inline: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .bars::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+  .top { top: 0; } .bottom { bottom: 0; }
+  .top::before { background: linear-gradient(var(--note) 60%, transparent); }
+  .bottom::before { background: linear-gradient(transparent, var(--note) 40%); }
+  :global([data-note="translucent"]) .bars::before { display: none; }
+  .capsule i { width: 1px; height: 16px; margin-inline: 3px; background: rgb(from var(--ink) r g b / .16); }
+  .aa { padding-inline: 8px; font-size: 14px; font-weight: 560; letter-spacing: 0; }
+  .bottom p { display: flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; opacity: .8; }
+  .dot { width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--mark); }
+  @media (pointer: coarse) { #editor { --fs: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .panel:global(.is-closed) { transform: none; } }
+</style>
+
+<script>
+  import '../scripts/panel';
+</script>
