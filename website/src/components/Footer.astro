@@ -1,0 +1,21 @@
+---
+import { links } from '../data/site';
+---
+<footer>
+  <div class="container">
+    <p>Made by Tanish Mittal, who also makes <a href={links.composeNotes}>Compose Notes</a> for iPhone and iPad.</p>
+    <ul>
+      <li><a href={links.github}>GitHub</a></li>
+      <li><a href={links.issues}>Report a Bug</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--canvas-alt); color: var(--ink-secondary); font-size: 12px; line-height: 1.33; letter-spacing: -.01em; padding-bottom: env(safe-area-inset-bottom); }
+  .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-block: 12px; }
+  ul { display: flex; gap: 24px; }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+  p a { text-decoration: underline; text-underline-offset: .15em; }
+</style>
