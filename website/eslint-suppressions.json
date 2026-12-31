@@ -1,0 +1,7 @@
+{
+  "src/components/NotePanel.astro": {
+    "outtrue/label-in-name": {
+      "count": 1
+    }
+  }
+}

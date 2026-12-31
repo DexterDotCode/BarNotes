@@ -1,0 +1,132 @@
+---
+import { links, release, sections } from '../data/site';
+import AppearanceSwitch from './AppearanceSwitch.astro';
+import MakerLogo from './MakerLogo.astro';
+---
+
+<footer>
+  <div class="container">
+    <ol>
+      {!release.isShipped && (
+        <li id="note-1">
+          This page shows version {release.shown}, which isn’t released yet. The App Store has
+          version {release.inAppStore}, and GitHub has version {release.onGitHub}.
+        </li>
+      )}
+      <li id="note-2">
+        A deleted note stays in Recently Deleted for 30 days. Then BarNotes removes it for good.
+      </li>
+    </ol>
+    <div class="columns">
+      <div>
+        <h2>BarNotes</h2>
+        <ul>
+          {sections.map((section) => (
+            <li>
+              <a href={section.href}>{section.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li>
+            <a href={links.github}>Source code</a>
+          </li>
+          <li>
+            <a href={links.releases}>Releases</a>
+          </li>
+          <li>
+            <a href={links.issues}>Report a problem</a>
+          </li>
+        </ul>
+      </div>
+      <div class="theme">
+        <h2>Theme</h2>
+        <AppearanceSwitch name="footer-appearance" />
+      </div>
+    </div>
+    <div class="legal">
+      <a href={links.maker}>
+        <MakerLogo />
+      </a>
+      <p>Made by Tanish Mittal. Mac and App Store are trademarks of Apple Inc.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--canvas-alt);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    line-height: 1.3334;
+    letter-spacing: -0.01em;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  ol {
+    margin: 0;
+    padding: 17px 0 17px 16px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  ol li + li {
+    margin-top: 8px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 32px;
+    padding-block: 32px;
+  }
+  h2 {
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-size: inherit;
+    font-weight: 600;
+  }
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--ink);
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+  .legal a {
+    padding-block: 10px;
+  }
+  .legal :global(svg) {
+    width: 160px;
+    height: auto;
+  }
+  .legal :global(.bar) {
+    fill: var(--blue);
+  }
+  .legal :global(:is(.symbol, .word)) {
+    fill: var(--ink);
+  }
+  .legal :global(.dev) {
+    fill: var(--ink-secondary);
+  }
+  @media (pointer: coarse) {
+    ul a {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 734px) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+    }
+    .theme {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

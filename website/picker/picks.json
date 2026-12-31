@@ -1,0 +1,54 @@
+{
+  "footer": {
+    "pick": "e"
+  },
+  "closing": {
+    "pick": "e"
+  },
+  "questions": {
+    "pick": "d"
+  },
+  "tips": {
+    "pick": "none"
+  },
+  "shortcuts": {
+    "pick": "e"
+  },
+  "open": {
+    "note": "I want the clicking keys from the A: violet beam. It's so good",
+    "pick": "e"
+  },
+  "papers": {
+    "pick": "c"
+  },
+  "pin": {
+    "pick": "c"
+  },
+  "markdown": {
+    "pick": "c"
+  },
+  "search": {
+    "pick": "c"
+  },
+  "jot": {
+    "pick": "c"
+  },
+  "live-note": {
+    "pick": "c"
+  },
+  "hero": {
+    "pick": "c"
+  },
+  "nav": {
+    "pick": "c"
+  },
+  "layout": {
+    "pick": "c"
+  },
+  "look": {
+    "pick": "c"
+  },
+  "privacy": {
+    "pick": "d"
+  }
+}

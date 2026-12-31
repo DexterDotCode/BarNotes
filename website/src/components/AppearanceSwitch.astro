@@ -1,0 +1,69 @@
+---
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const appearances = [
+  { id: 'light dark', label: 'Auto' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+];
+---
+
+<fieldset class="appearance">
+  <legend class="visually-hidden">Page appearance</legend>
+  {appearances.map((appearance, index) => (
+    <label>
+      <input
+        type="radio"
+        name={name}
+        value={appearance.id}
+        checked={index === 0}
+        autocomplete="off"
+        data-appearance
+      />
+      <span>{appearance.label}</span>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  .appearance {
+    display: flex;
+    width: fit-content;
+    padding: 2px;
+    border-radius: 980px;
+    background: var(--fill);
+    color: var(--ink);
+    font-size: 14px;
+    letter-spacing: -0.016em;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  span {
+    display: grid;
+    place-items: center;
+    min-width: 84px;
+    min-height: 40px;
+    border-radius: 980px;
+  }
+  input:checked + span {
+    background: light-dark(#fff, #6e6e73);
+    box-shadow: 2px 4px 12px rgb(0 0 0 / 0.08);
+  }
+  input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import '../scripts/appearance';
+</script>

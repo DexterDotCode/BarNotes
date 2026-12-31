@@ -1,0 +1,68 @@
+---
+import { jottings } from '../../data/site';
+---
+
+<section id="jot" class="section">
+  <div class="container t-elevated">
+    <h2 class="t-elevated">Jot down</h2>
+    <ul>
+      {jottings.map((jotting) => (
+        <li>{jotting}</li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: 30vh;
+  }
+  .container {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 0.28em;
+    align-items: start;
+  }
+  h2 {
+    position: sticky;
+    top: calc(50vh - 0.5em);
+  }
+  ul {
+    display: grid;
+    gap: 0.35em;
+  }
+  li {
+    text-wrap: balance;
+    transition: color 240ms var(--ease-standard);
+  }
+  :global(.js) li:not(:global(.is-current)) {
+    color: var(--ink-tertiary);
+  }
+  @media (max-width: 734px) {
+    .section {
+      padding-block: 20vh;
+    }
+    .container {
+      grid-template-columns: 1fr;
+      gap: 0.35em;
+    }
+    h2 {
+      top: var(--nav);
+      padding-block: 16px;
+      background: var(--canvas);
+      z-index: 1;
+    }
+  }
+</style>
+
+<script>
+  const lines = document.querySelectorAll('#jot li');
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        entry.target.classList.toggle('is-current', entry.isIntersecting);
+    },
+    { rootMargin: '-46% 0px -46% 0px' },
+  );
+  for (const line of lines) watcher.observe(line);
+</script>

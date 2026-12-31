@@ -1,17 +1,20 @@
 # BarNotes website
 
-Five landing page designs, waiting to be combined into one.
+The landing page for BarNotes, built with Astro.
 
-| Design | Folder | Original branch |
-| --- | --- | --- |
-| A | `designs/a-astro-website` | `astro-website` |
-| B | `designs/b-website-redesign` | `website-redesign` |
-| C | `designs/c-apple-style` | `claude/barnotes-landing-page-1d17a7` |
-| D | `designs/d-landing-58a876` | `claude/barnotes-landing-page-58a876` |
-| E | `designs/e-landing-ec9436` | `claude/barnotes-landing-page-ec9436` |
+```
+npm install
+npm run dev
+```
 
-Run `node website/picker/serve.mjs` from the repo root and open
-<http://localhost:4417>. Picks are saved to `picker/picks.json`. Add `--build`
-after you change a design.
+Run `npm run lint`, `npm run format:check` and `npm run build` before you commit.
 
-Once the final page is built, `designs/` and `picker/` can go.
+When version 2.1 reaches the App Store, set `isShipped` to true in
+`src/data/site.ts` and the "not released yet" lines go away.
+
+## Where the page came from
+
+The page combines parts of five designs. `picker/picks.json` records the choice
+for each part. The designs are in `designs/`, and `node website/picker/serve.mjs`
+from the repo root shows them side by side at <http://localhost:4417>. Nothing in
+the final page depends on `designs/` or `picker/`.

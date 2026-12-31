@@ -1,0 +1,227 @@
+---
+import {
+  Bold,
+  ChevronDown,
+  Copy,
+  Ellipsis,
+  Heart,
+  Italic,
+  List,
+  ListChecks,
+  ListOrdered,
+  Pin,
+} from '@lucide/astro';
+import { links, notes } from '../data/site';
+import { renderNote, wordCount } from '../lib/markdown';
+
+const current = notes.length - 1;
+const icon = { size: 15, 'stroke-width': 2, 'aria-hidden': 'true' } as const;
+---
+
+<section id="panel" class="note panel" aria-label="Working BarNotes note">
+  <div class="scroll">
+    <div
+      id="editor"
+      class="note-body note-text"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="true"
+      aria-label="Note text"
+      spellcheck="false"
+      translate="no"
+      set:html={renderNote(notes[current])}
+    />
+  </div>
+
+  <div class="bars bars-top">
+    <div class="capsule" role="group" aria-label="Format">
+      <button
+        type="button"
+        id="style-button"
+        class="aa"
+        aria-label="Text style"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="style-menu"
+      >
+        Aa <ChevronDown size={10} stroke-width={3} aria-hidden="true" />
+      </button>
+      <i></i>
+      <button type="button" data-format="bold" aria-label="Bold">
+        <Bold {...icon} />
+      </button>
+      <button type="button" data-format="italic" aria-label="Italic">
+        <Italic {...icon} />
+      </button>
+      <i></i>
+      <button type="button" data-format="bullet" aria-label="Bulleted list">
+        <List {...icon} />
+      </button>
+      <button type="button" data-format="number" aria-label="Numbered list">
+        <ListOrdered {...icon} />
+      </button>
+      <button type="button" data-format="task" aria-label="Task list">
+        <ListChecks {...icon} />
+      </button>
+    </div>
+    <div class="capsule">
+      <button type="button" id="pin" aria-label="Pin note" aria-pressed="false">
+        <Pin {...icon} />
+      </button>
+    </div>
+  </div>
+
+  <div id="style-menu" class="menu" role="menu" aria-label="Text style" hidden>
+    <button type="button" role="menuitem" data-format="h1" class="m1">
+      Heading 1
+    </button>
+    <button type="button" role="menuitem" data-format="h2" class="m2">
+      Heading 2
+    </button>
+    <button type="button" role="menuitem" data-format="h3" class="m3">
+      Heading 3
+    </button>
+    <button type="button" role="menuitem" data-format="body">
+      Body
+    </button>
+  </div>
+
+  <div class="bars bars-bottom">
+    <div class="capsule">
+      <button type="button" id="copy" aria-label="Copy note">
+        <Copy {...icon} />
+      </button>
+      <a href={links.coffee} aria-label="Buy me a coffee">
+        <Heart {...icon} />
+      </a>
+      <a href="#paper" aria-label="Note colours">
+        <Ellipsis {...icon} />
+      </a>
+    </div>
+    <p class="note-count">
+      <span id="words">{wordCount(notes[current])}</span>
+      <span id="position" class="place">
+        {current + 1} / {notes.length}
+      </span>
+    </p>
+  </div>
+  <p id="panel-status" class="visually-hidden" role="status"></p>
+</section>
+
+<style>
+  .panel {
+    position: absolute;
+    top: 42px;
+    right: 24px;
+    width: 400px;
+    height: 460px;
+    transform-origin: calc(100% - 70px) 0;
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 240ms var(--ease-out),
+      visibility 0s,
+      background-color 300ms var(--ease-standard);
+    animation: drop 450ms var(--ease-out) 300ms backwards;
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(-10px);
+    }
+  }
+  .panel:global(.is-floating) {
+    position: fixed;
+    top: calc(var(--nav) + 8px);
+    right: max(16px, 50vw - var(--content) / 2);
+    z-index: 90;
+    max-width: calc(100vw - 32px);
+    animation: none;
+  }
+  .panel:global(.is-closed) {
+    opacity: 0;
+    transform: scale(0.96);
+    visibility: hidden;
+    transition-duration: 240ms, 240ms, 240ms, 300ms;
+  }
+  .panel:global(.is-instant) {
+    transition: none;
+  }
+  .scroll {
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  #editor {
+    height: auto;
+    min-height: 100%;
+    outline: none;
+    caret-color: var(--system-blue);
+  }
+  .panel:has(#editor:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .panel:global(.is-idle) .bars:not(:focus-within) {
+    opacity: 0;
+  }
+  .panel:global(.is-idle) .bars:not(:focus-within) > * {
+    pointer-events: none;
+  }
+  .menu {
+    position: absolute;
+    top: 49px;
+    left: 12px;
+    width: 168px;
+    padding: 5px;
+    border-radius: 12px;
+    background: var(--glass-solid);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.18),
+      var(--shadow-product);
+  }
+  .menu:not([hidden]) {
+    display: grid;
+  }
+  .menu button {
+    padding: 5px 10px;
+    border-radius: 7px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .menu .m1 {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .menu .m2 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .menu .m3 {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .menu button:is(:hover, :focus-visible) {
+    background: var(--blue);
+    color: #fff;
+    outline: none;
+  }
+  @media (pointer: coarse) {
+    #editor {
+      --fs: 16px;
+    }
+    .menu button {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 734px) {
+    .panel {
+      right: 10px;
+      width: calc(100% - 20px);
+      height: 410px;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/panel';
+</script>

@@ -1,0 +1,88 @@
+---
+interface Props {
+  isFrontmost?: boolean;
+}
+const { isFrontmost = false } = Astro.props;
+---
+
+<div class:list={['document', { 'is-frontmost': isFrontmost }]} aria-hidden="true">
+  <div class="title">
+    <i></i>
+    <i></i>
+    <i></i>
+    <span>Spring issue, draft 3</span>
+  </div>
+  <div class="page">
+    <b>A slow weekend in Lisbon</b>
+    <p>
+      The tile museum opens at ten, so we walked there along the river and arrived with coffee still
+      in hand. By noon the courtyard was full of school groups, and the cool rooms upstairs were
+      ours.
+    </p>
+    <p>
+      Later we rode the 28 to the end of the line. The bakery Inês told us about had one tray left.
+      We bought all of it and ate on the steps.
+    </p>
+    <p>
+      On Sunday the shops stay shut and the city goes quiet. Bring a book, find a bench with a view
+      and stay longer than you meant to.
+    </p>
+  </div>
+</div>
+
+<style>
+  .document {
+    border-radius: 12px;
+    overflow: hidden;
+    background: light-dark(#fff, #1d1d1f);
+    color: var(--ink);
+    text-align: start;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.2),
+      var(--shadow-product);
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding-inline: 14px;
+    background: light-dark(#f5f5f7, #272729);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .title i {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: light-dark(#d2d2d7, #424245);
+  }
+  .is-frontmost .title i:nth-child(1) {
+    background: #ff5f57;
+  }
+  .is-frontmost .title i:nth-child(2) {
+    background: #febc2e;
+  }
+  .is-frontmost .title i:nth-child(3) {
+    background: #28c840;
+  }
+  .title span {
+    margin-left: 8px;
+    color: var(--ink-secondary);
+  }
+  .page {
+    display: grid;
+    gap: 14px;
+    max-width: 560px;
+    padding: 36px 44px 60px;
+    font: 400 16px/1.6 var(--serif);
+    letter-spacing: 0;
+  }
+  .page b {
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+</style>

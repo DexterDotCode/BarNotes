@@ -1,0 +1,71 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import { questions } from '../../data/site';
+---
+
+<section id="questions" class="section alt">
+  <div class="container">
+    <h2 class="t-elevated">Questions. Short&nbsp;answers.</h2>
+    <div class="list">
+      {questions.map((question, index) => (
+        <details name="questions" open={index === 0}>
+          <summary class="t-label">
+            {question.ask}
+            <ChevronDown size={20} aria-hidden="true" />
+          </summary>
+          <p>{question.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .list {
+    margin-top: 48px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  details {
+    border-top: 1px solid var(--hairline);
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 300ms var(--ease-soft),
+      content-visibility 300ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(svg) {
+    flex: none;
+    color: var(--link);
+    transition: rotate 300ms var(--ease-soft);
+  }
+  details[open] summary :global(svg) {
+    rotate: 180deg;
+  }
+  p {
+    max-width: var(--reading);
+    padding-bottom: 24px;
+    color: var(--ink-secondary);
+  }
+  @media (max-width: 734px) {
+    .list {
+      margin-top: 32px;
+    }
+  }
+</style>
