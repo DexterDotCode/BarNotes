@@ -1,0 +1,51 @@
+---
+import '../styles/tokens.css';
+import '../styles/components.css';
+import '../styles/page.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      // Runs before the first paint, so the page never flashes the wrong theme.
+      (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const read = () => { try { return localStorage.getItem('theme') || 'auto'; } catch { return 'auto'; } };
+        let choice = read();
+        const apply = () => {
+          root.setAttribute('data-theme-switching', '');
+          root.dataset.theme = choice === 'auto' ? (system.matches ? 'dark' : 'light') : choice;
+          requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-theme-switching')));
+        };
+        const check = () => document.querySelectorAll('[data-theme-switch] input').forEach((input) => { input.checked = input.value === choice; });
+        apply();
+        system.addEventListener('change', apply);
+        document.addEventListener('DOMContentLoaded', check);
+        document.addEventListener('change', ({ target }) => {
+          if (!target.closest('[data-theme-switch]')) return;
+          choice = target.value;
+          try { localStorage.setItem('theme', choice); } catch {}
+          apply();
+          check();
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="tm-button tm-skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
