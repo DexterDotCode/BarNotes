@@ -1,0 +1,56 @@
+---
+import { Pencil } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import icon from '../assets/app-icon.png';
+---
+<header class="menubar">
+  <nav aria-label="Main">
+    <a class="name" href="#top" translate="no"><Image src={icon} alt="" width={20} height={20} densities={[1, 2, 3]} loading="eager" />BarNotes</a>
+    <a href="#markdown">Markdown</a>
+    <a href="#colours">Colours</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#shortcuts">Shortcuts</a>
+    <a href="#download" class="download">Download</a>
+  </nav>
+  <div class="status">
+    <button id="status-item" type="button" aria-label="BarNotes note" aria-expanded="true" aria-controls="panel">
+      <Pencil size={16} stroke-width={2} aria-hidden="true" />
+    </button>
+    <time id="clock" aria-hidden="true"></time>
+  </div>
+</header>
+
+<style>
+  .menubar {
+    position: fixed; inset: 0 0 auto; z-index: 100; height: var(--menubar);
+    display: flex; align-items: center; justify-content: space-between;
+    padding-inline: var(--gutter);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+    font-size: 14px; letter-spacing: -.01em;
+  }
+  nav, .status { display: flex; align-items: center; height: 100%; }
+  nav { gap: 24px; }
+  nav a { display: flex; align-items: center; gap: 8px; height: 100%; color: inherit; }
+  .name { font-weight: 600; }
+  .status { gap: 12px; }
+  button { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 7px; position: relative; transition: background-color 120ms ease; }
+  button::after { content: ""; position: absolute; inset: -8px 0; }
+  button[aria-expanded="true"] { background: rgb(from var(--ink) r g b / .14); }
+  button:active { background: rgb(from var(--ink) r g b / .2); }
+  @media (hover: hover) and (pointer: fine) { button:not([aria-expanded="true"]):hover { background: rgb(from var(--ink) r g b / .08); } }
+  time { min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 734px) {
+    nav a:not(.name, .download) { display: none; }
+  }
+</style>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('#clock')!;
+  const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const tick = () => {
+    clock.textContent = format.format();
+    setTimeout(tick, 60_000 - (Date.now() % 60_000));
+  };
+  tick();
+</script>

@@ -1,0 +1,41 @@
+---
+import { Pin } from '@lucide/astro';
+---
+<section id="pin-it" class="section alt">
+  <div class="container row">
+    <button type="button" id="big-pin" data-opens-panel aria-pressed="false" aria-label="Pin the note to this page">
+      <Pin size={76} stroke-width={1.5} aria-hidden="true" />
+    </button>
+    <div>
+      <h2 class="t-section">Pin it and keep working.</h2>
+      <p class="t-intro">A pinned note floats over your other windows, so it stays in view while you read or type elsewhere. Press the pin, then keep scrolling: the note stays.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .row { display: grid; grid-template-columns: 220px 1fr; gap: 80px; align-items: center; }
+  p { margin-top: 16px; max-width: 560px; }
+  button {
+    display: grid; place-items: center; width: 220px; height: 220px; border-radius: 50%;
+    background: var(--card); color: var(--ink);
+    box-shadow: 0 12px 36px rgb(0 0 0 / .12), inset 0 0 0 1px light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .1));
+    transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+  }
+  button:active { transform: scale(.97); }
+  button :global(svg) { rotate: 35deg; transition: rotate 250ms var(--ease-out); }
+  button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  button[aria-pressed="true"] :global(svg) { rotate: 0deg; fill: currentColor; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr; gap: 36px; } button { width: 148px; height: 148px; } button :global(svg) { width: 54px; height: 54px; } }
+  @media (prefers-reduced-motion: reduce) { button :global(svg) { transition: none; } }
+</style>
+
+<script>
+  import { pinned, setPinned } from '../../scripts/panel';
+
+  const button = document.querySelector<HTMLButtonElement>('#big-pin')!;
+  button.addEventListener('click', () => setPinned(!pinned()));
+  document.addEventListener('panel:pin', (event) => {
+    button.setAttribute('aria-pressed', String((event as CustomEvent<boolean>).detail));
+  });
+</script>
