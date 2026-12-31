@@ -9,62 +9,33 @@ const pinButton = find<HTMLButtonElement>('#pin');
 const styleButton = find<HTMLButtonElement>('#style-button');
 const styleMenu = find('#style-menu');
 const words = find('#words');
-const position = find('#position');
+const desktop = find('#desktop');
 const status = find('#panel-status');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-/** The visitor's copies of the sample notes. Nothing is stored or sent. */
-export const notes = [...sampleNotes];
-let current = notes.length - 1;
-
-const editor = new NoteEditor(find('#editor'), notes[current], () => {
-  notes[current] = editor.text;
+const editor = new NoteEditor(find('#editor'), sampleNotes.at(-1)!, () => {
   words.textContent = wordCount(editor.text);
   wake();
-  document.dispatchEvent(new CustomEvent('notes:change'));
 });
 
-// Opening, closing and pinning. The panel rests in the hero and scrolls away with it.
-// Pinning it, or opening it further down the page, makes it float.
+// The page follows the app's Panel session: a click elsewhere on the desktop closes the note
+// unless it is pinned, and closing it always unpins it.
 
 let isOpen = true;
 let isPinned = false;
-let isFloating = false;
-
-const isInHero = () => scrollY < panel.offsetHeight * 0.6;
-const isShowing = () => isOpen && (isFloating || isInHero());
 
 function update({ instant = false } = {}) {
   panel.classList.toggle('is-instant', instant);
-  panel.classList.toggle('is-floating', isFloating);
   panel.classList.toggle('is-closed', !isOpen);
-  if (instant) {
-    // Apply the change with transitions off before turning them on again.
-    void panel.offsetWidth;
-    panel.classList.remove('is-instant');
-  }
+  statusItem.setAttribute('aria-expanded', String(isOpen));
   pinButton.setAttribute('aria-pressed', String(isPinned));
-  pinButton.setAttribute('aria-label', isPinned ? 'Unpin note' : 'Pin note');
-  updateStatusItem();
-  document.dispatchEvent(new CustomEvent('panel:pin', { detail: isPinned }));
 }
 
-function updateStatusItem() {
-  statusItem.setAttribute('aria-expanded', String(isShowing()));
-}
-
-export function open({ instant = false, focus = true } = {}) {
-  if (!isShowing()) {
-    // Start from closed at its new place, so it grows out of the menu bar icon.
-    isOpen = false;
-    isFloating = !isInHero();
-    update({ instant: true });
-    isOpen = true;
-    update({ instant });
-  }
+function open({ instant = false } = {}) {
+  isOpen = true;
+  update({ instant });
   wake();
   // On touch, focusing would raise the keyboard over the note.
-  if (focus && !matchMedia('(pointer: coarse)').matches) editor.focus();
+  if (!matchMedia('(pointer: coarse)').matches) editor.focus();
 }
 
 function close({ instant = false } = {}) {
@@ -77,74 +48,34 @@ function close({ instant = false } = {}) {
 }
 
 function toggle(options: { instant?: boolean } = {}) {
-  if (isShowing()) close(options);
+  if (isOpen) close(options);
   else open(options);
 }
 
-export function setPinned(pinned: boolean) {
-  if (pinned && !isShowing()) open({ focus: false });
-  const top = panel.getBoundingClientRect().top;
-  isPinned = pinned;
-  if (pinned) isFloating = true;
-  else if (isInHero()) isFloating = false;
-  update();
-  const travel = top - panel.getBoundingClientRect().top;
-  if (Math.abs(travel) > 1 && !reducedMotion.matches) {
-    panel.animate([{ transform: `translateY(${travel}px)` }, { transform: 'none' }], {
-      duration: 350,
-      easing: 'cubic-bezier(.23, 1, .32, 1)',
-    });
-  }
-  status.textContent = pinned ? 'Pinned. The note stays while you scroll.' : 'Unpinned.';
-  wake();
-}
-
-export const pinned = () => isPinned;
-
-export function openNote(index: number) {
-  current = index;
-  position.textContent = `${index + 1} / ${notes.length}`;
-  editor.load(notes[index]);
-  panel.querySelector('.scroll')!.scrollTop = 0;
-  open();
-}
-
 statusItem.addEventListener('click', (event) => toggle({ instant: event.detail === 0 }));
-pinButton.addEventListener('click', () => setPinned(!isPinned));
+pinButton.addEventListener('click', () => {
+  isPinned = !isPinned;
+  update();
+  status.textContent = isPinned ? 'Pinned. The note stays open.' : 'Unpinned.';
+});
 
 document.addEventListener('pointerdown', (event) => {
   const target = event.target as Element;
   if (!styleMenu.hidden && !target.closest('#style-menu, #style-button')) closeMenu();
-  if (
-    isFloating &&
-    isOpen &&
-    !isPinned &&
-    !target.closest('#panel, #status-item, [data-opens-panel]')
-  ) {
+  if (isOpen && !isPinned && target.closest('#desktop') && !target.closest('#panel, #status-item'))
     close();
-    // Out of sight, the note goes back to its place in the hero.
-    if (!isInHero())
-      setTimeout(() => {
-        if (!isOpen) {
-          isOpen = true;
-          isFloating = false;
-          update({ instant: true });
-        }
-      }, 200);
-  }
 });
 
 document.addEventListener('keydown', (event) => {
   if (event.code === 'KeyB' && event.altKey && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
-    toggle({ instant: true });
+    const { top, bottom } = desktop.getBoundingClientRect();
+    if (bottom > 0 && top < innerHeight) toggle({ instant: true });
   } else if (event.key === 'Escape') {
     if (!styleMenu.hidden) closeMenu({ refocus: true });
     else if (panel.contains(document.activeElement)) close({ instant: true });
   }
 });
-
-addEventListener('scroll', updateStatusItem, { passive: true });
 
 // The bars fade 2.5 seconds after the last movement or key, once the visitor has used the note.
 

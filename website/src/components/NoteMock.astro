@@ -1,0 +1,170 @@
+---
+import {
+  Bold,
+  ChevronDown,
+  Copy,
+  Ellipsis,
+  Heart,
+  Italic,
+  List,
+  ListChecks,
+  ListOrdered,
+  Pin,
+  Search,
+} from '@lucide/astro';
+import { renderNote, summary, wordCount } from '../lib/markdown';
+
+interface Props {
+  text?: string;
+  place?: string;
+  results?: readonly string[];
+  query?: string;
+  isDeleted?: boolean;
+  isPinned?: boolean;
+  hasBars?: boolean;
+  colour?: string;
+  font?: string;
+}
+const {
+  text = '',
+  place = '4 / 4',
+  results,
+  query,
+  isDeleted = false,
+  isPinned = false,
+  hasBars = true,
+  colour,
+  font,
+} = Astro.props;
+const icon = { size: 15, 'stroke-width': 2 } as const;
+---
+
+<div class="note" data-note={colour} data-font={font} aria-hidden="true">
+  {results ? (
+    <div class="pane">
+      <span class="capsule field">
+        <Search {...icon} />
+        {query ? <b>{query}</b> : <span>Search</span>}
+      </span>
+      <span class="segments">
+        <span class:list={{ 'is-current': !isDeleted }}>Notes</span>
+        <span class:list={{ 'is-current': isDeleted }}>Recently Deleted</span>
+      </span>
+      <div>
+        {results.map(summary).map((note, index) => (
+          <div class:list={['result', { 'is-current': index === 0 }]}>
+            <b>{note.title}</b>
+            <span>{note.snippet}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <>
+      <div class="note-body note-text" set:html={renderNote(text)} />
+      <div class="bars bars-top" hidden={!hasBars}>
+        <span class="capsule">
+          <span class="tool aa">
+            Aa <ChevronDown size={10} stroke-width={3} />
+          </span>
+          <i />
+          <span class="tool">
+            <Bold {...icon} />
+          </span>
+          <span class="tool">
+            <Italic {...icon} />
+          </span>
+          <i />
+          <span class="tool">
+            <List {...icon} />
+          </span>
+          <span class="tool">
+            <ListOrdered {...icon} />
+          </span>
+          <span class="tool">
+            <ListChecks {...icon} />
+          </span>
+        </span>
+        <span class="capsule">
+          <span class:list={['tool', { 'is-on': isPinned }]}>
+            <Pin {...icon} />
+          </span>
+        </span>
+      </div>
+      <div class="bars bars-bottom" hidden={!hasBars}>
+        <span class="capsule">
+          <span class="tool">
+            <Copy {...icon} />
+          </span>
+          <span class="tool">
+            <Heart {...icon} />
+          </span>
+          <span class="tool">
+            <Ellipsis {...icon} />
+          </span>
+        </span>
+        <span class="note-count">
+          <span>{wordCount(text)}</span>
+          <span class="place">{place}</span>
+        </span>
+      </div>
+    </>
+  )}
+</div>
+
+<style>
+  .note {
+    height: 100%;
+  }
+  .bars[hidden] {
+    display: none;
+  }
+  .pane {
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.4286;
+  }
+  .field {
+    display: flex;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .field b {
+    font-weight: 400;
+  }
+  .segments {
+    display: flex;
+    margin-block: 10px;
+    padding: 2px;
+    border-radius: 980px;
+    background: rgb(from var(--ink) r g b / 0.08);
+  }
+  .segments span {
+    flex: 1;
+    padding: 3px;
+    border-radius: 980px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .segments .is-current {
+    background: var(--bar);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .result {
+    display: grid;
+    padding: 9px 12px;
+    border-radius: 10px;
+  }
+  .result.is-current {
+    background: rgb(from var(--ink) r g b / 0.09);
+  }
+  .result b {
+    font-weight: 600;
+  }
+  .result span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0.72;
+  }
+</style>

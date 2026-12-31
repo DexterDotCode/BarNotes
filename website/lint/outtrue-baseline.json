@@ -6,6 +6,6 @@
     "src/lib/markdown.ts": 2,
     "src/lib/seal.ts": 1,
     "src/scripts/editor.ts": 7,
-    "src/scripts/panel.ts": 9
+    "src/scripts/panel.ts": 5
   }
 }

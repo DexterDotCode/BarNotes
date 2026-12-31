@@ -1,122 +1,78 @@
 ---
-import { sampleSecret, seal } from '../../lib/seal';
-const sealed = await seal(sampleSecret);
+import { sampleSecret } from '../../lib/seal';
 ---
 
-<section id="privacy" class="section dark">
-  <div class="container">
-    <h2 class="t-section">Encrypted before it’s&nbsp;saved.</h2>
+<section id="privacy" class="section">
+  <div class="container intro">
+    <h2 class="t-elevated">Only your Mac can read&nbsp;it.</h2>
     <p class="t-intro">
-      Notes stay on your Mac, sealed with AES-GCM. The key sits in your Keychain. No account, no
-      ads, no trackers.
+      BarNotes encrypts every note before saving it, with a key held in your Keychain. Notes stay on
+      your Mac. No account, no ads, no trackers.
     </p>
-    <div class="demo">
-      <div>
-        <label for="secret">You write</label>
-        <textarea
-          id="secret"
-          name="secret"
-          rows="3"
-          maxlength="90"
-          autocomplete="off"
-          spellcheck="false"
-          >{sampleSecret}</textarea>
-      </div>
-      <div>
-        <h3>Your Mac stores</h3>
-        <p id="sealed" class="sealed" translate="no">
-          {sealed}
-        </p>
-      </div>
-    </div>
+  </div>
+  <canvas
+    id="cipher"
+    role="img"
+    aria-label="A field of encrypted characters. Under the pointer, the characters turn back into the note."
+  ></canvas>
+  <div class="container intro">
+    <label for="secret">Write a secret. Then find it in the field.</label>
+    <input
+      id="secret"
+      name="secret"
+      type="text"
+      maxlength="90"
+      autocomplete="off"
+      spellcheck="false"
+      value={sampleSecret}
+    />
     <p class="t-small">
-      This demo encrypts in your browser with the same cipher and a throwaway key. Nothing you type
-      is sent.
+      This demo encrypts in your browser with the same cipher, AES&#8209;GCM, and a throwaway key.
+      Nothing you type is sent.
     </p>
   </div>
 </section>
 
 <style>
-  .dark {
+  .section {
     color-scheme: dark;
     background: #000;
     color: var(--ink);
   }
-  .t-intro {
-    max-width: 620px;
-    margin-top: 16px;
-  }
-  .demo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 64px;
-    margin-block: 64px 32px;
-    padding-top: 28px;
-    border-top: 1px solid var(--hairline);
-  }
-  label,
-  h3 {
-    display: block;
-    margin-bottom: 14px;
-    font-size: 14px;
-    line-height: 1.43;
-    font-weight: 600;
-    letter-spacing: -0.016em;
-    color: var(--ink-secondary);
-  }
-  textarea,
-  .sealed {
-    min-height: 190px;
-    font-size: 28px;
-    line-height: 1.35;
-  }
-  textarea {
-    display: block;
+  canvas {
     width: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    resize: none;
-    background: none;
-    color: inherit;
-    font-family: inherit;
-    letter-spacing: -0.01em;
-    caret-color: var(--system-blue);
+    height: 400px;
+    margin-block: 48px 40px;
+    touch-action: pan-y;
   }
-  .sealed {
-    font: 400 19px/1.75 var(--mono);
-    letter-spacing: 0;
-    word-spacing: 0.25em;
-    color: var(--link);
+  label {
+    font-weight: 600;
+    line-height: 1.2354;
+  }
+  input {
+    width: min(560px, 100%);
+    height: 56px;
+    padding-inline: 16px;
+    border: 1px solid var(--ink-tertiary);
+    border-radius: 12px;
+    background: #1d1d1f;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgb(0 125 250 / 0.6);
   }
   @media (max-width: 734px) {
-    .demo {
-      grid-template-columns: 1fr;
-      margin-top: 40px;
-    }
-    textarea,
-    .sealed {
-      min-height: 0;
-    }
-    textarea {
-      font-size: 24px;
-    }
-    .sealed {
-      font-size: 15px;
-      min-height: 13em;
+    canvas {
+      height: 320px;
+      margin-block: 32px;
     }
   }
 </style>
 
 <script>
-  import { seal } from '../../lib/seal';
-
-  const input = document.querySelector<HTMLTextAreaElement>('#secret')!;
-  const output = document.querySelector('#sealed')!;
-  let latest = 0;
-  input.addEventListener('input', async () => {
-    const turn = ++latest;
-    const sealed = await seal(input.value);
-    if (turn === latest) output.textContent = sealed;
-  });
+  import '../../scripts/cipher';
 </script>

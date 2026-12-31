@@ -1,17 +1,14 @@
 ---
 import Page from '../layouts/Page.astro';
-import MenuBar from '../components/MenuBar.astro';
-import NotePanel from '../components/NotePanel.astro';
+import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Hero from '../components/sections/Hero.astro';
-import Anywhere from '../components/sections/Anywhere.astro';
-import Markdown from '../components/sections/Markdown.astro';
-import Search from '../components/sections/Search.astro';
-import PinIt from '../components/sections/PinIt.astro';
-import Colours from '../components/sections/Colours.astro';
+import Jot from '../components/sections/Jot.astro';
+import CloserLook from '../components/sections/CloserLook.astro';
+import Keyboard from '../components/sections/Keyboard.astro';
+import Paper from '../components/sections/Paper.astro';
 import Privacy from '../components/sections/Privacy.astro';
-import Shortcuts from '../components/sections/Shortcuts.astro';
-import Support from '../components/sections/Support.astro';
+import Tips from '../components/sections/Tips.astro';
 import Download from '../components/sections/Download.astro';
 ---
 
@@ -19,18 +16,15 @@ import Download from '../components/sections/Download.astro';
   title="BarNotes: tiny notes in your Mac’s menu bar"
   description="A small, free Markdown notes app for the Mac menu bar. Notes are encrypted and stay on your Mac."
 >
-  <MenuBar />
+  <Nav />
   <main id="main" tabindex="-1">
     <Hero />
-    <NotePanel />
-    <Anywhere />
-    <Markdown />
-    <Search />
-    <PinIt />
-    <Colours />
+    <Jot />
+    <CloserLook />
+    <Keyboard />
+    <Paper />
     <Privacy />
-    <Shortcuts />
-    <Support />
+    <Tips />
     <Download />
   </main>
   <Footer />

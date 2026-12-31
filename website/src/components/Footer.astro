@@ -1,24 +1,37 @@
 ---
-import { links } from '../data/site';
+import { links, release } from '../data/site';
 ---
 
 <footer>
   <div class="container">
-    <p>
-      Made by Tanish Mittal, who also makes <a href={links.composeNotes}>Compose Notes</a> for
-      iPhone and iPad.
-    </p>
-    <ul>
-      <li>
-        <a href={links.github}>GitHub</a>
+    <ol>
+      {!release.isShipped && (
+        <li id="note-1">
+          This page shows version {release.shown}, which isn’t released yet. The App Store has
+          version {release.inAppStore}, and GitHub has version {release.onGitHub}.
+        </li>
+      )}
+      <li id="note-2">
+        A deleted note stays in Recently Deleted for 30 days. Then BarNotes removes it for good.
       </li>
-      <li>
-        <a href={links.issues}>Report a Bug</a>
-      </li>
-      <li>
-        <a href="#privacy">Privacy</a>
-      </li>
-    </ul>
+    </ol>
+    <div class="legal">
+      <p>
+        Made by Tanish Mittal, who also makes <a href={links.composeNotes}>Compose Notes</a> for
+        iPhone and iPad.
+      </p>
+      <ul>
+        <li>
+          <a href={links.github}>GitHub</a>
+        </li>
+        <li>
+          <a href={links.issues}>Report a Bug</a>
+        </li>
+        <li>
+          <a href={links.coffee}>Buy Me a Coffee</a>
+        </li>
+      </ul>
+    </div>
   </div>
 </footer>
 
@@ -27,17 +40,25 @@ import { links } from '../data/site';
     background: var(--canvas-alt);
     color: var(--ink-secondary);
     font-size: 12px;
-    line-height: 1.33;
+    line-height: 1.3334;
     letter-spacing: -0.01em;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
-  .container {
+  ol {
+    margin: 0;
+    padding: 17px 0 17px 16px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  ol li + li {
+    margin-top: 8px;
+  }
+  .legal {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0 32px;
-    padding-block: 12px;
+    padding-top: 8px;
   }
   ul {
     display: flex;
@@ -51,6 +72,5 @@ import { links } from '../data/site';
   }
   p a {
     text-decoration: underline;
-    text-underline-offset: 0.15em;
   }
 </style>

@@ -1,0 +1,275 @@
+---
+import { CirclePlus } from '@lucide/astro';
+import Document from '../Document.astro';
+import NoteMock from '../NoteMock.astro';
+import { deletedNotes, notes } from '../../data/site';
+
+const [lisbon, bread, standup, today] = notes;
+
+const looks = [
+  {
+    id: 'markdown',
+    title: 'Markdown',
+    text: 'Type # for a heading, - for a list or [] for a task. Each line takes its style as you write, and Return carries the list on.',
+    mock: { text: bread, place: '2 / 4' },
+  },
+  {
+    id: 'pin',
+    title: 'Pin',
+    text: 'Pin a note and it floats over your other windows while you read or type somewhere else.',
+    mock: { text: standup, place: '3 / 4', isPinned: true },
+  },
+  {
+    id: 'search',
+    title: 'Search',
+    text: 'Keep as many notes as you like. Press ⌘F and start typing to find the one you need.',
+    mock: { results: [today, lisbon], query: 'before' },
+  },
+  {
+    id: 'controls',
+    title: 'Quiet controls',
+    text: 'The buttons show when you type or move the pointer. Stop, and they fade so only your words are left.',
+    mock: { text: lisbon, hasBars: false },
+  },
+  {
+    id: 'fonts',
+    title: 'Four fonts',
+    text: 'San Francisco, SF Mono, SF Rounded or New York. Set the size too, from any note.',
+    mock: { text: lisbon, place: '1 / 4', font: 'serif' },
+  },
+  {
+    id: 'deleted',
+    title: 'Recently Deleted',
+    text: 'Deleted the wrong note? You have 30 days to bring it back.',
+    note: 'note-2',
+    mock: { results: deletedNotes, isDeleted: true },
+  },
+];
+---
+
+<section id="closer-look" class="section alt">
+  <div class="wide">
+    <h2 class="t-elevated">Take a closer look.</h2>
+    <div class="card">
+      <div class="stage wallpaper">
+        {looks.map((look, index) => (
+          <div class:list={['view', { 'is-shown': index === 0 }]} data-view={look.id}>
+            {look.id === 'pin' && (
+              <div class="behind">
+                <Document isFrontmost />
+              </div>
+            )}
+            <div class="mock">
+              <NoteMock {...look.mock} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <ul>
+        {looks.map((look, index) => (
+          <li class:list={{ 'is-open': index === 0 }}>
+            <h3>
+              <button
+                type="button"
+                aria-expanded={index === 0}
+                aria-controls={`look-${look.id}`}
+                data-look={look.id}
+              >
+                <CirclePlus size={22} stroke-width={1.5} aria-hidden="true" />
+                {look.title}
+              </button>
+            </h3>
+            <div class="reveal" id={`look-${look.id}`}>
+              <div>
+                <p>
+                  {look.text}
+                  {look.note && (
+                    <a href={`#${look.note}`} aria-label="Footnote 2">
+                      <sup>2</sup>
+                    </a>
+                  )}
+                </p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wide {
+    width: min(var(--content-wide), 100% - 2 * var(--gutter));
+    margin-inline: auto;
+  }
+  h2 {
+    margin-bottom: 56px;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    height: 680px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .stage {
+    position: relative;
+    order: 1;
+    overflow: hidden;
+  }
+  .view {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 450ms var(--ease-standard),
+      visibility 450ms;
+  }
+  .view.is-shown {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mock {
+    position: relative;
+    width: min(420px, 100% - 48px);
+    height: 500px;
+    transform: translateY(16px);
+    transition: transform 450ms var(--ease-out);
+  }
+  .is-shown .mock {
+    transform: none;
+  }
+  .behind {
+    position: absolute;
+    inset: 40px -80px auto 60px;
+  }
+  [data-view='pin'] .mock {
+    height: 330px;
+    margin: 180px 200px 0 0;
+  }
+
+  ul {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 12px;
+    padding: 48px;
+  }
+  li {
+    max-width: 380px;
+    border-radius: 28px;
+    background: var(--fill);
+  }
+  h3 {
+    font: inherit;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding-inline: 17px 26px;
+    border-radius: 28px;
+    font-weight: 600;
+    text-align: start;
+  }
+  button :global(svg) {
+    flex: none;
+    transition: transform 300ms var(--ease-standard);
+  }
+  .is-open button :global(svg) {
+    transform: rotate(45deg);
+  }
+  .reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 450ms var(--ease-soft),
+      visibility 450ms;
+  }
+  .reveal > div {
+    overflow: hidden;
+  }
+  .is-open .reveal {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .reveal p {
+    padding: 0 26px 22px;
+  }
+  li:not(.is-open) .reveal p {
+    width: 0;
+    min-width: 100%;
+  }
+  sup {
+    font-size: 0.7em;
+    line-height: 0;
+    padding-inline: 2px 6px;
+  }
+
+  @media (max-width: 1068px) {
+    .card {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    .stage {
+      order: 0;
+      height: 560px;
+    }
+    ul {
+      min-height: 590px;
+      align-content: start;
+      padding: 32px;
+    }
+  }
+  @media (max-width: 734px) {
+    h2 {
+      margin-bottom: 32px;
+    }
+    .stage {
+      height: 440px;
+    }
+    .mock {
+      width: calc(100% - 32px);
+      height: 390px;
+    }
+    .behind {
+      inset: 24px -160px auto 40px;
+    }
+    [data-view='pin'] .mock {
+      height: 280px;
+      margin: 110px 40px 0 0;
+      width: calc(100% - 72px);
+    }
+    ul {
+      padding: 16px;
+      min-height: 580px;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector('#closer-look')!;
+  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-look]'));
+  const views = Array.from(root.querySelectorAll<HTMLElement>('[data-view]'));
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const opens = button.getAttribute('aria-expanded') === 'false';
+      for (const other of buttons) {
+        const isOpen = opens && other === button;
+        other.setAttribute('aria-expanded', String(isOpen));
+        other.closest('li')!.classList.toggle('is-open', isOpen);
+      }
+      if (!opens) return;
+      for (const view of views)
+        view.classList.toggle('is-shown', view.dataset.view === button.dataset.look);
+    });
+  }
+</script>

@@ -49,6 +49,15 @@ export const notes = [
   '# Tuesday\nPick up *before six*:\n- [x] Film from the lab\n- [ ] Oat milk, two lemons\n- [ ] Card for Mira\n### Try it\nThis note works. **Type anything.**',
 ];
 
+export const jottings = [
+  'the door code.',
+  'what Sam just said.',
+  'oat milk, two lemons.',
+  'a line for the speech.',
+  'tram 28, before nine.',
+  'the idea from lunch.',
+];
+
 export const deletedNotes = ['# Old gift ideas\n- Fountain pen\n- Climbing chalk'];
 
 export const shortcutGroups = [

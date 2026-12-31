@@ -1,104 +1,54 @@
-/* Neutrals, type scale and spacing follow the apple-design-language tokens.
-   The accent and the hero artwork come from the BarNotes app icon. */
 :root {
   color-scheme: light dark;
 
   --canvas: light-dark(#fff, #000);
   --canvas-alt: light-dark(#f5f5f7, #1d1d1f);
-  --card: light-dark(#fff, #2c2c2e);
+  --card: light-dark(#fff, #272729);
   --ink: light-dark(#1d1d1f, #f5f5f7);
-  --ink-secondary: light-dark(#6e6e73, #a1a1a6);
+  --ink-secondary: light-dark(#6e6e73, #86868b);
+  --ink-tertiary: #86868b;
   --hairline: light-dark(#d2d2d7, #424245);
   --fill: light-dark(#e8e8ed, #333336);
 
-  --accent: #4142c9;
-  --accent-hover: #3839b8;
-  --accent-active: #3031a3;
-  --link: light-dark(#4142c9, #a9acff);
-
-  /* The icon's cone: a hard seam between its deepest and palest blue. */
-  --cone-deep: light-dark(#6f70f5, #34358f);
-  --cone-mid: light-dark(#9ba0f9, #20214f);
-  --cone-pale: light-dark(#c6d9ff, #101128);
-  --on-cone: light-dark(#14143a, #f5f5f7);
-
-  --glass: light-dark(rgb(250 250 252 / 0.82), rgb(30 30 34 / 0.8));
-  --glass-solid: light-dark(#fafafc, #1e1e22);
-  --bar: light-dark(rgb(255 255 255 / 0.66), rgb(70 70 74 / 0.6));
+  --blue: #0071e3;
+  --blue-hover: #0076df;
+  --blue-active: #006edb;
+  --link: light-dark(#0066cc, #2997ff);
+  --focus: light-dark(#0071e3, #2997ff);
   --system-blue: light-dark(#007aff, #0a84ff);
 
+  --icon-deep: light-dark(#6f70f5, #34358f);
+  --icon-mid: light-dark(#9ba0f9, #20214f);
+  --icon-pale: light-dark(#c6d9ff, #101128);
+
+  --glass: light-dark(rgb(250 250 252 / 0.8), rgb(22 22 23 / 0.8));
+  --glass-solid: light-dark(#fafafc, #1d1d1f);
+  --bar: light-dark(rgb(255 255 255 / 0.66), rgb(70 70 74 / 0.6));
+
   --font:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Helvetica Neue', Arial,
+    sans-serif;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
   --rounded: 'Nunito Variable', var(--font);
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-soft: cubic-bezier(0.25, 0.1, 0.3, 1);
+  --shadow-product: 3px 5px 30px rgb(0 0 0 / 0.22);
 
-  --menubar: 44px;
+  --nav: 52px;
   --gutter: max(22px, env(safe-area-inset-left), env(safe-area-inset-right));
   --content: 980px;
+  --content-wide: 1260px;
+  --reading: 692px;
   --section: 120px;
 }
 
-/* Only Safari draws SF Rounded for `ui-rounded`. Chrome on a Mac accepts the name but
-   draws plain San Francisco. */
 @supports (font: -apple-system-body) {
   :root {
     --rounded: ui-rounded, var(--font);
   }
-}
-
-/* Note papers and marks, copied from the app's asset catalog. */
-[data-note='paper'] {
-  --note: light-dark(#fffbf3, #262522);
-  --mark: light-dark(#8e8e93, #fffbf3);
-}
-[data-note='butter'] {
-  --note: light-dark(#ffeda8, #463a14);
-  --mark: light-dark(#a67c00, #ffeda8);
-}
-[data-note='mint'] {
-  --note: light-dark(#bfebd3, #1b3d2c);
-  --mark: light-dark(#2e9e6b, #bfebd3);
-}
-[data-note='lilac'] {
-  --note: light-dark(#d9cbff, #352c57);
-  --mark: light-dark(#7b5fd0, #d9cbff);
-}
-[data-note='peach'] {
-  --note: light-dark(#ffc9b0, #522d1e);
-  --mark: light-dark(#d0602f, #ffc9b0);
-}
-[data-note='sky'] {
-  --note: light-dark(#bfe0ff, #1b3857);
-  --mark: light-dark(#2f7fd0, #bfe0ff);
-}
-[data-note='rose'] {
-  --note: light-dark(#ffc7da, #52253a);
-  --mark: light-dark(#d0487f, #ffc7da);
-}
-[data-note='lime'] {
-  --note: light-dark(#e3f5a9, #37421a);
-  --mark: light-dark(#7a9a12, #e3f5a9);
-}
-[data-note='translucent'] {
-  --note: light-dark(rgb(246 246 248 / 0.62), rgb(44 44 50 / 0.58));
-  --mark: light-dark(#8e8e93, #fffbf3);
-}
-
-[data-font='system'] {
-  --note-font: var(--font);
-}
-[data-font='mono'] {
-  --note-font: var(--mono);
-}
-[data-font='rounded'] {
-  --note-font: var(--rounded);
-}
-[data-font='serif'] {
-  --note-font: var(--serif);
 }
 
 *,
@@ -108,18 +58,13 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: var(--menubar);
-}
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+  scroll-padding-top: var(--nav);
 }
 body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font: 400 17px/1.47 var(--font);
+  font: 400 17px/1.4706 var(--font);
   letter-spacing: -0.022em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -130,19 +75,30 @@ h2,
 h3,
 p,
 ul,
-ol,
 dl,
 dd,
-figure {
+fieldset {
   margin: 0;
   padding: 0;
 }
-ul,
-ol {
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+ul {
   list-style: none;
 }
+fieldset {
+  border: 0;
+  min-width: 0;
+}
 img,
-svg {
+svg,
+canvas {
   display: block;
 }
 a {
@@ -151,7 +107,6 @@ a {
 }
 a:hover {
   text-decoration: underline;
-  text-underline-offset: 0.15em;
 }
 button {
   font: inherit;
@@ -170,7 +125,7 @@ main:focus {
   outline: none;
 }
 :focus-visible {
-  outline: 3px solid var(--link);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -188,7 +143,7 @@ main:focus {
   z-index: 200;
   top: 6px;
   left: 12px;
-  padding: 8px 14px;
+  padding: 10px 16px;
   border-radius: 980px;
   background: var(--ink);
   color: var(--canvas);
@@ -198,51 +153,58 @@ main:focus {
   transform: none;
 }
 
-/* Type */
-.t-hero,
-.t-section,
-.t-intro {
-  text-wrap: balance;
-}
 .t-hero {
-  font-size: 80px;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-size: 96px;
+  line-height: 1.0417;
+  letter-spacing: -0.015em;
   font-weight: 600;
 }
-.t-section {
-  font-size: 56px;
-  line-height: 1.0714;
-  letter-spacing: -0.02em;
+.t-elevated {
+  font-size: 64px;
+  line-height: 1.0625;
+  letter-spacing: -0.009em;
+  font-weight: 600;
+}
+.t-card {
+  font-size: 28px;
+  line-height: 1.1429;
+  letter-spacing: 0.007em;
   font-weight: 600;
 }
 .t-intro {
   font-size: 21px;
   line-height: 1.381;
-  letter-spacing: 0.005em;
-  color: var(--ink-secondary);
-  text-wrap: pretty;
-}
-.t-small {
-  font-size: 14px;
-  line-height: 1.43;
-  letter-spacing: -0.016em;
+  letter-spacing: 0.011em;
   color: var(--ink-secondary);
 }
 .t-label {
   font-size: 17px;
-  line-height: 1.24;
+  line-height: 1.2354;
   font-weight: 600;
+}
+.t-small {
+  font-size: 14px;
+  line-height: 1.4286;
+  letter-spacing: -0.016em;
+  color: var(--ink-secondary);
 }
 @media (max-width: 1068px) {
   :root {
     --section: 88px;
   }
   .t-hero {
-    font-size: 60px;
+    font-size: 80px;
+    line-height: 1.05;
   }
-  .t-section {
-    font-size: 48px;
+  .t-elevated {
+    font-size: 56px;
+    line-height: 1.0714;
+    letter-spacing: -0.005em;
+  }
+  .t-card {
+    font-size: 24px;
+    line-height: 1.1667;
+    letter-spacing: 0.009em;
   }
 }
 @media (max-width: 734px) {
@@ -250,73 +212,98 @@ main:focus {
     --section: 72px;
   }
   .t-hero {
-    font-size: 44px;
-    line-height: 1.08;
+    font-size: 48px;
+    line-height: 1.0835;
+    letter-spacing: -0.003em;
   }
-  .t-section {
-    font-size: 34px;
-    line-height: 1.12;
+  .t-elevated {
+    font-size: 40px;
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+  .t-card {
+    font-size: 21px;
+    line-height: 1.1905;
+    letter-spacing: 0.011em;
   }
   .t-intro {
     font-size: 19px;
-    line-height: 1.42;
+    line-height: 1.4211;
+    letter-spacing: 0.012em;
   }
 }
 
-/* Layout */
 .section {
   padding-block: var(--section);
-  scroll-margin-top: 0;
+  background: var(--canvas);
+}
+.alt {
+  background: var(--canvas-alt);
 }
 .container {
   width: min(var(--content), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
-.stack {
+.intro {
   display: grid;
+  justify-items: center;
   gap: 16px;
+  text-align: center;
 }
-.alt {
-  background: var(--canvas-alt);
+.intro p {
+  max-width: var(--reading);
+  text-wrap: balance;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   min-height: 44px;
   padding: 12px 22px;
+  border: 1px solid transparent;
   border-radius: 980px;
-  background: var(--accent);
+  background: var(--blue);
   color: #fff;
   font-size: 17px;
   line-height: 1.1765;
   white-space: nowrap;
   transition:
     background-color 100ms linear,
-    transform 160ms var(--ease-out);
+    color 100ms linear;
+}
+.btn:hover {
+  background: var(--blue-hover);
+  text-decoration: none;
 }
 .btn:active {
-  background: var(--accent-active);
-  transform: scale(0.97);
+  background: var(--blue-active);
 }
-.btn-quiet {
-  background: var(--fill);
-  color: var(--ink);
+.btn-super {
+  padding: 18px 31px;
 }
-.btn-quiet:active {
-  background: var(--hairline);
+.btn-small {
+  position: relative;
+  min-height: 0;
+  padding: 4px 11px;
+  font-size: 12px;
+  line-height: 1.3334;
+  letter-spacing: -0.01em;
 }
-@media (hover: hover) and (pointer: fine) {
-  .btn:hover {
-    background: var(--accent-hover);
-    text-decoration: none;
-  }
-  .btn-quiet:hover {
-    background: var(--hairline);
-  }
+.btn-small::before {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
+}
+.btn-outline {
+  background: transparent;
+  border-color: var(--link);
+  color: var(--link);
+}
+.btn-outline:hover {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+  color: #fff;
 }
 .more {
   display: inline-flex;
@@ -330,154 +317,17 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 22px;
+  justify-content: center;
+  gap: 4px 22px;
 }
 
-/* The icon artwork, used behind the hero and the download section */
-.cone {
+.wallpaper {
   background: conic-gradient(
-    from var(--seam) at var(--cone-x) var(--cone-y),
-    var(--cone-deep),
-    var(--cone-mid) 45%,
-    var(--cone-pale)
+    from 225deg at 46% 62%,
+    var(--icon-deep),
+    var(--icon-mid) 45%,
+    var(--icon-pale)
   );
-  color: var(--on-cone);
-}
-
-/* Note text: the live styling the app draws, at 15 points */
-.note-text {
-  --fs: 15px;
-  font: 400 var(--fs)/1.42 var(--note-font);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.ln {
-  padding: 0 0 calc(var(--fs) * 0.36) calc(var(--fs) * 1.2);
-}
-.md-mark {
-  opacity: 0.45;
-}
-.ln-h1 .md-text {
-  font-size: calc(var(--fs) * 22 / 15);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.ln-h2 .md-text {
-  font-size: calc(var(--fs) * 18 / 15);
-  font-weight: 600;
-}
-.ln-h3 .md-text {
-  font-size: calc(var(--fs) * 13 / 15);
-  font-weight: 600;
-  opacity: 0.68;
-}
-.ln-h2:not(:first-child),
-.ln-h3:not(:first-child),
-.ln-h1:not(:first-child) {
-  padding-top: calc(var(--fs) * 0.5);
-}
-.ln-h1 .md-marker,
-.ln-h2 .md-marker,
-.ln-h3 .md-marker {
-  display: inline-block;
-  width: calc(var(--fs) * 1.2);
-  margin-left: calc(var(--fs) * -1.2);
-  opacity: 0.45;
-  white-space: pre;
-  transition: opacity 250ms ease-in-out;
-}
-.ln-h2 .md-marker {
-  font-size: 0.7em;
-}
-.ln-h3 .md-marker {
-  font-size: 0.5em;
-}
-.ln-bullet,
-.ln-number {
-  text-indent: -1.15em;
-  padding-left: calc(var(--fs) * 2.35);
-}
-.ln-bullet {
-  text-indent: -0.72em;
-  padding-left: calc(var(--fs) * 1.92);
-}
-.ln-bullet .md-marker,
-.ln-number .md-marker {
-  opacity: 0.65;
-}
-.ln-task {
-  position: relative;
-  padding-left: calc(var(--fs) * 2.85);
-}
-.ln-task .md-marker {
-  font-size: 0;
-  cursor: default;
-}
-.ln-task .md-marker::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--fs) * 1.2);
-  top: calc(var(--fs) * 0.18);
-  width: calc(var(--fs) * 16 / 15);
-  height: calc(var(--fs) * 16 / 15);
-  border-radius: 28%;
-  background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
-  box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.4));
-}
-.ln-task.is-checked .md-marker::before {
-  background: var(--system-blue)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.8 8.5 7 10.7l4.2-5.4'/%3E%3C/svg%3E")
-    center / 100%;
-  box-shadow: none;
-}
-.is-checked .md-text {
-  opacity: 0.65;
-  text-decoration: line-through;
-}
-
-/* Floating capsules from the app */
-.capsule {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding-inline: 3px;
-  border-radius: 980px;
-  background: var(--bar);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow:
-    0 3px 8px rgb(0 0 0 / 0.1),
-    inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
-}
-.capsule button {
-  display: grid;
-  place-items: center;
-  min-width: 30px;
-  height: 28px;
-  border-radius: 980px;
-  transition: background-color 120ms ease;
-}
-.capsule button:active,
-.capsule button[aria-expanded='true'] {
-  background: rgb(from var(--ink) r g b / 0.12);
-}
-@media (hover: hover) and (pointer: fine) {
-  .capsule button:hover {
-    background: rgb(from var(--ink) r g b / 0.08);
-  }
-}
-
-@media (pointer: coarse) {
-  .capsule {
-    height: 44px;
-  }
-  .capsule button,
-  .capsule a {
-    min-width: 38px;
-    height: 38px;
-  }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -493,5 +343,15 @@ main:focus {
   :root {
     --ink-secondary: var(--ink);
     --hairline: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
