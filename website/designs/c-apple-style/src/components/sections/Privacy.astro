@@ -1,0 +1,78 @@
+---
+import { sampleSecret } from '../../lib/seal';
+---
+
+<section id="privacy" class="section">
+  <div class="container intro">
+    <h2 class="t-elevated">Only your Mac can read&nbsp;it.</h2>
+    <p class="t-intro">
+      BarNotes encrypts every note before saving it, with a key held in your Keychain. Notes stay on
+      your Mac. No account, no ads, no trackers.
+    </p>
+  </div>
+  <canvas
+    id="cipher"
+    role="img"
+    aria-label="A field of encrypted characters. Under the pointer, the characters turn back into the note."
+  ></canvas>
+  <div class="container intro">
+    <label for="secret">Write a secret. Then find it in the field.</label>
+    <input
+      id="secret"
+      name="secret"
+      type="text"
+      maxlength="90"
+      autocomplete="off"
+      spellcheck="false"
+      value={sampleSecret}
+    />
+    <p class="t-small">
+      This demo encrypts in your browser with the same cipher, AES&#8209;GCM, and a throwaway key.
+      Nothing you type is sent.
+    </p>
+  </div>
+</section>
+
+<style>
+  .section {
+    color-scheme: dark;
+    background: #000;
+    color: var(--ink);
+  }
+  canvas {
+    width: 100%;
+    height: 400px;
+    margin-block: 48px 40px;
+    touch-action: pan-y;
+  }
+  label {
+    font-weight: 600;
+    line-height: 1.2354;
+  }
+  input {
+    width: min(560px, 100%);
+    height: 56px;
+    padding-inline: 16px;
+    border: 1px solid var(--ink-tertiary);
+    border-radius: 12px;
+    background: #1d1d1f;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgb(0 125 250 / 0.6);
+  }
+  @media (max-width: 734px) {
+    canvas {
+      height: 320px;
+      margin-block: 32px;
+    }
+  }
+</style>
+
+<script>
+  import '../../scripts/cipher';
+</script>
