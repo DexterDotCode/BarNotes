@@ -1,16 +1,19 @@
 {
   "name": "barnotes-website",
-  "type": "module",
   "version": "1.0.0",
   "private": true,
-  "engines": {
-    "node": ">=22.12.0"
-  },
+  "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "typecheck": "tsrs --noEmit",
+    "lint": "oxlint . && eslint .",
+    "lint:fix": "oxlint --fix . && eslint --fix .",
+    "lint:baseline": "OUTTRUE_BASELINE=off oxlint -f json . | outtrue-baseline lint/outtrue-baseline.json && rm -f eslint-suppressions.json && eslint . --suppress-all",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",
@@ -19,6 +22,16 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@typescript-eslint/parser": "^8.79.0",
+    "astro-eslint-parser": "^3.2.0",
+    "eslint": "^10.17.0",
+    "outtrue": "^1.1.1",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "tsrs": "^7.1.1",
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

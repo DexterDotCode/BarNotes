@@ -1,0 +1,62 @@
+{
+  "src/components/Footer.astro": {
+    "outtrue/text-wrap": {
+      "count": 1
+    }
+  },
+  "src/components/NotePanel.astro": {
+    "outtrue/label-in-name": {
+      "count": 1
+    }
+  },
+  "src/components/sections/Anywhere.astro": {
+    "outtrue/text-wrap": {
+      "count": 2
+    }
+  },
+  "src/components/sections/Colours.astro": {
+    "outtrue/text-wrap": {
+      "count": 2
+    }
+  },
+  "src/components/sections/Download.astro": {
+    "outtrue/text-wrap": {
+      "count": 3
+    }
+  },
+  "src/components/sections/Hero.astro": {
+    "outtrue/text-wrap": {
+      "count": 3
+    }
+  },
+  "src/components/sections/Markdown.astro": {
+    "outtrue/text-wrap": {
+      "count": 1
+    }
+  },
+  "src/components/sections/PinIt.astro": {
+    "outtrue/text-wrap": {
+      "count": 2
+    }
+  },
+  "src/components/sections/Privacy.astro": {
+    "outtrue/text-wrap": {
+      "count": 3
+    }
+  },
+  "src/components/sections/Search.astro": {
+    "outtrue/text-wrap": {
+      "count": 2
+    }
+  },
+  "src/components/sections/Shortcuts.astro": {
+    "outtrue/text-wrap": {
+      "count": 1
+    }
+  },
+  "src/components/sections/Support.astro": {
+    "outtrue/text-wrap": {
+      "count": 2
+    }
+  }
+}
