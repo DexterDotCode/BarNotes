@@ -1,0 +1,238 @@
+/* Generated from tokens.json of "TanishMittal.dev Design System 3". Change the design system, not this file. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Variable.woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Variable.woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+:root,[data-theme="light"] {
+  --gray-100: #ffffff;
+  --gray-200: #f5f5f7;
+  --gray-300: #e8e8ed;
+  --gray-400: #d2d2d7;
+  --gray-500: #a1a1a6;
+  --gray-600: #86868b;
+  --gray-700: #6e6e73;
+  --gray-800: #424245;
+  --gray-900: #2c2c2e;
+  --gray-1000: #1d1d1f;
+  --gray-1100: #000000;
+  --blue-300: #2997ff;
+  --blue-500: #0071e3;
+  --blue-500-hover: #0076df;
+  --blue-600: #0066cc;
+  --blue-700: #0062c4;
+  --red-300: #ff6961;
+  --red-600: #e30000;
+  --green-400: #30d158;
+  --green-700: #008009;
+  --bg-canvas: var(--gray-100);
+  --bg-band: var(--gray-200);
+  --bg-raised: var(--gray-100);
+  --bg-fill: var(--gray-300);
+  --bg-hover: rgba(0, 0, 0, 0.05);
+  --bg-glass: rgba(250, 250, 252, 0.94);
+  --bg-selected: var(--gray-100);
+  --text-primary: var(--gray-1000);
+  --text-secondary: var(--gray-700);
+  --border-subtle: var(--gray-400);
+  --border-control: var(--gray-600);
+  --accent-solid: var(--blue-500);
+  --accent-solid-hover: var(--blue-500-hover);
+  --accent-solid-active: var(--blue-700);
+  --accent-on-solid: #ffffff;
+  --accent-text: var(--blue-600);
+  --focus-ring: var(--blue-600);
+  --danger-text: var(--red-600);
+  --danger-border: var(--red-600);
+  --success-text: var(--green-700);
+  --bg-scrim: rgba(0, 0, 0, 0.5);
+  --tint-sky: #dcecff;
+  --tint-lilac: #ebe5ff;
+  --tint-peach: #ffe6d9;
+  --tint-mint: #dcf5e8;
+  --tint-butter: #fff3c9;
+  --tint-rose: #ffe2eb;
+  --image-outline: rgba(0, 0, 0, 0.1);
+  --logo-bar: var(--blue-500);
+  --logo-symbol: var(--gray-1000);
+  --logo-word: var(--gray-1000);
+  --logo-dev: var(--gray-700);
+  --logo-ground: var(--blue-500);
+  --logo-on-blue: #ffffff;
+  --shadow-ring: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06), 0 2px 4px 0 rgba(0, 0, 0, 0.04);
+  --shadow-ring-hover: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08), 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  --shadow-float: 2px 4px 12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+[data-theme="dark"] {
+  --gray-100: #ffffff;
+  --gray-200: #f5f5f7;
+  --gray-300: #e8e8ed;
+  --gray-400: #d2d2d7;
+  --gray-500: #a1a1a6;
+  --gray-600: #86868b;
+  --gray-700: #6e6e73;
+  --gray-800: #424245;
+  --gray-900: #2c2c2e;
+  --gray-1000: #1d1d1f;
+  --gray-1100: #000000;
+  --blue-300: #2997ff;
+  --blue-500: #0071e3;
+  --blue-500-hover: #0076df;
+  --blue-600: #0066cc;
+  --blue-700: #0062c4;
+  --red-300: #ff6961;
+  --red-600: #e30000;
+  --green-400: #30d158;
+  --green-700: #008009;
+  --bg-canvas: var(--gray-1100);
+  --bg-band: var(--gray-1000);
+  --bg-raised: var(--gray-900);
+  --bg-fill: var(--gray-800);
+  --bg-hover: rgba(255, 255, 255, 0.1);
+  --bg-glass: rgba(29, 29, 31, 0.94);
+  --bg-selected: var(--gray-700);
+  --text-primary: var(--gray-200);
+  --text-secondary: var(--gray-500);
+  --border-subtle: var(--gray-800);
+  --border-control: var(--gray-600);
+  --accent-solid: var(--blue-500);
+  --accent-solid-hover: var(--blue-500-hover);
+  --accent-solid-active: var(--blue-700);
+  --accent-on-solid: #ffffff;
+  --accent-text: var(--blue-300);
+  --focus-ring: var(--blue-300);
+  --danger-text: var(--red-300);
+  --danger-border: var(--red-300);
+  --success-text: var(--green-400);
+  --bg-scrim: rgba(0, 0, 0, 0.5);
+  --tint-sky: #1c2a3d;
+  --tint-lilac: #2b2640;
+  --tint-peach: #3a2a22;
+  --tint-mint: #1a2e25;
+  --tint-butter: #312c1b;
+  --tint-rose: #3b2229;
+  --image-outline: rgba(255, 255, 255, 0.1);
+  --logo-bar: var(--blue-500);
+  --logo-symbol: var(--gray-200);
+  --logo-word: var(--gray-200);
+  --logo-dev: var(--gray-500);
+  --logo-ground: var(--blue-500);
+  --logo-on-blue: #ffffff;
+  --shadow-ring: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-ring-hover: 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.12), 2px 4px 12px rgba(0, 0, 0, 0.5);
+}
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-gutter: 1.375rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-20: 5rem;
+  --space-30: 7.5rem;
+  --space-36: 9rem;
+  --radius-chip: 0.5rem;
+  --radius-field: 0.75rem;
+  --radius-card: 1.125rem;
+  --radius-inner: 1.5rem;
+  --radius-feature: 1.75rem;
+  --radius-pill: 61.25rem;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+.hero {
+  font-family: var(--font-sans);
+  font-size: 5rem;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+.section {
+  font-family: var(--font-sans);
+  font-size: 3.5rem;
+  line-height: 1.07;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.headline {
+  font-family: var(--font-sans);
+  font-size: 2.5rem;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 1.3125rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0em;
+}
+.lead {
+  font-family: var(--font-sans);
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.prose {
+  font-family: var(--font-sans);
+  font-size: 1.1875rem;
+  line-height: 1.58;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0em;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0em;
+}

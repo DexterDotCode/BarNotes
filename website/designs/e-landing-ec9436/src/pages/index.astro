@@ -1,0 +1,236 @@
+---
+import { Image } from 'astro:assets';
+import { ChevronDown, Copy, Ellipsis, Heart, Menu, Pencil, Pin, Plus, Search } from '@lucide/astro';
+import appIcon from '../assets/app-icon.png';
+import MakerLogo from '../components/MakerLogo.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+import Tools from '../components/Tools.astro';
+import Page from '../layouts/Page.astro';
+import { budget, defaultPaper, demos, fonts, links, notes, papers, questions, release, secretNote, sections, shortcuts, tips } from '../data/site';
+import { renderNote, summary, wordCount } from '../lib/markdown';
+import { seal } from '../lib/seal';
+
+const art = import.meta.glob<string>('../assets/tip*.svg', { eager: true, query: '?raw', import: 'default' });
+const opening = notes.at(-1)!;
+const firstDemo = demos[0].start + (demos[0].type ?? '');
+const sealed = await seal(secretNote);
+const euro = (amount: number) => `€${amount}`;
+const total = (key: 'plan' | 'spent') => euro(budget.reduce((sum, row) => sum + row[key], 0));
+const icon = { size: 14, 'stroke-width': 2, 'aria-hidden': 'true' } as const;
+---
+<Page title="BarNotes: tiny notes in your Mac menu bar" description="A free notes app that lives under an icon in your Mac menu bar. Markdown, quick search, and notes encrypted on your Mac.">
+  <header class="tm-nav">
+    <div class="tm-nav-row">
+      <a class="brand body-strong" href="#top"><Image src={appIcon} alt="" width={28} height={28} loading="eager" />BarNotes</a>
+      <nav aria-label="Main"><ul class="small">{sections.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+      <a class="tm-button" data-variant="secondary" data-size="small" href={links.appStore}>Get BarNotes</a>
+      <button class="status-item" id="status-item" type="button" aria-label="Live note" title="Live note (⌥⌘B)" aria-expanded="true" aria-controls="panel"><Pencil size={18} stroke-width={2} aria-hidden="true" /></button>
+      <button class="tm-button tm-menu-button" data-variant="quiet" data-icon-only type="button" popovertarget="menu" aria-label="Menu"><Menu class="tm-icon" aria-hidden="true" /></button>
+    </div>
+    <div class="dock" id="dock">
+      <section class="panel" id="panel" aria-label="Live note">
+        <div class="panel-bar">
+          <Tools live />
+          <span class="capsule"><button type="button" id="pin" aria-pressed="false" aria-label="Pin" title="Pin"><Pin {...icon} /></button></span>
+        </div>
+        <div class="note" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" spellcheck="false" set:html={renderNote(opening)} />
+        <div class="panel-bar">
+          <span class="capsule">
+            <button type="button" id="copy" aria-label="Copy note as Markdown" title="Copy as Markdown"><Copy {...icon} /></button>
+            <a href="#tips" aria-label="Tip jar" title="Tip jar"><Heart {...icon} /></a>
+            <a href="#papers" aria-label="Note color and font" title="Note color and font"><Ellipsis {...icon} /></a>
+          </span>
+          <span class="count"><span id="words" role="status">{wordCount(opening)}</span><i aria-hidden="true"></i><span id="position">{notes.length} / {notes.length}</span></span>
+        </div>
+      </section>
+    </div>
+    <div class="tm-menu" id="menu" popover>
+      <nav aria-label="Menu"><ul>{sections.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}</ul></nav>
+      <div class="tm-menu-end"><ThemeSwitch name="theme-menu" /><a class="tm-button" data-variant="secondary" data-size="small" href={links.appStore}>Get BarNotes</a></div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="tm-band opening" id="top">
+      <div class="tm-column" data-width="wide">
+        <div class="slot" id="slot"></div>
+        <div class="tm-headline">
+          <h1 class="hero">Tiny notes. <span class="line">Right in your menu bar.</span></h1>
+          <p class="lead">BarNotes hangs under one small icon at the top of your Mac. Open it, write it down, get back to work.</p>
+          <div class="tm-actions"><a class="tm-button" href={links.appStore}>Get BarNotes</a></div>
+          <p class="small quiet">Free on the Mac App Store. Needs macOS 14 or later.{!release.isShipped && <Fragment><br />This page shows {release.shown}, which isn’t out yet. The App Store has {release.inAppStore}.</Fragment>}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band" data-ground="band" id="write">
+      <div class="tm-column" data-width="wide">
+        <div class="tm-headline"><h2 class="section">Type plainly. <span>It tidies itself.</span></h2></div>
+        <div class="look">
+          <div class="looks">
+            {demos.map((demo, index) => (
+              <div class="look-item" data-open={index === 0 ? '' : undefined}>
+                <h3><button class="body-strong" type="button" aria-expanded={index === 0 ? 'true' : 'false'} aria-controls={`look-${index}`} data-demo={index}><Plus class="tm-icon" aria-hidden="true" />{demo.name}</button></h3>
+                <div class="look-text" id={`look-${index}`}><p>{demo.text}</p></div>
+              </div>
+            ))}
+          </div>
+          <div class="stage">
+            <div class="panel" id="demo" role="img" aria-label="A BarNotes note. The Markdown you type turns into headings, lists and tasks.">
+              <div class="panel-bar"><Tools /><span class="capsule"><span class="tool"><Pin {...icon} /></span></span></div>
+              <div class="note" set:html={renderNote(firstDemo)} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band" id="find">
+      <div class="tm-column find" data-width="wide">
+        <search class="panel" aria-label="Search the sample notes">
+          <div class="finder">
+            <label class="capsule finder-field"><Search {...icon} /><input id="query" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off" spellcheck="false" /></label>
+            <fieldset class="filter" aria-label="Which notes">
+              <label><input type="radio" name="filter" value="notes" checked />Notes</label>
+              <label><input type="radio" name="filter" value="deleted" />Recently Deleted</label>
+            </fieldset>
+          </div>
+          <ul class="results" id="results">
+            {notes.map((note, index) => ({ ...summary(note), index })).reverse().map(({ title, snippet, index }) => (
+              <li><button type="button" data-note={index}><b>{title}</b><span>{snippet}</span></button></li>
+            ))}
+          </ul>
+          <p class="small finder-count" id="found" role="status">{notes.length} notes</p>
+        </search>
+        <div class="tm-headline">
+          <h2 class="section">Keep plenty. <span>See one.</span></h2>
+          <p class="lead">One note shows at a time. ⌘[ goes to an older one, ⌘] to a newer one, and ⌘F finds the rest.</p>
+          <p class="quiet">Try “lisbon” or “Friday”, then pick a result to open it in the live note. Deleted notes wait 30 days in case you want them back.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band" data-ground="band" id="pin-it">
+      <div class="tm-column" data-width="wide">
+        <div class="tm-headline"><h2 class="section">Pin it. <span>Keep working.</span></h2>
+          <p class="lead">Click away and a note closes. Pin it and it stays in front of everything else.</p>
+          <div class="tm-actions"><button class="tm-button" data-variant="secondary" type="button" id="pin-here">Pin the live note</button><span class="small quiet" id="pin-state" role="status"></span></div>
+        </div>
+        <figure class="desk">
+          <div class="sheet">
+            <table>
+              <caption class="title">Trip budget</caption>
+              <thead><tr><th scope="col">Item</th><th scope="col">Plan</th><th scope="col">Spent</th></tr></thead>
+              <tbody>{budget.map(({ item, plan, spent }) => <tr><th scope="row">{item}</th><td>{euro(plan)}</td><td>{euro(spent)}</td></tr>)}</tbody>
+              <tfoot><tr><th scope="row">Total</th><td>{total('plan')}</td><td>{total('spent')}</td></tr></tfoot>
+            </table>
+          </div>
+          <figcaption class="small">A sample sheet to work on.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="tm-band" id="papers">
+      <div class="tm-column" data-width="wide">
+        <div class="tm-headline"><h2 class="section">Nine papers. <span>Four fonts.</span></h2>
+          <p class="lead">Pick one and every note on this page changes with you.</p></div>
+        <fieldset class="fan" aria-label="Paper">
+          {papers.map((paper, index) => (
+            <label data-paper={paper} style={`--i:${index - (papers.length - 1) / 2}`}>
+              <input type="radio" name="paper" value={paper} checked={paper === defaultPaper} />
+              <span class="sheetlet"><span class="aa-big" aria-hidden="true">Aa</span><span class="sr">{paper}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="papers-end">
+          <p class="headline" id="paper-name" aria-hidden="true">{defaultPaper}</p>
+          <fieldset class="tm-segments" aria-label="Note font">
+            {fonts.map(({ id, label }, index) => <label class="small" data-font={id}><input type="radio" name="font" value={id} checked={index === 0} /><span data-text={label}>{label}</span></label>)}
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band" data-theme="dark" data-size="tall" id="privacy">
+      <div class="tm-column" data-width="wide">
+        <div class="tm-headline"><h2 class="section">Sealed on your Mac. <span>Even I can’t read it.</span></h2>
+          <p class="lead">The text of every note is encrypted before it is stored, with a key kept in your Mac’s Keychain. No account, no ads, no trackers.</p></div>
+        <div class="vault">
+          <div class="vault-in">
+            <label class="body-strong" for="secret">What you write</label>
+            <textarea id="secret" class="note-paper" data-theme="light" rows="5" maxlength="160" spellcheck="false" autocomplete="off">{secretNote}</textarea>
+            <p class="small quiet">Change a letter. Your browser encrypts it here, with AES-GCM like the app, and sends it nowhere.</p>
+          </div>
+          <div class="vault-out">
+            <p class="body-strong" id="sealed-label">What gets stored</p>
+            <p class="cipher" id="sealed" aria-hidden="true">{sealed}</p>
+            <p class="sr">Encrypted bytes that change completely with every letter.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band" id="keys">
+      <div class="tm-column" data-width="wide">
+        <div class="keys-top">
+        <div class="tm-headline"><h2 class="section">Three keys. <span>From any app.</span></h2>
+          <p class="lead">Option, Command and B open your note, and close it again. You can choose other keys in Settings.</p></div>
+        <button class="caps" id="caps" type="button" aria-label="Open or close the live note, ⌥⌘B">
+          <kbd data-key="Alt"><span>⌥</span><small>option</small></kbd><kbd data-key="Meta"><span>⌘</span><small>command</small></kbd><kbd data-key="KeyB"><span>B</span></kbd>
+        </button>
+        </div>
+        <div class="tm-grid keylists">
+          {shortcuts.map(({ title, items }) => (
+            <div><h3 class="eyebrow">{title}</h3>
+              <dl>{items.map(([keys, label]) => <div><dt>{label}</dt><dd><kbd>{keys}</kbd></dd></div>)}</dl></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band" data-ground="band" id="tips">
+      <div class="tm-column" data-width="wide">
+        <div class="tm-headline"><h2 class="section">Free to keep. <span>Tips buy cake.</span></h2>
+          <p class="lead">I make BarNotes on my own. If it earns a place in your day, there is a tip jar inside the App Store version, from a tiny treat to a whole platter.</p>
+          <div class="tm-actions"><a class="tm-button" data-variant="secondary" href={links.coffee}>Buy me a coffee</a></div></div>
+        <ul class="treats">{tips.map((tip) => <li><span set:html={art[`../assets/${tip.art}.svg`]} aria-hidden="true" /><span class="small">{tip.name}</span></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="tm-band" id="questions">
+      <div class="tm-column ask" data-width="wide">
+        <div class="tm-headline"><h2 class="section">Good questions.</h2></div>
+        <div class="tm-accordion">
+          {questions.map(({ q, a }) => <details><summary class="eyebrow">{q}<ChevronDown class="tm-icon" aria-hidden="true" /></summary><div><p>{a}</p></div></details>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-band closing" data-ground="band" data-size="tall">
+      <div class="tm-column" data-width="wide">
+        <Image src={appIcon} alt="BarNotes app icon" width={320} height={320} />
+        <div class="tm-headline">
+          <h2 class="hero">Catch the next one.</h2>
+          <p class="lead">You’ll think of something in a minute. Give it somewhere to go.</p>
+          <div class="tm-actions"><a class="tm-button" href={links.appStore}>Get BarNotes</a><a class="tm-button" data-variant="secondary" href={links.github}>See the code</a></div>
+          <p class="small quiet">Free. macOS 14 or later.{!release.isShipped && ` The App Store has ${release.inAppStore} today, and ${release.shown} is on its way.`}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tm-footer small">
+    <div class="tm-column" data-width="wide">
+      <dl>
+        <div><dt>BarNotes</dt><dd><ul>{sections.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}</ul></dd></div>
+        <div><dt>Project</dt><dd><ul><li><a href={links.github}>Source code</a></li><li><a href={links.releases}>Releases</a></li><li><a href={links.issues}>Report a problem</a></li></ul></dd></div>
+        <div class="theme"><dt>Theme</dt><dd><ThemeSwitch name="theme-footer" /></dd></div>
+      </dl>
+      <div class="tm-footer-row"><a href={links.maker}><MakerLogo /></a><p>Made by Tanish Mittal. Mac and App Store are trademarks of Apple Inc.</p></div>
+    </div>
+  </footer>
+</Page>
+
+<script>
+  import '../scripts/page';
+</script>
