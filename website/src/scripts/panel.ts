@@ -90,8 +90,10 @@ export function setPinned(pinned: boolean) {
   update();
   const travel = top - panel.getBoundingClientRect().top;
   if (Math.abs(travel) > 1 && !reducedMotion.matches) {
-    panel.animate([{ transform: `translateY(${travel}px)` }, { transform: 'none' }],
-      { duration: 350, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+    panel.animate([{ transform: `translateY(${travel}px)` }, { transform: 'none' }], {
+      duration: 350,
+      easing: 'cubic-bezier(.23, 1, .32, 1)',
+    });
   }
   status.textContent = pinned ? 'Pinned. The note stays while you scroll.' : 'Unpinned.';
   wake();
@@ -113,10 +115,22 @@ pinButton.addEventListener('click', () => setPinned(!isPinned));
 document.addEventListener('pointerdown', (event) => {
   const target = event.target as Element;
   if (!styleMenu.hidden && !target.closest('#style-menu, #style-button')) closeMenu();
-  if (isFloating && isOpen && !isPinned && !target.closest('#panel, #status-item, [data-opens-panel]')) {
+  if (
+    isFloating &&
+    isOpen &&
+    !isPinned &&
+    !target.closest('#panel, #status-item, [data-opens-panel]')
+  ) {
     close();
     // Out of sight, the note goes back to its place in the hero.
-    if (!isInHero()) setTimeout(() => { if (!isOpen) { isOpen = true; isFloating = false; update({ instant: true }); } }, 200);
+    if (!isInHero())
+      setTimeout(() => {
+        if (!isOpen) {
+          isOpen = true;
+          isFloating = false;
+          update({ instant: true });
+        }
+      }, 200);
   }
 });
 
@@ -147,7 +161,10 @@ function wake() {
 }
 
 for (const type of ['pointermove', 'pointerdown', 'keydown', 'focusin', 'pointerleave']) {
-  panel.addEventListener(type, () => { hasBeenUsed = true; wake(); });
+  panel.addEventListener(type, () => {
+    hasBeenUsed = true;
+    wake();
+  });
 }
 
 // Format bar
@@ -168,7 +185,9 @@ styleButton.addEventListener('click', () => {
 
 styleMenu.addEventListener('keydown', (event) => {
   const index = menuItems.indexOf(document.activeElement as HTMLButtonElement);
-  const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: menuItems.length - 1 }[event.key];
+  const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: menuItems.length - 1 }[
+    event.key
+  ];
   if (next !== undefined) {
     event.preventDefault();
     menuItems.at(next % menuItems.length)!.focus();
@@ -193,5 +212,7 @@ find('#copy').addEventListener('click', async () => {
     words.textContent = 'Could not copy';
     status.textContent = 'Could not copy. Select the text and copy it instead.';
   }
-  setTimeout(() => { words.textContent = wordCount(editor.text); }, 1600);
+  setTimeout(() => {
+    words.textContent = wordCount(editor.text);
+  }, 1600);
 });

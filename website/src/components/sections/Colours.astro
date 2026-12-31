@@ -1,16 +1,25 @@
 ---
 import { defaultColour, noteColours, noteFonts } from '../../data/site';
 ---
+
 <section id="colours" class="section paper">
   <div class="container">
     <h2 class="t-section">Pick your paper.</h2>
-    <p class="t-intro">Eight colours and a see-through one, each with a dark version for the evening. Your choice changes every note on this page.</p>
+    <p class="t-intro">
+      Eight colours and a see-through one, each with a dark version for the evening. Your choice
+      changes every note on this page.
+    </p>
 
     <fieldset class="colours" data-opens-panel>
       <legend class="visually-hidden">Note colour</legend>
       {noteColours.map((colour) => (
         <label data-note={colour.id}>
-          <input type="radio" name="colour" value={colour.id} checked={colour.id === defaultColour} />
+          <input
+            type="radio"
+            name="colour"
+            value={colour.id}
+            checked={colour.id === defaultColour}
+          />
           <span class="swatch"></span>
           <span class="name">{colour.label}</span>
         </label>
@@ -27,54 +36,158 @@ import { defaultColour, noteColours, noteFonts } from '../../data/site';
         </label>
       ))}
     </fieldset>
-    <p class="match">Outside Safari, the notes on this page may use a close match for these fonts.</p>
+    <p class="match">
+      Outside Safari, the notes on this page may use a close match for these fonts.
+    </p>
   </div>
 </section>
 
 <style>
-  .paper { background: var(--note); transition: background-color 400ms ease; }
-  :global(:root[data-note="translucent"]) .paper { background: linear-gradient(160deg, var(--cone-mid), var(--cone-pale)); }
-  .paper .t-intro { max-width: 600px; margin-top: 16px; color: rgb(from var(--ink) r g b / .78); }
-  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-  label { position: relative; display: grid; justify-items: center; gap: 10px; cursor: pointer; }
-  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .name { font-size: 14px; letter-spacing: -.01em; }
-  input:checked ~ .name { font-weight: 600; }
+  .paper {
+    background: var(--note);
+    transition: background-color 400ms ease;
+  }
+  :global(:root[data-note='translucent']) .paper {
+    background: linear-gradient(160deg, var(--cone-mid), var(--cone-pale));
+  }
+  .paper .t-intro {
+    max-width: 600px;
+    margin-top: 16px;
+    color: rgb(from var(--ink) r g b / 0.78);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .name {
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  input:checked ~ .name {
+    font-weight: 600;
+  }
 
-  .colours { display: grid; grid-template-columns: repeat(9, 1fr); gap: 12px; margin-top: 56px; }
+  .colours {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 12px;
+    margin-top: 56px;
+  }
   .swatch {
-    width: 72px; height: 72px; border-radius: 50%; background: var(--note);
-    box-shadow: 0 0 0 1px rgb(from var(--ink) r g b / .22), 0 4px 12px rgb(0 0 0 / .08);
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--note);
+    box-shadow:
+      0 0 0 1px rgb(from var(--ink) r g b / 0.22),
+      0 4px 12px rgb(0 0 0 / 0.08);
     transition: transform 160ms var(--ease-out);
   }
-  [data-note="translucent"] .swatch { background: linear-gradient(135deg, var(--cone-pale) 50%, var(--cone-deep) 50%); }
-  input:checked + .swatch { outline: 3px solid var(--ink); outline-offset: 4px; }
-  input:active + .swatch { transform: scale(.94); }
-  input:focus-visible + .swatch { outline: 5px double var(--link); outline-offset: 4px; }
-
-  .fonts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 64px; }
-  .fonts label { padding: 24px 12px 20px; border-radius: 28px; transition: background-color 160ms ease; }
-  .fonts label:has(:checked) { background: rgb(from var(--ink) r g b / .09); }
-  .fonts label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 3px; }
-  .match { margin-top: 24px; font-size: 14px; line-height: 1.43; letter-spacing: -.01em; color: rgb(from var(--ink) r g b / .78); }
-  .specimen { width: 168px; aspect-ratio: 3 / 2; background: var(--ink); mask: var(--glyphs) center / contain no-repeat; }
-  @media (hover: hover) and (pointer: fine) {
-    label:hover .swatch { transform: scale(1.05); }
-    .fonts label:not(:has(:checked)):hover { background: rgb(from var(--ink) r g b / .05); }
+  [data-note='translucent'] .swatch {
+    background: linear-gradient(135deg, var(--cone-pale) 50%, var(--cone-deep) 50%);
   }
-  @media (max-width: 1068px) { .swatch { width: 56px; height: 56px; } .specimen { width: 120px; } }
+  input:checked + .swatch {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+  input:active + .swatch {
+    transform: scale(0.94);
+  }
+  input:focus-visible + .swatch {
+    outline: 5px double var(--link);
+    outline-offset: 4px;
+  }
+
+  .fonts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 64px;
+  }
+  .fonts label {
+    padding: 24px 12px 20px;
+    border-radius: 28px;
+    transition: background-color 160ms ease;
+  }
+  .fonts label:has(:checked) {
+    background: rgb(from var(--ink) r g b / 0.09);
+  }
+  .fonts label:has(:focus-visible) {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+  }
+  .match {
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.43;
+    letter-spacing: -0.01em;
+    color: rgb(from var(--ink) r g b / 0.78);
+  }
+  .specimen {
+    width: 168px;
+    aspect-ratio: 3 / 2;
+    background: var(--ink);
+    mask: var(--glyphs) center / contain no-repeat;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    label:hover .swatch {
+      transform: scale(1.05);
+    }
+    .fonts label:not(:has(:checked)):hover {
+      background: rgb(from var(--ink) r g b / 0.05);
+    }
+  }
+  @media (max-width: 1068px) {
+    .swatch {
+      width: 56px;
+      height: 56px;
+    }
+    .specimen {
+      width: 120px;
+    }
+  }
   @media (max-width: 734px) {
-    .colours { grid-template-columns: repeat(3, 1fr); gap: 24px 12px; margin-top: 40px; }
-    .fonts { grid-template-columns: repeat(2, 1fr); margin-top: 44px; }
+    .colours {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 12px;
+      margin-top: 40px;
+    }
+    .fonts {
+      grid-template-columns: repeat(2, 1fr);
+      margin-top: 44px;
+    }
   }
 </style>
 
 <script>
   const root = document.documentElement;
-  for (const [name, key] of [['colour', 'note'], ['font', 'font']]) {
+  for (const [name, key] of [
+    ['colour', 'note'],
+    ['font', 'font'],
+  ]) {
     const inputs = document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`);
     for (const input of inputs) {
-      input.addEventListener('change', () => { root.dataset[key] = input.value; });
+      input.addEventListener('change', () => {
+        root.dataset[key] = input.value;
+      });
       // A reload can restore the choice without a change event.
       if (input.checked) root.dataset[key] = input.value;
     }

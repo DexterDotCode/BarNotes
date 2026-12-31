@@ -3,9 +3,13 @@ import '@fontsource-variable/nunito';
 import '../styles/global.css';
 import { defaultColour } from '../data/site';
 
-interface Props { title: string; description: string }
+interface Props {
+  title: string;
+  description: string;
+}
 const { title, description } = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en" data-note={defaultColour} data-font="system">
   <head>
@@ -22,7 +26,9 @@ const { title, description } = Astro.props;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to Content</a>
+    <a class="skip" href="#main">
+      Skip to Content
+    </a>
     <slot />
   </body>
 </html>

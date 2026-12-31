@@ -14,7 +14,11 @@ export function parseLine(source: string): Line {
   const indent = /^ */.exec(source)![0];
   const rest = source.slice(indent.length);
   const make = (block: Block, marker: string, checked = false): Line => ({
-    block, indent, marker, checked, content: rest.slice(marker.length),
+    block,
+    indent,
+    marker,
+    checked,
+    content: rest.slice(marker.length),
   });
 
   const heading = /^(#{1,3}) /.exec(rest);
@@ -33,7 +37,10 @@ const escape = (text: string) =>
 function inline(text: string): string {
   const mark = (marker: string) => `<span class="md-mark">${marker}</span>`;
   return escape(text)
-    .replace(/\*\*(?=\S)(.+?)\*\*/g, (_, inner) => `${mark('&#42;&#42;')}<b>${inner}</b>${mark('&#42;&#42;')}`)
+    .replace(
+      /\*\*(?=\S)(.+?)\*\*/g,
+      (_, inner) => `${mark('&#42;&#42;')}<b>${inner}</b>${mark('&#42;&#42;')}`,
+    )
     .replace(/\*(?=\S)(.+?)\*/g, (_, inner) => `${mark('&#42;')}<i>${inner}</i>${mark('&#42;')}`);
 }
 
@@ -49,7 +56,10 @@ export const renderNote = (source: string) => source.split('\n').map(renderLine)
 
 /** The note without its Markdown markers. */
 export const plainText = (source: string) =>
-  source.split('\n').map((line) => parseLine(line).content.replace(/\*+/g, '')).join('\n');
+  source
+    .split('\n')
+    .map((line) => parseLine(line).content.replace(/\*+/g, ''))
+    .join('\n');
 
 export function summary(source: string) {
   const [title = '', ...rest] = plainText(source).split('\n').filter(Boolean);

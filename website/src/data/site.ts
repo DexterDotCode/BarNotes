@@ -91,7 +91,18 @@ export const shortcutGroups = [
 ];
 
 const keyNames: Record<string, string> = {
-  '⌥': 'Option', '⌘': 'Command', '⇧': 'Shift', '[': 'Left Bracket', ']': 'Right Bracket',
-  '1–3': '1, 2 or 3', '+': 'Plus', '−': 'Minus', '↑': 'Up Arrow', '↓': 'Down Arrow', '↩': 'Return', Esc: 'Escape',
+  '⌥': 'Option',
+  '⌘': 'Command',
+  '⇧': 'Shift',
+  '[': 'Left Bracket',
+  ']': 'Right Bracket',
+  '1–3': '1, 2 or 3',
+  '+': 'Plus',
+  '−': 'Minus',
+  '↑': 'Up Arrow',
+  '↓': 'Down Arrow',
+  '↩': 'Return',
+  Esc: 'Escape',
 };
-export const spokenKeys = (keys: readonly string[]) => keys.map((key) => keyNames[key] ?? key).join(' ');
+export const spokenKeys = (keys: readonly string[]) =>
+  keys.map((key) => keyNames[key] ?? key).join(' ');

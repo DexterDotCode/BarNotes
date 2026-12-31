@@ -1,122 +1,352 @@
 ---
-import { Bold, ChevronDown, Copy, Ellipsis, Heart, Italic, List, ListChecks, ListOrdered, Pin } from '@lucide/astro';
+import {
+  Bold,
+  ChevronDown,
+  Copy,
+  Ellipsis,
+  Heart,
+  Italic,
+  List,
+  ListChecks,
+  ListOrdered,
+  Pin,
+} from '@lucide/astro';
 import { notes } from '../data/site';
 import { renderNote, wordCount } from '../lib/markdown';
 
 const current = notes.length - 1;
 const icon = { size: 15, 'stroke-width': 2, 'aria-hidden': 'true' } as const;
 ---
+
 <section id="panel" class="panel" aria-label="Working BarNotes note">
   <div class="scroll">
-    <div id="editor" class="note-text" contenteditable="true" role="textbox" aria-multiline="true"
-      aria-label="Note text" spellcheck="false" translate="no" set:html={renderNote(notes[current])} />
+    <div
+      id="editor"
+      class="note-text"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="true"
+      aria-label="Note text"
+      spellcheck="false"
+      translate="no"
+      set:html={renderNote(notes[current])}
+    />
   </div>
 
   <div class="bars top">
     <div class="capsule" role="group" aria-label="Format">
-      <button type="button" id="style-button" class="aa" aria-label="Text style" aria-haspopup="menu" aria-expanded="false" aria-controls="style-menu">
+      <button
+        type="button"
+        id="style-button"
+        class="aa"
+        aria-label="Text style"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="style-menu"
+      >
         Aa <ChevronDown size={10} stroke-width={3} aria-hidden="true" />
       </button>
       <i></i>
-      <button type="button" data-format="bold" aria-label="Bold"><Bold {...icon} /></button>
-      <button type="button" data-format="italic" aria-label="Italic"><Italic {...icon} /></button>
+      <button type="button" data-format="bold" aria-label="Bold">
+        <Bold {...icon} />
+      </button>
+      <button type="button" data-format="italic" aria-label="Italic">
+        <Italic {...icon} />
+      </button>
       <i></i>
-      <button type="button" data-format="bullet" aria-label="Bulleted list"><List {...icon} /></button>
-      <button type="button" data-format="number" aria-label="Numbered list"><ListOrdered {...icon} /></button>
-      <button type="button" data-format="task" aria-label="Task list"><ListChecks {...icon} /></button>
+      <button type="button" data-format="bullet" aria-label="Bulleted list">
+        <List {...icon} />
+      </button>
+      <button type="button" data-format="number" aria-label="Numbered list">
+        <ListOrdered {...icon} />
+      </button>
+      <button type="button" data-format="task" aria-label="Task list">
+        <ListChecks {...icon} />
+      </button>
     </div>
     <div class="capsule">
-      <button type="button" id="pin" aria-label="Pin note" aria-pressed="false"><Pin {...icon} /></button>
+      <button type="button" id="pin" aria-label="Pin note" aria-pressed="false">
+        <Pin {...icon} />
+      </button>
     </div>
   </div>
 
   <div id="style-menu" class="menu" role="menu" aria-label="Text style" hidden>
-    <button type="button" role="menuitem" data-format="h1" class="m1">Heading 1</button>
-    <button type="button" role="menuitem" data-format="h2" class="m2">Heading 2</button>
-    <button type="button" role="menuitem" data-format="h3" class="m3">Heading 3</button>
-    <button type="button" role="menuitem" data-format="body">Body</button>
+    <button type="button" role="menuitem" data-format="h1" class="m1">
+      Heading 1
+    </button>
+    <button type="button" role="menuitem" data-format="h2" class="m2">
+      Heading 2
+    </button>
+    <button type="button" role="menuitem" data-format="h3" class="m3">
+      Heading 3
+    </button>
+    <button type="button" role="menuitem" data-format="body">
+      Body
+    </button>
   </div>
 
   <div class="bars bottom">
     <div class="capsule">
-      <button type="button" id="copy" aria-label="Copy note"><Copy {...icon} /></button>
-      <a href="#support" aria-label="Tip jar"><Heart {...icon} /></a>
-      <a href="#colours" aria-label="Colours and fonts"><Ellipsis {...icon} /></a>
+      <button type="button" id="copy" aria-label="Copy note">
+        <Copy {...icon} />
+      </button>
+      <a href="#support" aria-label="Tip jar">
+        <Heart {...icon} />
+      </a>
+      <a href="#colours" aria-label="Colours and fonts">
+        <Ellipsis {...icon} />
+      </a>
     </div>
-    <p><span id="words" aria-live="off">{wordCount(notes[current])}</span><span class="position"><span class="dot"></span><span id="position">{current + 1} / {notes.length}</span></span></p>
+    <p>
+      <span id="words" aria-live="off">
+        {wordCount(notes[current])}
+      </span>
+      <span class="position">
+        <span class="dot"></span>
+        <span id="position">
+          {current + 1} / {notes.length}
+        </span>
+      </span>
+    </p>
   </div>
   <p id="panel-status" class="visually-hidden" role="status"></p>
 </section>
 
 <style>
   .panel {
-    position: absolute; z-index: 90; top: calc(var(--menubar) + 6px); right: var(--gutter);
-    width: min(420px, 100% - 2 * var(--gutter)); height: min(500px, 100svh - var(--menubar) - 24px);
-    border-radius: 18px; overflow: hidden;
+    position: absolute;
+    z-index: 90;
+    top: calc(var(--menubar) + 6px);
+    right: var(--gutter);
+    width: min(420px, 100% - 2 * var(--gutter));
+    height: min(500px, 100svh - var(--menubar) - 24px);
+    border-radius: 18px;
+    overflow: hidden;
     background: var(--note);
-    -webkit-backdrop-filter: blur(40px) saturate(1.6); backdrop-filter: blur(40px) saturate(1.6);
-    box-shadow: 0 0 0 .5px rgb(0 0 0 / .2), 0 18px 50px rgb(10 10 50 / .32);
+    -webkit-backdrop-filter: blur(40px) saturate(1.6);
+    backdrop-filter: blur(40px) saturate(1.6);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.2),
+      0 18px 50px rgb(10 10 50 / 0.32);
     transform-origin: calc(100% - 90px) 0;
-    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 200ms, background-color 300ms ease;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      visibility 200ms,
+      background-color 300ms ease;
   }
-  .panel:global(.is-floating) { position: fixed; }
-  .panel:global(.is-closed) { opacity: 0; transform: scale(.96); visibility: hidden; transition-duration: 150ms; }
-  .panel:global(.is-instant) { transition: none; }
+  .panel:global(.is-floating) {
+    position: fixed;
+  }
+  .panel:global(.is-closed) {
+    opacity: 0;
+    transform: scale(0.96);
+    visibility: hidden;
+    transition-duration: 150ms;
+  }
+  .panel:global(.is-instant) {
+    transition: none;
+  }
 
-  .scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-  #editor { min-height: 100%; padding: 60px 16px 60px 8px; outline: none; caret-color: var(--system-blue); }
-  .panel:has(#editor:focus-visible) { outline: 3px solid var(--link); outline-offset: 3px; }
+  .scroll {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  #editor {
+    min-height: 100%;
+    padding: 60px 16px 60px 8px;
+    outline: none;
+    caret-color: var(--system-blue);
+  }
+  .panel:has(#editor:focus-visible) {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+  }
 
   .bars {
-    position: absolute; inset-inline: 0; height: 56px; padding-inline: 12px;
-    display: flex; align-items: center; justify-content: space-between;
-    pointer-events: none; transition: opacity 250ms ease-in-out;
+    position: absolute;
+    inset-inline: 0;
+    height: 56px;
+    padding-inline: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    transition: opacity 250ms ease-in-out;
   }
-  .bars > * { pointer-events: auto; }
-  .bars::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .top { top: 0; }
-  .bottom { bottom: 0; }
-  .top::before { background: linear-gradient(var(--note) 60%, transparent); }
-  .bottom::before { background: linear-gradient(transparent, var(--note) 40%); }
-  :global([data-note="translucent"]) .bars::before { display: none; }
-  .panel:global(.is-idle) .bars:not(:focus-within) { opacity: 0; }
-  .panel:global(.is-idle) .bars:not(:focus-within) > * { pointer-events: none; }
-  .panel:global(.is-idle) :global(:is(.ln-h1, .ln-h2, .ln-h3) .md-marker) { opacity: 0; }
+  .bars > * {
+    pointer-events: auto;
+  }
+  .bars::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .top {
+    top: 0;
+  }
+  .bottom {
+    bottom: 0;
+  }
+  .top::before {
+    background: linear-gradient(var(--note) 60%, transparent);
+  }
+  .bottom::before {
+    background: linear-gradient(transparent, var(--note) 40%);
+  }
+  :global([data-note='translucent']) .bars::before {
+    display: none;
+  }
+  .panel:global(.is-idle) .bars:not(:focus-within) {
+    opacity: 0;
+  }
+  .panel:global(.is-idle) .bars:not(:focus-within) > * {
+    pointer-events: none;
+  }
+  .panel:global(.is-idle) :global(:is(.ln-h1, .ln-h2, .ln-h3) .md-marker) {
+    opacity: 0;
+  }
 
-  .capsule i { width: 1px; height: 16px; margin-inline: 3px; background: rgb(from var(--ink) r g b / .16); }
-  .capsule .aa { display: flex; align-items: center; gap: 4px; padding-inline: 8px; font-size: 14px; font-weight: 500; }
-  .capsule a { display: grid; place-items: center; min-width: 30px; height: 28px; border-radius: 980px; color: inherit; }
-  #pin[aria-pressed="true"] { color: var(--system-blue); }
-  #pin[aria-pressed="true"] :global(svg) { fill: currentColor; }
-  @media (hover: hover) and (pointer: fine) { .capsule a:hover { background: rgb(from var(--ink) r g b / .08); } }
+  .capsule i {
+    width: 1px;
+    height: 16px;
+    margin-inline: 3px;
+    background: rgb(from var(--ink) r g b / 0.16);
+  }
+  .capsule .aa {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .capsule a {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    height: 28px;
+    border-radius: 980px;
+    color: inherit;
+  }
+  #pin[aria-pressed='true'] {
+    color: var(--system-blue);
+  }
+  #pin[aria-pressed='true'] :global(svg) {
+    fill: currentColor;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .capsule a:hover {
+      background: rgb(from var(--ink) r g b / 0.08);
+    }
+  }
 
-  .bottom p { display: flex; gap: 12px; font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; color: rgb(from var(--ink) r g b / .72); }
-  .position { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mark); }
+  .bottom p {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    color: rgb(from var(--ink) r g b / 0.72);
+  }
+  .position {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mark);
+  }
 
   .menu {
-    position: absolute; top: 49px; left: 12px; width: 168px; padding: 5px; border-radius: 12px;
+    position: absolute;
+    top: 49px;
+    left: 12px;
+    width: 168px;
+    padding: 5px;
+    border-radius: 12px;
     background: var(--glass-solid);
-    box-shadow: 0 0 0 .5px rgb(0 0 0 / .18), 0 10px 30px rgb(0 0 0 / .22);
-    transform-origin: 20px 0; transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.18),
+      0 10px 30px rgb(0 0 0 / 0.22);
+    transform-origin: 20px 0;
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out);
   }
-  .menu:not([hidden]) { display: grid; }
-  @starting-style { .menu { opacity: 0; transform: scale(.96); } }
-  .menu button { padding: 5px 10px; border-radius: 7px; text-align: left; font-size: 14px; }
-  .menu .m1 { font-size: 19px; font-weight: 700; }
-  .menu .m2 { font-size: 16px; font-weight: 600; }
-  .menu .m3 { font-size: 13px; font-weight: 600; }
-  .menu button:focus-visible { background: var(--accent); color: #fff; outline: none; }
-  @media (hover: hover) and (pointer: fine) { .menu button:hover { background: var(--accent); color: #fff; } }
+  .menu:not([hidden]) {
+    display: grid;
+  }
+  @starting-style {
+    .menu {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  .menu button {
+    padding: 5px 10px;
+    border-radius: 7px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .menu .m1 {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .menu .m2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .menu .m3 {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .menu button:focus-visible {
+    background: var(--accent);
+    color: #fff;
+    outline: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menu button:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+  }
 
-  @media (pointer: coarse) { .panel #editor { --fs: 16px; } .capsule a { height: 38px; min-width: 38px; } }
+  @media (pointer: coarse) {
+    .panel #editor {
+      --fs: 16px;
+    }
+    .capsule a {
+      height: 38px;
+      min-width: 38px;
+    }
+  }
   @media (max-width: 734px) {
-    .panel { height: 340px; }
-    .panel:global(.is-floating) { height: min(420px, 100svh - var(--menubar) - 24px); }
+    .panel {
+      height: 340px;
+    }
+    .panel:global(.is-floating) {
+      height: min(420px, 100svh - var(--menubar) - 24px);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .panel:global(.is-closed) { transform: none; }
-    @starting-style { .menu { transform: none; } }
+    .panel:global(.is-closed) {
+      transform: none;
+    }
+    @starting-style {
+      .menu {
+        transform: none;
+      }
+    }
   }
 </style>
 
