@@ -1,0 +1,90 @@
+---
+import { Pin } from '@lucide/astro';
+import { ovenNote } from '../data/site';
+import { renderNote } from '../lib/markdown';
+---
+<section class="section">
+  <div class="wide">
+    <div class="intro">
+      <h2>Pin it while you&nbsp;work.</h2>
+      <p class="lead">A pinned note floats over your other windows. Scroll this recipe and tick things off: the note stays until you unpin it.</p>
+    </div>
+    <div class="scene" id="pin-scene">
+      <div class="track">
+        <div class="window note" id="pinned-note">
+          <div class="capsule"><button type="button" id="demo-pin" aria-pressed="true" aria-label="Unpin this note"><Pin size={15} aria-hidden="true" /></button></div>
+          <div id="pinned-text" class="note-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Pinned sample note" spellcheck="false" set:html={renderNote(ovenNote)} />
+        </div>
+      </div>
+      <article>
+        <h3>Overnight focaccia</h3>
+        <p class="yield">One tray, about twelve pieces</p>
+        <p>Start the evening before. The dough does most of the work in the fridge, and a wet dough is what gives you the big, uneven bubbles, so don’t be tempted to add flour.</p>
+        <h4>Evening</h4>
+        <p>Stir the flour, water, salt and yeast in a large bowl until no dry patches are left. It will look rough and shaggy. Cover it and leave it alone for twenty minutes.</p>
+        <p>Wet one hand. Pull an edge of the dough up and fold it over the middle, then turn the bowl and repeat until you’ve been all the way round. Do this twice more, twenty minutes apart.</p>
+        <p>Pour a little olive oil over the top, cover the bowl and put it in the fridge for the night.</p>
+        <h4>Morning</h4>
+        <p>Oil a deep tray well. Tip in the dough and turn it over so both sides are coated. Let it relax into the corners by itself. If it springs back, wait ten minutes and try again.</p>
+        <p>Leave it somewhere warm for about two hours, until it’s puffy and wobbles when you shake the tray.</p>
+        <h4>Bake</h4>
+        <p>Heat the oven fully before the tray goes in. Add more oil, then press your fingers straight down to the bottom of the tray, all over. Finish with flaky salt and rosemary.</p>
+        <p>Bake until the top is deep gold and the edges have pulled away. Lift it onto a rack while it’s hot, so the base stays crisp.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 64px; align-items: end; }
+  .lead { color: var(--soft); }
+  .scene { margin-top: clamp(40px, 5vw, 72px); display: grid; grid-template-columns: minmax(300px, 380px) 1fr; border-radius: 28px; background: var(--quiet); }
+  .track { position: relative; margin: 40px 0 40px 40px; }
+  .note { position: sticky; top: calc(var(--menubar) + 40px); z-index: 2; height: 380px; margin-right: -56px; padding: 56px 14px 14px 8px; }
+  .note .capsule { position: absolute; top: 11px; right: 12px; }
+  .note .note-text { height: 100%; overflow-y: auto; outline: none; caret-color: var(--blue); }
+  .note:has(.note-text:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+  article { margin: 0; padding: clamp(40px, 6vw, 88px) clamp(28px, 6vw, 96px) clamp(48px, 7vw, 104px) clamp(100px, 11vw, 176px); font-size: 1.1875rem; line-height: 1.62; background: var(--raised); border-radius: 0 28px 28px 0; box-shadow: inset 0 0 0 1px var(--line); }
+  article p { max-width: 32em; margin-top: 14px; text-wrap: pretty; }
+  h3 { font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.08; letter-spacing: -.028em; font-weight: 650; }
+  h4 { margin: 44px 0 0; font-size: 1.375rem; letter-spacing: -.018em; font-weight: 640; }
+  article .yield { margin-top: 8px; color: var(--soft); }
+  @media (max-width: 900px) {
+    .intro { grid-template-columns: 1fr; }
+    /* The note shares the recipe's cell, so it floats over the text and stops where the recipe ends. */
+    .scene { grid-template-columns: minmax(0, 1fr); background: none; }
+    .scene > * { grid-area: 1 / 1; }
+    .track { margin: 0 12px; z-index: 2; pointer-events: none; }
+    .note { top: calc(var(--menubar) + 10px); height: 236px; margin: -26px 0 0; pointer-events: auto; }
+    article { border-radius: 24px; padding: 244px 24px 40px; font-size: 1.0625rem; }
+  }
+</style>
+
+<script>
+  import { ovenNote } from '../data/site';
+  import { NoteEditor } from '../scripts/editor';
+
+  const note = document.querySelector<HTMLElement>('#pinned-note')!;
+  const pin = document.querySelector<HTMLButtonElement>('#demo-pin')!;
+  new NoteEditor(document.querySelector<HTMLElement>('#pinned-text')!, ovenNote, () => {});
+
+  pin.addEventListener('click', () => {
+    const isPinned = pin.getAttribute('aria-pressed') !== 'true';
+    const from = note.getBoundingClientRect().top;
+    // Unpinned, it stays exactly where it is on the page and scrolls off with it.
+    note.style.position = '';
+    note.style.top = '';
+    if (!isPinned) {
+      const sticky = note.offsetTop;
+      note.style.position = 'relative';
+      note.style.top = '0px';
+      note.style.top = `${sticky - note.offsetTop}px`;
+    }
+    const travel = from - note.getBoundingClientRect().top;
+    if (Math.abs(travel) > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      note.animate([{ transform: `translateY(${travel}px)` }, { transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+    }
+    pin.setAttribute('aria-pressed', String(isPinned));
+    pin.setAttribute('aria-label', isPinned ? 'Unpin this note' : 'Pin this note');
+  });
+</script>

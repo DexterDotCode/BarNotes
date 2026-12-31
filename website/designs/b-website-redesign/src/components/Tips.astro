@@ -1,0 +1,37 @@
+---
+import { links } from '../data/site';
+import Treat from '../assets/tipTreat.svg';
+import Cookie from '../assets/tipCookie.svg';
+import Cupcake from '../assets/tipCupcake.svg';
+import Cake from '../assets/tipCake.svg';
+import Platter from '../assets/tipPlatter.svg';
+const tips = [
+  { Art: Treat, name: 'Tiny Treat' }, { Art: Cookie, name: 'Chocolate Cookie' }, { Art: Cupcake, name: 'Cupcake Boost' },
+  { Art: Cake, name: 'Slice of Cake' }, { Art: Platter, name: 'Dessert Platter' },
+];
+---
+<section class="section tips">
+  <div class="wide layout">
+    <div>
+      <h2>Free, with a tip&nbsp;jar.</h2>
+      <p class="lead">Nothing is locked and nothing renews. If BarNotes earns its spot in your menu bar, the App Store version takes tips in five sizes.</p>
+      <div class="actions">
+        <a href={links.github}>Read the source</a>
+        <a href={links.issues}>Report a problem</a>
+        <a href={links.coffee}>Buy me a coffee</a>
+      </div>
+    </div>
+    <ul>{tips.map(({ Art, name }) => <li><Art width={112} height={112} aria-hidden="true" /><span>{name}</span></li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .tips { background: var(--quiet); }
+  .layout { display: grid; gap: clamp(40px, 6vw, 88px); }
+  .lead { margin: 20px 0 14px; color: var(--soft); }
+  ul { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 24px; }
+  li { display: grid; gap: 14px; justify-items: center; text-align: center; }
+  li :global(svg) { height: auto; width: calc(56% + var(--i, 0) * 11%); max-width: 210px; }
+  li:nth-child(2) { --i: 1; } li:nth-child(3) { --i: 2; } li:nth-child(4) { --i: 3; } li:nth-child(5) { --i: 4; }
+  @media (max-width: 720px) { ul { grid-template-columns: repeat(6, 1fr); } li { grid-column: span 2; font-size: .9375rem; } li:nth-child(n+4) { grid-column: span 3; } li :global(svg) { width: 84px; } li:nth-child(n+4) :global(svg) { width: 116px; } }
+</style>

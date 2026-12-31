@@ -1,0 +1,61 @@
+---
+import { seal } from '../lib/seal';
+import { renderNote } from '../lib/markdown';
+import { secretNote } from '../data/secret';
+const sealed = await seal(secretNote.repeat(4));
+---
+<section id="privacy" class="section night">
+  <div class="wide">
+    <h2>What you write, and what your Mac&nbsp;stores.</h2>
+    <div class="slab" id="slab">
+      <p id="sealed" class="sealed" aria-hidden="true" translate="no">{sealed}</p>
+      <div class="plain"><div class="note-text" set:html={renderNote(secretNote)} /></div>
+      <div class="handle" aria-hidden="true"><i></i></div>
+      <input id="reveal" type="range" min="0" max="100" step="0.1" value="50" aria-label="How much of the note is readable" />
+    </div>
+    <div class="facts">
+      <p class="lead">Every note is encrypted before it’s saved, with a key kept in your Keychain. Drag across the note to see both sides of it.</p>
+      <ul>
+        <li>Notes stay on your Mac</li>
+        <li>No account to make</li>
+        <li>No ads, trackers or analytics</li>
+      </ul>
+    </div>
+    <p class="fine">The right side is real AES-GCM output, made in your browser with a throwaway key. Nothing is sent.</p>
+  </div>
+</section>
+
+<style>
+  .night { background: var(--night); color: #f1f2ff; }
+  h2 { max-width: 13em; }
+  .slab { --x: 50%; position: relative; height: clamp(300px, 31vw, 430px); margin-top: clamp(40px, 5vw, 72px); border-radius: 24px; overflow: hidden; background: #0b0c26; }
+  .sealed { position: absolute; inset: 0; padding: 26px 30px; overflow: hidden; font: 400 clamp(13px, 1.25vw, 17px)/1.75 var(--mono); letter-spacing: 0; color: #9ea2e6; overflow-wrap: anywhere; user-select: none; }
+  .plain { position: absolute; inset: 0; background: var(--ground); color: var(--ink); clip-path: inset(0 calc(100% - var(--x)) 0 0); display: flex; align-items: center; }
+  .plain .note-text { --fs: clamp(18px, 2.3vw, 32px); padding-left: 1vw; width: 100%; }
+  .handle { position: absolute; inset-block: 0; left: var(--x); width: 4px; margin-left: -2px; background: #fff; }
+  .handle i { position: absolute; top: 50%; left: 50%; width: 30px; height: 56px; translate: -50% -50%; border-radius: 99px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 20 / .4); transition: scale 160ms var(--out); }
+  .slab:active .handle i { scale: .92; }
+  /* A native range, so dragging, touch and the arrow keys all work. The thumb is drawn above. */
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .slab:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 4px; }
+  .facts { margin-top: 36px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px 80px; }
+  .facts ul { display: grid; gap: 6px; align-content: start; font-size: 1.125rem; font-weight: 560; }
+  .fine { margin-top: 36px; color: #b9bce6; }
+  @media (max-width: 720px) { .facts { grid-template-columns: 1fr; } .slab { height: 330px; margin-inline: calc(var(--gutter) * -1); border-radius: 0; } .sealed { padding: 20px var(--gutter); } }
+</style>
+
+<script>
+  import { secretNote } from '../data/secret';
+  import { seal } from '../lib/seal';
+
+  const slab = document.querySelector<HTMLElement>('#slab')!;
+  const range = document.querySelector<HTMLInputElement>('#reveal')!;
+  const update = () => {
+    slab.style.setProperty('--x', `${range.value}%`);
+    range.setAttribute('aria-valuetext', `${Math.round(Number(range.value))}% readable`);
+  };
+  range.addEventListener('input', update);
+  update();
+  // Not available on plain-http hosts; the text made at build time stays then.
+  if (crypto.subtle) seal(secretNote.repeat(4)).then((text) => { document.querySelector('#sealed')!.textContent = text; });
+</script>
