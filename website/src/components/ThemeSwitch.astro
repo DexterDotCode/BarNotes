@@ -1,0 +1,15 @@
+---
+import { Monitor, Moon, Sun } from '@lucide/astro';
+interface Props { name: string }
+const { name } = Astro.props;
+const options = [
+  { value: 'light', label: 'Light', Icon: Sun },
+  { value: 'dark', label: 'Dark', Icon: Moon },
+  { value: 'auto', label: 'Auto', Icon: Monitor },
+];
+---
+<fieldset class="tm-segments" aria-label="Theme" data-theme-switch>
+  {options.map(({ value, label, Icon }) => (
+    <label class="small"><input type="radio" name={name} value={value} checked={value === 'auto'} /><Icon class="tm-icon" aria-hidden="true" /><span data-text={label}>{label}</span></label>
+  ))}
+</fieldset>

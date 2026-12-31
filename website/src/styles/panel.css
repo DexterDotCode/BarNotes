@@ -1,0 +1,56 @@
+/* The app's Panel. Colors come from its asset catalog and sizes from its Swift views, so they are not page tokens. */
+:root { --capsule: light-dark(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.13)); --box: light-dark(rgb(0 0 0 / 0.32), rgb(255 255 255 / 0.45)); --row: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12)); --note-font: var(--font-sans); }
+/* light-dark() follows the nearest data-theme, so a dark band gets the dark papers. */
+[data-paper="Paper"] { --note: light-dark(#fffbf3, #262522); --mark: light-dark(#8e8e93, #fffbf3); }
+[data-paper="Butter"] { --note: light-dark(#ffeda8, #463a14); --mark: light-dark(#a67c00, #ffeda8); }
+[data-paper="Mint"] { --note: light-dark(#bfebd3, #1b3d2c); --mark: light-dark(#2e9e6b, #bfebd3); }
+[data-paper="Lilac"] { --note: light-dark(#d9cbff, #352c57); --mark: light-dark(#7b5fd0, #d9cbff); }
+[data-paper="Peach"] { --note: light-dark(#ffc9b0, #522d1e); --mark: light-dark(#d0602f, #ffc9b0); }
+[data-paper="Sky"] { --note: light-dark(#bfe0ff, #1b3857); --mark: light-dark(#2f7fd0, #bfe0ff); }
+[data-paper="Rose"] { --note: light-dark(#ffc7da, #52253a); --mark: light-dark(#d0487f, #ffc7da); }
+[data-paper="Lime"] { --note: light-dark(#e3f5a9, #37421a); --mark: light-dark(#7a9a12, #e3f5a9); }
+[data-paper="Translucent"] { --note: light-dark(rgb(246 246 248 / 0.72), rgb(44 44 46 / 0.72)); --mark: light-dark(#8e8e93, #fffbf3); }
+[data-font="system"] { --note-font: var(--font-sans); }
+[data-font="mono"] { --note-font: ui-monospace, "SF Mono", var(--font-mono); }
+[data-font="rounded"] { --note-font: ui-rounded, "SF Pro Rounded", var(--font-sans); }
+[data-font="serif"] { --note-font: ui-serif, "New York", Georgia, serif; }
+
+.panel {
+  display: flex; flex-direction: column; inline-size: 100%; max-inline-size: 420px; block-size: 500px;
+  border: 1px solid transparent; border-radius: 18px; background: var(--note) padding-box; color: var(--text-primary); box-shadow: var(--shadow-float);
+  font: 400 15px/1.45 var(--font-sans); text-align: start; overflow: hidden;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+}
+.panel-bar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 56px; padding-inline: 12px; }
+.capsule { display: inline-flex; align-items: center; min-block-size: 34px; padding-inline: 3px; border-radius: 17px; background: var(--capsule); box-shadow: 0 3px 6px rgb(0 0 0 / 0.08); }
+.capsule > :is(button, a, .tool) { display: grid; place-items: center; min-inline-size: 30px; block-size: 28px; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--time-hover) var(--ease-out); }
+.capsule > .tool { cursor: default; }
+.capsule > button[aria-pressed="true"] { background: var(--row); color: var(--accent-text); }
+.capsule > hr { inline-size: 1px; block-size: 16px; margin: 0 3px; border: 0; background: currentColor; opacity: 0.18; }
+.capsule > .aa { position: relative; display: flex; align-items: center; gap: 4px; padding-inline: 8px; font-size: 14px; font-weight: 500; }
+.aa select { position: absolute; inset: 0; inline-size: 100%; opacity: 0; font: 400 1rem var(--font-sans); cursor: pointer; }
+.aa:has(select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (hover: hover) { .capsule > :is(button, a, .aa):hover { background: var(--row); } }
+.count { display: inline-flex; align-items: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.count i { inline-size: 7px; block-size: 7px; margin-inline: 12px 6px; border-radius: 50%; background: var(--mark); }
+
+.note { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 2px 16px 12px 34px; font-family: var(--note-font); white-space: pre-wrap; overflow-wrap: anywhere; caret-color: var(--accent-text); }
+.note:focus-visible { outline: none; }
+.panel:has(.note:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ln { position: relative; margin-block-end: 5px; }
+.ln-h1 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.ln-h2 { padding-block-start: 10px; font-size: 18px; font-weight: 600; }
+.ln-h3 { padding-block-start: 10px; font-size: 13px; font-weight: 600; }
+.md-marker, .md-mark { opacity: 0.55; }
+.md-mark { font-weight: 400; font-style: normal; }
+/* A heading's marker hangs in the margin, so its words line up with the text. */
+:is(.ln-h1, .ln-h2, .ln-h3) .md-marker { position: absolute; inset-inline-end: 100%; margin-inline-end: 2px; font-size: 11px; font-weight: 400; line-height: 1; inset-block-end: 0.45rem; white-space: pre; }
+:is(.ln-bullet, .ln-number, .ln-task) { padding-inline-start: 24px; }
+:is(.ln-bullet, .ln-number) .md-marker { display: inline-block; inline-size: 24px; margin-inline-start: -24px; white-space: pre; font-variant-numeric: tabular-nums; }
+/* The task marker keeps its text for the caret and draws a box in its place. */
+.ln-task .md-marker { position: relative; display: inline-block; inline-size: 24px; block-size: 16px; margin-inline-start: -24px; overflow: hidden; font-size: 0; vertical-align: -3px; opacity: 1; cursor: pointer; }
+.ln-task .md-marker::before { content: ""; position: absolute; inset: 0 auto 0 0; box-sizing: border-box; inline-size: 16px; border: 1px solid var(--box); border-radius: 4.5px; background: var(--capsule); }
+.ln-task.is-checked .md-marker::before { border-color: transparent; background: var(--accent-solid); }
+.ln-task.is-checked .md-marker::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 5.5px; box-sizing: border-box; inline-size: 5px; block-size: 8px; border: solid #fff; border-width: 0 1.75px 1.75px 0; rotate: 42deg; }
+.is-checked .md-text { opacity: 0.75; text-decoration: line-through; }
+@media (forced-colors: active) { .panel { border-color: CanvasText; } }
