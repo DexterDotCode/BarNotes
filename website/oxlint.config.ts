@@ -18,7 +18,7 @@ export default defineConfig(
       },
       options: { typeAware: true },
 
-      ignorePatterns: ['dist', '.astro', '.claude', 'designs', 'picker', '.preview'],
+      ignorePatterns: ['dist', '.astro', '.claude'],
       overrides: [{ files: ['**/*.astro'], rules: outtrueOff }],
     },
     baseline,

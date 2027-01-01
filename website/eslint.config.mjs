@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import outtrue from 'outtrue';
 
 export default defineConfig(
-  globalIgnores(['dist', '.astro', '.claude', 'designs', 'picker', '.preview']),
+  globalIgnores(['dist', '.astro', '.claude']),
   {
     files: ['**/*.astro'],
     languageOptions: {
