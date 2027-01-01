@@ -1,0 +1,201 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import { defaultColour, noteColours, notes } from '../../data/site';
+import { renderNote } from '../../lib/markdown';
+
+const start = noteColours.findIndex((colour) => colour.id === 'rose');
+const papers = [...noteColours.slice(start), ...noteColours.slice(0, start)];
+---
+
+<section id="paper" class="section alt">
+  <div class="container intro">
+    <h2 class="t-elevated">Pick your paper.</h2>
+    <p class="t-intro">
+      Eight colours and a see-through one. Each has a dark version for the evening.
+    </p>
+  </div>
+
+  <div class="flow">
+    <div class="track" tabindex="-1" aria-hidden="true">
+      {papers.map((paper, index) => (
+        <div class="slot" data-colour={paper.id}>
+          <div class="cover" data-note={paper.id}>
+            <div class="sheet note-text" set:html={renderNote(notes[index % notes.length])} />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="container controls">
+    <div class="picker">
+      <button type="button" data-step="-1" aria-label="Previous paper">
+        <ChevronLeft size={20} aria-hidden="true" />
+      </button>
+      <p id="paper-name" class="t-card" aria-hidden="true">
+        Butter
+      </p>
+      <button type="button" data-step="1" aria-label="Next paper">
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </div>
+    <fieldset class="swatches">
+      <legend class="visually-hidden">Note colour</legend>
+      {papers.map((paper) => (
+        <label data-note={paper.id}>
+          <input
+            type="radio"
+            name="colour"
+            value={paper.id}
+            checked={paper.id === defaultColour}
+            autocomplete="off"
+          />
+          <span></span>
+          <span class="visually-hidden">{paper.label}</span>
+        </label>
+      ))}
+    </fieldset>
+  </div>
+</section>
+
+<style>
+  .flow {
+    --size: 300px;
+    --step: 96px;
+    margin-top: 24px;
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    padding: 40px calc(50% - var(--step) / 2) 56px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+  .track:global(.is-dragging) {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .slot {
+    --o: 0;
+    --near: clamp(-1, var(--o), 1);
+    position: relative;
+    flex: none;
+    width: var(--step);
+    height: calc(var(--size) * 1.24);
+    scroll-snap-align: center;
+  }
+  .cover {
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: var(--size);
+    margin-left: calc(var(--size) / -2);
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--note);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.16),
+      var(--shadow-product);
+    transform: perspective(1100px) translateX(calc(var(--near) * var(--size) * 0.42))
+      rotateY(calc(var(--near) * -58deg)) scale(calc(1 - 0.16 * max(var(--near), -1 * var(--near))));
+    will-change: transform;
+  }
+  .cover[data-note='translucent'] {
+    background: conic-gradient(
+      from 225deg at 46% 62%,
+      var(--icon-deep),
+      var(--icon-mid) 45%,
+      var(--icon-pale)
+    );
+  }
+  .sheet {
+    height: 100%;
+    padding: 24px 20px 24px 6px;
+    background: var(--note);
+  }
+
+  .controls {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+  }
+  .picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .picker p {
+    min-width: 180px;
+    text-align: center;
+  }
+  .picker button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--ink-secondary);
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .swatches label {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .swatches span:first-of-type {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--note);
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.24));
+  }
+  [data-note='translucent'] span:first-of-type {
+    background: linear-gradient(135deg, var(--icon-pale), var(--icon-deep));
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .swatches input:checked + span {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .swatches input:focus-visible + span {
+    outline: 4px solid var(--focus);
+    outline-offset: 3px;
+  }
+  @media (max-width: 734px) {
+    .flow {
+      --size: 230px;
+      --step: 66px;
+      margin-top: 8px;
+    }
+    .cover {
+      --fs: 12px;
+    }
+    .sheet {
+      --fs: 12px;
+    }
+    .swatches {
+      max-width: 230px;
+    }
+  }
+</style>
+
+<script>
+  import '../../scripts/paper';
+</script>

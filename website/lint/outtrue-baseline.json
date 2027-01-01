@@ -1,0 +1,10 @@
+{
+  "outtrue/no-comments": {
+    "eslint.config.mjs": 1,
+    "oxlint.config.ts": 1,
+    "src/data/site.ts": 3,
+    "src/lib/markdown.ts": 2,
+    "src/scripts/editor.ts": 7,
+    "src/scripts/panel.ts": 5
+  }
+}

@@ -1,0 +1,106 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import { questions } from '../../data/site';
+---
+
+<section id="questions" class="section alt">
+  <div class="container">
+    <h2 class="t-elevated">Questions. Short&nbsp;answers.</h2>
+    <div class="list">
+      {questions.map((question, index) => (
+        <div class:list={['item', { 'is-open': index === 0 }]}>
+          <h3>
+            <button
+              type="button"
+              class="t-label"
+              aria-expanded={index === 0}
+              aria-controls={`answer-${index}`}
+            >
+              {question.ask}
+              <ChevronDown size={20} aria-hidden="true" />
+            </button>
+          </h3>
+          <div class="reveal" id={`answer-${index}`}>
+            <div>
+              <p>{question.answer}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .list {
+    margin-top: 48px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .item {
+    border-top: 1px solid var(--hairline);
+  }
+  h3 {
+    font: inherit;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 64px;
+    text-align: start;
+  }
+  button :global(svg) {
+    flex: none;
+    color: var(--link);
+    transition: transform 400ms var(--ease-soft);
+  }
+  .is-open button :global(svg) {
+    transform: rotate(180deg);
+  }
+  .reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 400ms var(--ease-soft),
+      visibility 400ms;
+  }
+  .reveal > div {
+    overflow: hidden;
+  }
+  :global(.js) .item:not(.is-open) .reveal {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+  p {
+    max-width: var(--reading);
+    padding-bottom: 24px;
+    color: var(--ink-secondary);
+    transition: opacity 300ms linear 100ms;
+  }
+  :global(.js) .item:not(.is-open) p {
+    opacity: 0;
+    transition: opacity 200ms linear;
+  }
+  @media (max-width: 734px) {
+    .list {
+      margin-top: 32px;
+    }
+  }
+</style>
+
+<script>
+  const items = Array.from(document.querySelectorAll<HTMLElement>('#questions .item'));
+
+  for (const item of items) {
+    item.querySelector('button')!.addEventListener('click', () => {
+      const opens = !item.classList.contains('is-open');
+      for (const other of items) {
+        const isOpen = opens && other === item;
+        other.classList.toggle('is-open', isOpen);
+        other.querySelector('button')!.setAttribute('aria-expanded', String(isOpen));
+      }
+    });
+  }
+</script>

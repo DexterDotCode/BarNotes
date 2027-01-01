@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../../assets/app-icon.png';
+import { links, release } from '../../data/site';
+---
+
+<section id="download" class="section">
+  <div class="container">
+    <Image src={icon} alt="" width={320} height={320} densities={[1, 2]} loading="lazy" />
+    <div>
+      <h2 class="t-elevated">Catch the next&nbsp;one.</h2>
+      <p class="t-intro">You’ll think of something in a minute. Give it somewhere to go.</p>
+      <div class="actions">
+        <a class="btn" href={links.appStore}>
+          Download for Mac
+        </a>
+        <a class="more" href={links.github}>
+          View on GitHub
+        </a>
+      </div>
+      <p class="t-small">
+        Free, for macOS&nbsp;14 or later.{' '}
+        {!release.isShipped && (
+          <>
+            The App Store has version {release.inAppStore} today, and {release.shown} is on its way.
+          </>
+        )}
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .container {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 72px;
+  }
+  img {
+    width: min(320px, 28vw);
+    height: auto;
+  }
+  .t-intro {
+    margin-block: 16px 24px;
+  }
+  .actions {
+    justify-content: start;
+  }
+  .t-small {
+    margin-top: 16px;
+  }
+  @media (max-width: 734px) {
+    .container {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    img {
+      width: 128px;
+      margin-left: -8px;
+    }
+  }
+</style>
