@@ -1,6 +1,5 @@
 ---
 import { ChevronLeft, ChevronRight } from '@lucide/astro';
-import AppearanceSwitch from '../AppearanceSwitch.astro';
 import { defaultColour, noteColours, notes } from '../../data/site';
 import { renderNote } from '../../lib/markdown';
 
@@ -56,7 +55,6 @@ const papers = [...noteColours.slice(start), ...noteColours.slice(0, start)];
         </label>
       ))}
     </fieldset>
-    <AppearanceSwitch name="appearance" />
   </div>
 </section>
 

@@ -155,15 +155,22 @@ const looks = [
 
   ul {
     display: grid;
-    align-content: center;
+    align-content: start;
     justify-items: start;
     gap: 12px;
-    padding: 48px;
+    padding: 92px 48px;
+    container-type: inline-size;
   }
   li {
-    max-width: 380px;
+    --open: min(400px, 100cqi);
+    width: var(--pill, fit-content);
     border-radius: 28px;
+    overflow: hidden;
     background: var(--fill);
+    transition: width 400ms var(--ease-soft);
+  }
+  li.is-open {
+    width: var(--open);
   }
   h3 {
     font: inherit;
@@ -172,15 +179,20 @@ const looks = [
     display: flex;
     align-items: center;
     gap: 12px;
+    width: max-content;
+    min-width: 100%;
     min-height: 56px;
     padding-inline: 17px 26px;
     border-radius: 28px;
     font-weight: 600;
     text-align: start;
   }
+  button:focus-visible {
+    outline-offset: -3px;
+  }
   button :global(svg) {
     flex: none;
-    transition: transform 300ms var(--ease-standard);
+    transition: transform 400ms var(--ease-soft);
   }
   .is-open button :global(svg) {
     transform: rotate(45deg);
@@ -190,8 +202,8 @@ const looks = [
     grid-template-rows: 0fr;
     visibility: hidden;
     transition:
-      grid-template-rows 450ms var(--ease-soft),
-      visibility 450ms;
+      grid-template-rows 400ms var(--ease-soft),
+      visibility 400ms;
   }
   .reveal > div {
     overflow: hidden;
@@ -201,11 +213,14 @@ const looks = [
     visibility: visible;
   }
   .reveal p {
-    padding: 0 26px 22px;
+    width: var(--open);
+    padding: 0 26px 22px 51px;
+    opacity: 0;
+    transition: opacity 200ms linear;
   }
-  li:not(.is-open) .reveal p {
-    width: 0;
-    min-width: 100%;
+  .is-open .reveal p {
+    opacity: 1;
+    transition: opacity 300ms linear 100ms;
   }
   sup {
     font-size: 0.7em;
@@ -224,7 +239,6 @@ const looks = [
     }
     ul {
       min-height: 590px;
-      align-content: start;
       padding: 32px;
     }
   }
@@ -251,6 +265,9 @@ const looks = [
       padding: 16px;
       min-height: 580px;
     }
+    .reveal p {
+      padding-left: 20px;
+    }
   }
 </style>
 
@@ -258,6 +275,18 @@ const looks = [
   const root = document.querySelector('#closer-look')!;
   const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-look]'));
   const views = Array.from(root.querySelectorAll<HTMLElement>('[data-view]'));
+
+  const measure = () => {
+    for (const button of buttons) {
+      button.style.minWidth = '0';
+      button
+        .closest('li')!
+        .style.setProperty('--pill', `${button.getBoundingClientRect().width}px`);
+      button.style.minWidth = '';
+    }
+  };
+  measure();
+  void document.fonts.ready.then(measure);
 
   for (const button of buttons) {
     button.addEventListener('click', () => {
