@@ -4,16 +4,13 @@ import * as astro from 'astro-eslint-parser';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import outtrue from 'outtrue';
 
-export default defineConfig(
-  globalIgnores(['dist', '.astro', '.claude']),
-  {
-    files: ['**/*.astro'],
-    languageOptions: {
-      parser: astro,
-      parserOptions: { parser, extraFileExtensions: ['.astro'] },
-    },
-    plugins: { outtrue },
-
-    rules: outtrue.configs.all.rules,
+export default defineConfig(globalIgnores(['dist', '.astro', '.claude']), {
+  files: ['**/*.astro'],
+  languageOptions: {
+    parser: astro,
+    parserOptions: { parser, extraFileExtensions: ['.astro'] },
   },
-);
+  plugins: { outtrue },
+
+  rules: outtrue.configs.all.rules,
+});
