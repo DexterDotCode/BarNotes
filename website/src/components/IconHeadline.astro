@@ -1,0 +1,68 @@
+---
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const words = text.split(' ');
+---
+
+<h1 class="t-hero" data-icon-headline>
+  <span class="visually-hidden">{text}</span>
+  <span class="letters" aria-hidden="true">
+    {words.map((word, index) => (
+      <>
+        <span class="word">
+          {[...word].map((letter) => (
+            <span class="letter" data-letter>
+              <span class="glyph">{letter}</span>
+            </span>
+          ))}
+        </span>
+        {index < words.length - 1 && ' '}
+      </>
+    ))}
+  </span>
+</h1>
+
+<style>
+  h1 {
+    max-width: 860px;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .letter {
+    position: relative;
+    display: inline-block;
+  }
+  .glyph {
+    display: inline-block;
+    transition:
+      opacity 180ms var(--ease-soft),
+      transform 180ms var(--ease-soft);
+  }
+  .letter:global(.is-icon) .glyph {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  .letter :global(img) {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    width: 0.96em;
+    max-width: none;
+    height: 0.96em;
+    margin: -0.48em 0 0 -0.48em;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import '../scripts/icon-headline';
+</script>

@@ -1,13 +1,14 @@
 ---
 import { Pencil } from '@lucide/astro';
 import Document from '../Document.astro';
+import IconHeadline from '../IconHeadline.astro';
 import NotePanel from '../NotePanel.astro';
 import { links, release } from '../../data/site';
 ---
 
 <section id="top" class="alt">
   <div class="container intro">
-    <h1 class="t-hero">Tiny notes in your menu&nbsp;bar.</h1>
+    <IconHeadline text="Tiny notes in your menu bar." />
     <p class="t-intro">Click the pencil, write it down, get back to what you were doing.</p>
     <div class="actions">
       <a class="btn" href={links.appStore}>
@@ -65,9 +66,6 @@ import { links, release } from '../../data/site';
   section {
     padding-top: 80px;
     overflow: hidden;
-  }
-  .t-hero {
-    max-width: 860px;
   }
   .actions {
     margin-top: 1px;
