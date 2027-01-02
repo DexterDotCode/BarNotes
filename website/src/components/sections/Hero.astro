@@ -1,5 +1,6 @@
 ---
 import { Pencil } from '@lucide/astro';
+import DotGrid from '../DotGrid.astro';
 import Document from '../Document.astro';
 import IconHeadline from '../IconHeadline.astro';
 import NotePanel from '../NotePanel.astro';
@@ -7,28 +8,31 @@ import { links, release } from '../../data/site';
 ---
 
 <section id="top" class="alt">
-  <div class="container intro">
-    <IconHeadline text="Tiny notes in your menu bar." />
-    <p class="t-intro">Click the pencil, write it down, get back to what you were doing.</p>
-    <div class="actions">
-      <a class="btn" href={links.appStore}>
-        Download for Mac
-      </a>
-      <a class="more" href={links.github}>
-        View on GitHub
-      </a>
+  <div class="stage">
+    <DotGrid />
+    <div class="container intro">
+      <IconHeadline lines={['Tiny notes in', 'your menu bar.']} />
+      <p class="t-intro">Click the pencil, write it down, get back to what you were doing.</p>
+      <div class="actions">
+        <a class="btn" href={links.appStore}>
+          Download for Mac
+        </a>
+        <a class="more" href={links.github}>
+          View on GitHub
+        </a>
+      </div>
+      <p class="t-small">
+        Free, for macOS&nbsp;14 or later.{' '}
+        {!release.isShipped && (
+          <>
+            This page previews version {release.shown}.
+            <a href="#note-1" aria-label="Footnote 1">
+              <sup>1</sup>
+            </a>
+          </>
+        )}
+      </p>
     </div>
-    <p class="t-small">
-      Free, for macOS&nbsp;14 or later.{' '}
-      {!release.isShipped && (
-        <>
-          This page previews version {release.shown}.
-          <a href="#note-1" aria-label="Footnote 1">
-            <sup>1</sup>
-          </a>
-        </>
-      )}
-    </p>
   </div>
 
   <div class="mac">
@@ -64,8 +68,14 @@ import { links, release } from '../../data/site';
 
 <style>
   section {
-    padding-top: 80px;
     overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    padding-block: 80px 56px;
+  }
+  .intro {
+    position: relative;
   }
   .actions {
     margin-top: 1px;
@@ -80,7 +90,7 @@ import { links, release } from '../../data/site';
   }
   .mac {
     width: min(1160px, 100% - 2 * var(--gutter));
-    margin: 56px auto 0;
+    margin: 0 auto;
     padding: 14px 14px 0;
     border-radius: 34px 34px 0 0;
     background: #000;
@@ -152,12 +162,11 @@ import { links, release } from '../../data/site';
     }
   }
   @media (max-width: 734px) {
-    section {
-      padding-top: 56px;
+    .stage {
+      padding-block: 56px 40px;
     }
     .mac {
       width: calc(100% - 20px);
-      margin-top: 40px;
       padding: 8px 8px 0;
       border-radius: 28px 28px 0 0;
     }
