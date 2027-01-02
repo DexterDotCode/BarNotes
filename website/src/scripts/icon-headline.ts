@@ -15,84 +15,149 @@ const icons = [
   'cookie',
 ].map((name) => `/icons3d/${name}.webp`);
 
-const holdTime = 1100;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const headline = document.querySelector<HTMLElement>('[data-icon-headline]')!;
-const letters = Array.from(headline.querySelectorAll<HTMLElement>('[data-letter]'));
-const shown = new Map<HTMLElement, { icon: HTMLImageElement; timer: number }>();
-let next = 0;
+const LINGER = 380;
 
-const springStiffness = 420;
-const springDamping = 22;
-const springTime = 500;
-
-function springEasing() {
-  const decay = springDamping / 2;
-  const frequency = Math.sqrt(springStiffness - decay * decay);
-  const points = Array.from({ length: 31 }, (_, index) => {
-    const time = ((index / 30) * springTime) / 1000;
-    const wave = Math.cos(frequency * time) + (decay / frequency) * Math.sin(frequency * time);
-    return (1 - Math.exp(-decay * time) * wave).toFixed(3);
-  });
-  return `linear(0, ${points.slice(1, -1).join(', ')}, 1)`;
-}
-const spring = { duration: springTime, easing: springEasing(), fill: 'forwards' } as const;
-
-function hide(letter: HTMLElement) {
-  const current = shown.get(letter);
-  if (!current) return;
-  shown.delete(letter);
-  letter.classList.remove('is-icon');
-  const { icon } = current;
-  const leaving = icon.animate(
-    { opacity: 0, transform: 'translateY(-6px) scale(0.3) rotate(12deg)' },
-    { duration: 220, easing: 'ease-in', fill: 'forwards' },
-  );
-  leaving.addEventListener('finish', () => icon.remove());
+interface Letter {
+  el: HTMLElement;
+  natural: number;
+  on: boolean;
+  held: boolean;
+  leftAt: number;
+  icon?: string;
+  img?: HTMLImageElement;
 }
 
-function show(letter: HTMLElement) {
-  if (reducedMotion.matches) return;
-  const timer = window.setTimeout(() => hide(letter), holdTime);
-  const current = shown.get(letter);
-  if (current) {
-    clearTimeout(current.timer);
-    current.timer = timer;
-    return;
+const host = document.querySelector<HTMLElement>('[data-icon-headline]');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+if (host) setup(host);
+
+function setup(host: HTMLElement) {
+  const letters: Letter[] = [...host.querySelectorAll<HTMLElement>('[data-letter]')].map((el) => ({
+    el,
+    natural: 0,
+    on: false,
+    held: false,
+    leftAt: 0,
+  }));
+  let em = 0;
+  let queue: string[] = [];
+  let pointer: { x: number; y: number } | null = null;
+  let frame = 0;
+
+  function measure() {
+    for (const l of letters) l.el.style.removeProperty('--w');
+    em = parseFloat(getComputedStyle(host).fontSize);
+    for (const l of letters) l.natural = l.el.getBoundingClientRect().width;
+    for (const l of letters) l.el.style.setProperty('--w', `${width(l)}px`);
   }
-  const icon = new Image();
-  icon.src = icons[next++ % icons.length];
-  icon.alt = '';
-  icon.draggable = false;
-  letter.append(icon);
-  letter.classList.add('is-icon');
-  shown.set(letter, { icon, timer });
-  const tilt = letters.indexOf(letter) % 2 ? 8 : -8;
-  icon.animate(
-    [
-      { opacity: 0, transform: 'translateY(8px) scale(0.2) rotate(-18deg)' },
-      { opacity: 1, offset: 0.25 },
-      { opacity: 1, transform: `translateY(0) scale(1) rotate(${tilt}deg)` },
-    ],
-    spring,
-  );
-}
 
-for (const letter of letters) letter.addEventListener('pointerenter', () => show(letter));
+  const narrow = () => innerWidth <= 734;
 
-headline.addEventListener('pointermove', (event) => {
-  if (event.pointerType === 'mouse') return;
-  const letter = document
-    .elementFromPoint(event.clientX, event.clientY)
-    ?.closest<HTMLElement>('[data-letter]');
-  if (letter) show(letter);
-});
+  function width(l: Letter) {
+    const grows = l.on && !narrow();
+    return grows ? Math.max(l.natural, em * 0.84) : l.natural;
+  }
 
-if (!reducedMotion.matches) {
-  for (const source of icons) new Image().src = source;
-  const start = Math.floor(letters.length * 0.45);
-  letters.slice(start, start + 4).forEach((letter, index) => {
-    setTimeout(() => show(letter), 900 + index * 90);
+  function nextIcon() {
+    if (!queue.length) queue = [...icons].sort(() => Math.random() - 0.5);
+    const showing = new Set(letters.filter((l) => l.on).map((l) => l.icon));
+    const free = queue.findIndex((icon) => !showing.has(icon));
+    return queue.splice(Math.max(free, 0), 1)[0]!;
+  }
+
+  function show(l: Letter, held = false) {
+    if (l.on) return;
+    l.icon = nextIcon();
+    if (!l.img) {
+      l.img = new Image();
+      l.img.alt = '';
+      l.img.draggable = false;
+      l.el.append(l.img);
+    }
+    l.img.src = l.icon;
+    l.img.style.setProperty('--from', `${Math.random() * 80 - 40}deg`);
+    l.img.style.setProperty('--to', `${Math.random() * 18 - 9}deg`);
+    l.img.getBoundingClientRect();
+    l.on = true;
+    l.held = held;
+    l.leftAt = 0;
+    l.el.classList.add('is-icon');
+    l.el.style.setProperty('--w', `${width(l)}px`);
+  }
+
+  function hide(l: Letter) {
+    l.on = false;
+    l.held = false;
+    l.el.classList.remove('is-icon');
+    l.el.style.setProperty('--w', `${l.natural}px`);
+  }
+
+  function update(now: number) {
+    frame = 0;
+    const radius = em * 0.75;
+    const boxes = letters.map((l) => l.el.getBoundingClientRect());
+    let waiting = false;
+    letters.forEach((l, i) => {
+      if (l.held) return;
+      const b = boxes[i]!;
+      const near =
+        pointer &&
+        Math.hypot(b.left + b.width / 2 - pointer.x, b.top + b.height / 2 - pointer.y) < radius;
+      if (near) {
+        l.leftAt = 0;
+        show(l);
+      } else if (l.on) {
+        l.leftAt ||= now;
+        if (now - l.leftAt > LINGER) hide(l);
+        else waiting = true;
+      }
+    });
+    if (waiting) schedule();
+  }
+  function schedule() {
+    if (!reduced.matches) frame ||= requestAnimationFrame(update);
+  }
+
+  const track = (e: PointerEvent) => {
+    pointer = { x: e.clientX, y: e.clientY };
+    schedule();
+  };
+  const leave = () => {
+    pointer = null;
+    schedule();
+  };
+  const area = host.closest('section') ?? host;
+  area.addEventListener('pointermove', track);
+  area.addEventListener('pointerdown', track);
+  area.addEventListener('pointerleave', leave);
+  area.addEventListener('pointercancel', leave);
+  window.addEventListener('scroll', leave, { passive: true });
+
+  function entrance() {
+    if (reduced.matches || pointer) return;
+    const candidates = narrow() ? letters.filter((l) => l.natural > em * 0.5) : letters;
+    const step = candidates.length / 5;
+    for (let i = 0; i < 5; i++) {
+      const l = candidates[Math.floor(i * step + Math.random() * Math.max(step - 1, 0))]!;
+      setTimeout(() => show(l, true), i * 110);
+      setTimeout(() => l.held && hide(l), i * 110 + 1100);
+    }
+  }
+
+  if (!reduced.matches) {
+    for (const source of icons) new Image().src = source;
+  }
+
+  void document.fonts.ready.then(() => {
+    measure();
+    setTimeout(entrance, 700);
+  });
+  let lastWidth = innerWidth;
+  window.addEventListener('resize', () => {
+    if (innerWidth === lastWidth) return;
+    lastWidth = innerWidth;
+    measure();
   });
 }
+
 export {};

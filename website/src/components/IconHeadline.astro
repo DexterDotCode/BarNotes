@@ -1,65 +1,91 @@
 ---
 interface Props {
-  text: string;
+  lines: string[];
 }
-const { text } = Astro.props;
-const words = text.split(' ');
+const { lines } = Astro.props;
 ---
 
 <h1 class="t-hero" data-icon-headline>
-  <span class="visually-hidden">{text}</span>
-  <span class="letters" aria-hidden="true">
-    {words.map((word, index) => (
-      <>
-        <span class="word">
-          {[...word].map((letter) => (
-            <span class="letter" data-letter>
-              <span class="glyph">{letter}</span>
+  <span class="visually-hidden">{lines.join(' ')}</span>
+  <span aria-hidden="true">
+    {lines.map((line) => (
+      <span class="line">
+        {line.split(' ').map((word, index) => (
+          <>
+            {index > 0 && ' '}
+            <span class="word">
+              {[...word].map((letter) => (
+                <span class="letter" data-letter>
+                  <span class="glyph">{letter}</span>
+                </span>
+              ))}
             </span>
-          ))}
-        </span>
-        {index < words.length - 1 && ' '}
-      </>
+          </>
+        ))}
+      </span>
     ))}
   </span>
 </h1>
 
 <style>
   h1 {
-    max-width: 860px;
+    white-space: nowrap;
     cursor: default;
     user-select: none;
     -webkit-user-select: none;
     touch-action: pan-y;
   }
-  .word {
-    display: inline-block;
-    white-space: nowrap;
+  .line {
+    display: block;
   }
   .letter {
     position: relative;
     display: inline-block;
+    width: var(--w, auto);
+    text-align: center;
+    transition: width 320ms cubic-bezier(0.22, 0.8, 0.28, 1);
   }
   .glyph {
     display: inline-block;
     transition:
-      opacity 180ms var(--ease-soft),
-      transform 180ms var(--ease-soft);
+      opacity 130ms linear,
+      transform 240ms var(--ease-standard);
   }
   .letter:global(.is-icon) .glyph {
     opacity: 0;
-    transform: scale(0.6);
+    transform: scale(0.34);
   }
   .letter :global(img) {
+    --tile: 0.96em;
     position: absolute;
     z-index: 1;
     top: 50%;
     left: 50%;
-    width: 0.96em;
+    width: var(--tile);
     max-width: none;
-    height: 0.96em;
-    margin: -0.48em 0 0 -0.48em;
+    height: var(--tile);
+    margin: calc(var(--tile) / -2) 0 0 calc(var(--tile) / -2);
+    opacity: 0;
+    transform: translateY(0.3em) rotate(var(--from)) scale(0.14);
     pointer-events: none;
+    transition:
+      transform 260ms cubic-bezier(0.45, 0, 0.75, 0.35),
+      opacity 200ms linear;
+  }
+  .letter:global(.is-icon) :global(img) {
+    opacity: 1;
+    transform: rotate(var(--to));
+    transition:
+      transform 460ms cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity 130ms linear;
+  }
+  @media (max-width: 734px) {
+    h1 {
+      font-size: min(48px, 12.8vw);
+    }
+    .letter :global(img) {
+      --tile: 0.74em;
+    }
   }
 </style>
 

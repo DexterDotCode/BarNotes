@@ -1,0 +1,76 @@
+<canvas class="dot-grid" aria-hidden="true"></canvas>
+
+<style>
+  .dot-grid {
+    color: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
+    caret-color: var(--ink-tertiary);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  }
+</style>
+
+<script>
+  const SPACING = 20;
+  const REACH = 140;
+  const canvas = document.querySelector<HTMLCanvasElement>('.dot-grid');
+  const ctx = canvas?.getContext('2d');
+  const area = canvas?.parentElement;
+  if (canvas && ctx && area) {
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let pointer: { x: number; y: number } | null = null;
+
+    const draw = () => {
+      frame = 0;
+      const style = getComputedStyle(canvas);
+      const base = style.color;
+      const active = style.caretColor;
+      ctx.clearRect(0, 0, width, height);
+      for (let x = (width % SPACING) / 2; x <= width; x += SPACING) {
+        for (let y = (height % SPACING) / 2; y <= height; y += SPACING) {
+          const distance = pointer ? Math.hypot(x - pointer.x, y - pointer.y) : Infinity;
+          const near = Math.max(0, 1 - distance / REACH);
+          ctx.globalAlpha = near ? 0.3 + 0.7 * near : 1;
+          ctx.fillStyle = near ? active : base;
+          ctx.beginPath();
+          ctx.arc(x, y, 1 + 1.2 * near, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(draw);
+    };
+
+    new ResizeObserver(() => {
+      width = area.clientWidth;
+      height = area.clientHeight;
+      canvas.width = width * devicePixelRatio;
+      canvas.height = height * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      draw();
+    }).observe(area);
+    new MutationObserver(schedule).observe(document.documentElement, {
+      attributeFilter: ['style'],
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', schedule);
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      area.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const box = canvas.getBoundingClientRect();
+        pointer = { x: e.clientX - box.left, y: e.clientY - box.top };
+        schedule();
+      });
+      area.addEventListener('pointerleave', () => {
+        pointer = null;
+        schedule();
+      });
+    }
+  }
+</script>
